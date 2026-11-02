@@ -1,0 +1,23 @@
+# Abhängigkeiten
+node_modules/
+
+# Build und Tests (werden neu erzeugt)
+dist/
+coverage/
+
+# Umgebungsvariablen und Secrets (nur .env.example einchecken)
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel/
+
+# Logs
+*.log
+
+# Editor und Betriebssystem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
