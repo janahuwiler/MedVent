@@ -1,0 +1,54 @@
+# CI-Pipeline MedVent
+# Läuft bei jedem Pull Request auf main und bei jedem Push auf main.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Prüfen, Lint, Test, Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: true
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@v7
+
+      - name: Keine .env-Dateien im Repository
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
+            echo "::error::.env-Dateien dürfen nicht eingecheckt werden (NFA-06)."
+            exit 1
+          fi
+          echo "Keine .env-Dateien gefunden."
+
+      - name: Node einrichten
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit-Tests mit Coverage (Schwelle 50 %, NFA-10)
+        run: npm run coverage
+
+      - name: Build (inkl. Typprüfung)
+        run: npm run build
