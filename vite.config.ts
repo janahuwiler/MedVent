@@ -9,8 +9,8 @@ export default defineConfig({
     environment: 'jsdom',
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/main.tsx', 'src/**/*.test.{ts,tsx}'],
+      include: ['src/**/*.{ts,tsx}', 'shared/**/*.ts', 'lib/**/*.ts', 'api/**/*.ts'],
+      exclude: ['src/main.tsx', '**/*.test.{ts,tsx}', 'lib/testing/**'],
       // NFA-10: mindestens 50 % Testabdeckung
       thresholds: {
         lines: 50,
