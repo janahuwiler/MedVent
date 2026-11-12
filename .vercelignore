@@ -1,0 +1,3 @@
+# Jede Datei unter api/ wird zu einer Vercel Function – Tests dürfen nicht dazugehören
+**/*.test.ts
+**/*.test.tsx
