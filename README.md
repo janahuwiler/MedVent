@@ -22,3 +22,23 @@ npm run dev     # Entwicklungsserver auf http://localhost:5173
 npm test        # Unit-Tests
 npm run build   # Produktions-Build nach dist/
 ```
+
+Die API (`api/`) läuft als Vercel Functions und wird auf den Preview-Deployments jedes Pull Requests getestet.
+
+## Datenbank
+
+`.env.example` nach `.env.local` kopieren und die MongoDB-Werte eintragen.
+
+```bash
+npm run db:setup   # Collections, Validierung und Indizes anlegen (mehrfach ausführbar)
+npm run db:seed    # zusätzlich Testdaten – nur in eine Datenbank mit "test" im Namen
+```
+
+Verbindung prüfen: `GET /api/health` → `{ "status": "ok", "database": "medvent_test" }`
+
+## Dokumentation
+Folgende Kapitel können im Bericht nachgeschaut werden:
+
+- Datenmodell und ERD
+- Mapping-Regeln pro API
+- Datenbank: Verbindung, Indizes, Testdaten
