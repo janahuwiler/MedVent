@@ -1,7 +1,7 @@
 import type { ObjectId } from 'mongodb'
 import type { MediaSummary, Movie, TmEvent } from '../shared/media.js'
 
-// Dokumenttypen aller Collections (#35 · PSP 2.3.2) – an einer Stelle statt verteilt in den Functions.
+// Dokumenttypen aller Collections – an einer Stelle statt verteilt in den Functions.
 // Datenbank: MONGODB_DB (siehe db.ts). Validierung in der DB: schema.ts. Eingabeprüfung: validation.ts.
 
 export const COLLECTIONS = {
