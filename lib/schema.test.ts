@@ -1,0 +1,90 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest'
+import { COLLECTIONS, type CollectionName } from './models.js'
+import { VALIDATORS } from './schema.js'
+import { checkJsonSchema } from './testing/checkJsonSchema.js'
+
+const validate = (name: CollectionName, doc: unknown) => checkJsonSchema(VALIDATORS[name].$jsonSchema, doc)
+
+const now = new Date()
+const snapshot = {
+  id: 693134,
+  title: 'Dune: Part Two',
+  type: 'film',
+  year: '2024',
+  genre: 'Science-Fiction',
+  rating: 8.1,
+  overview: '',
+  posterPath: null,
+}
+
+// Je ein gültiges Beispiel pro Collection
+const examples: Record<CollectionName, Record<string, unknown>> = {
+  settings: {
+    _id: 'app',
+    profile: { displayName: 'Anna', email: 'anna@example.com', region: 'Schweiz' },
+    members: [{ id: 'm1', name: 'Anna' }],
+    notifications: { tour: true, kino: true, newData: false },
+    updatedAt: now,
+  },
+  movies: {
+    tmdbId: 693134,
+    snapshot,
+    isFavorite: true,
+    isWatchlist: false,
+    votes: { m1: 'up', m2: null },
+    updatedAt: now,
+  },
+  appointments: {
+    movieId: 693134,
+    movieTitle: 'Dune: Part Two',
+    cinema: 'Kino',
+    date: '2026-12-12',
+    time: '19:30',
+    memberIds: ['m1'],
+  },
+  eventFavorites: {
+    tmEventId: 'e1',
+    snapshot: {
+      id: 'e1',
+      title: 'Konzert',
+      date: '2026-12-05',
+      time: null,
+      city: 'Zürich',
+      venue: 'Halle',
+      genre: 'Pop',
+      ticketsAvailable: true,
+      url: '',
+    },
+    addedAt: now,
+  },
+  activities: { type: 'movie_vote', text: 'Anna hat zugestimmt', createdAt: now },
+}
+
+describe('Schema-Validierung', () => {
+  it('hat für jede Collection eine Validierung', () => {
+    for (const name of Object.keys(COLLECTIONS) as CollectionName[]) expect(VALIDATORS[name]).toBeDefined()
+  })
+
+  it.each(Object.keys(examples) as CollectionName[])('akzeptiert ein gültiges Dokument in %s', (name) => {
+    expect(validate(name, examples[name])).toEqual([])
+  })
+
+  it('weist eine ungültige Stimme und eine ungültige Mitglieds-ID ab', () => {
+    expect(validate('movies', { ...examples.movies, votes: { m1: 'vielleicht' } }).join()).toMatch(/votes\.m1/)
+    expect(validate('movies', { ...examples.movies, votes: { 'a.b': 'up' } }).join()).toMatch(/nicht erlaubt/)
+  })
+
+  it('weist ein falsches Datumsformat im Kinotermin ab', () => {
+    expect(validate('appointments', { ...examples.appointments, date: '12.12.2026' }).join()).toMatch(/date: Muster/)
+  })
+
+  it('weist ein fehlendes Pflichtfeld ab', () => {
+    const { snapshot: _omit, ...fav } = examples.eventFavorites
+    expect(validate('eventFavorites', fav)).toContain('$.snapshot: fehlt')
+  })
+
+  it('weist einen unbekannten Aktivitätstyp ab', () => {
+    expect(validate('activities', { ...examples.activities, type: 'hacked' })).not.toEqual([])
+  })
+})
