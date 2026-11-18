@@ -12,33 +12,75 @@ Medienverwaltung für Filme, Musik und Events mit gemeinsamer Planung in der Fam
 
 React, Vite und TypeScript im Frontend, Vercel Functions für die API-Anbindungen, MongoDB Atlas als Datenbank, Vitest für Tests, Deployment auf Vercel.
 
+## Projektstruktur
+
+```
+src/        Frontend (React)
+api/        Vercel Functions – jede Datei ist ein Endpunkt unter /api
+lib/        Code für die Functions: DB-Verbindung, Datenmodell, Schema, Validierung
+  mappers/  Übersetzung der API-Antworten (TMDB, Ticketmaster, Spotify) ins eigene Modell
+shared/     Gemeinsames Medienmodell für Frontend und Functions
+scripts/    Einmalige Skripte (Datenbank einrichten)
+```
+
 ## Lokal starten
 
 Voraussetzung: Node.js 26 (siehe `.nvmrc`).
 
 ```bash
 npm install     # Abhängigkeiten installieren
-npm run dev     # Entwicklungsserver auf http://localhost:5173
-npm test        # Unit-Tests
-npm run build   # Produktions-Build nach dist/
+npm run dev     # Frontend auf http://localhost:5173
 ```
 
-Die API (`api/`) läuft als Vercel Functions und wird auf den Preview-Deployments jedes Pull Requests getestet.
+`npm run dev` startet nur das Frontend. Die Functions unter `api/` laufen auf Vercel und werden auf dem Preview-Deployment jedes Pull Requests getestet.
+
+## Umgebungsvariablen
+
+`.env.example` nach `.env.local` kopieren und die Werte eintragen. `.env.local` wird nie eingecheckt.
+
+| Variable | Definition
+| --- | --- |
+| `MONGODB_URI` | Connection String, Benutzer `medvent_app` (nur `readWrite`) |
+| `MONGODB_DB` | Datenbankname - Production: `medvent_prod`, Preview: `medvent_test` |
+| `MONGODB_ADMIN_URI` | Connection String, Benutzer `medvent_admin` (`dbAdmin`), nur für `db:setup`/`db:seed` |
+| `TMDB_API_KEY` | Zugang TMDB |
+| `TICKETMASTER_API_KEY` | Zugang Ticketmaster Discovery API |
+| `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Zugang Spotify Web API |
+
+Nach einer Änderung der Variablen in Vercel muss neu deployt werden.
 
 ## Datenbank
 
-`.env.example` nach `.env.local` kopieren und die MongoDB-Werte eintragen.
+Collections, Validierungsregeln und Indizes werden per Skript angelegt. Die Skripte lesen `.env.local` und können mehrfach ausgeführt werden.
 
 ```bash
-npm run db:setup   # Collections, Validierung und Indizes anlegen (mehrfach ausführbar)
-npm run db:seed    # zusätzlich Testdaten – nur in eine Datenbank mit "test" im Namen
+npm run db:setup   # Collections, Validierung und Indizes anlegen bzw. aktualisieren
+npm run db:seed    # zusätzlich Testdaten einspielen – nur in eine Datenbank mit "test" im Namen
 ```
 
-Verbindung prüfen: `GET /api/health` → `{ "status": "ok", "database": "medvent_test" }`
+Produktionsdatenbank einrichten (PowerShell, ohne Testdaten):
+
+```powershell
+$env:MONGODB_DB='medvent_prod'; npm run db:setup; Remove-Item Env:MONGODB_DB
+```
+
+## API
+
+| Endpunkt | Beschreibung |
+| --- | --- |
+| `GET /api/health` | Prüft die DB-Verbindung → `{ "status": "ok", "database": "medvent_test" }`, sonst HTTP 503 |
+
+## Tests und Qualität
+
+```bash
+npm test           # Unit-Tests
+npm run coverage   # Tests mit Coverage (Schwelle 50 %)
+npm run lint       # oxlint
+npm run build      # Typprüfung und Produktions-Build nach dist/
+```
+
+Die CI (GitHub Actions) führt bei jedem Pull Request auf `main` Lint, Tests mit Coverage und Build aus.
 
 ## Dokumentation
-Folgende Kapitel können im Bericht nachgeschaut werden:
 
-- Datenmodell und ERD
-- Mapping-Regeln pro API
-- Datenbank: Verbindung, Indizes, Testdaten
+Sämtliche technische Abschnitte wurden schriftlich in der Dokumentation festgehalten. Das beinhaltet unter anderem das Datenmodell (ERD), die Mapping-Regeln pro API sowie Informationen zur Datenbankanbindung. Es wurde bewusst entschieden im GitHub keine /docs Seite aufzubauen.
