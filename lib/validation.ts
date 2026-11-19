@@ -1,5 +1,4 @@
-import type { Movie, TmEvent } from '../shared/media.js'
-import { type AppointmentDoc, type Member, MEMBER_ID_PATTERN } from './models.js'
+import { type AppointmentDoc, type EventFavoriteDoc, type Member, MEMBER_ID_PATTERN, type MovieDoc } from './models.js'
 
 // Eingabeprüfung für Request-Bodies (#35 · PSP 2.3.2). Liefert eine verständliche Fehlermeldung
 // (HTTP 400), bevor MongoDB das Dokument mit "Document failed validation" abweist.
@@ -14,20 +13,20 @@ const isMemberId = (v: unknown): v is string => isStr(v) && memberIdRegex.test(v
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
+/** Film bzw. Serie: nur der Verweis auf TMDB, die Daten selbst werden live geladen. */
 export function checkMovie(body: unknown): string | null {
   if (!isObject(body)) return 'Film fehlt'
-  const m = body as Partial<Movie>
-  if (!isNum(m.id)) return 'Film-ID fehlt'
-  if (!isNonEmpty(m.title)) return 'Filmtitel fehlt'
+  const m = body as Partial<MovieDoc>
+  if (!isNum(m.tmdbId)) return 'Film-ID fehlt'
   if (m.type !== 'film' && m.type !== 'serie') return 'Typ muss film oder serie sein'
   return null
 }
 
+/** Event: nur der Verweis auf Ticketmaster, die Daten selbst werden live geladen. */
 export function checkEvent(body: unknown): string | null {
   if (!isObject(body)) return 'Event fehlt'
-  const e = body as Partial<TmEvent>
-  if (!isNonEmpty(e.id)) return 'Event-ID fehlt'
-  if (!isNonEmpty(e.title)) return 'Eventtitel fehlt'
+  const e = body as Partial<EventFavoriteDoc>
+  if (!isNonEmpty(e.tmEventId)) return 'Event-ID fehlt'
   return null
 }
 
