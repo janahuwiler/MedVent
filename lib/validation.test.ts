@@ -2,30 +2,22 @@
 import { describe, expect, it } from 'vitest'
 import { checkAppointment, checkEvent, checkMovie, checkSettingsUpdate, checkVote } from './validation.js'
 
-const movie = {
-  id: 10,
-  title: 'Inside Out 2',
-  type: 'film',
-  year: '2024',
-  genre: 'Animation',
-  rating: 7.9,
-  overview: '',
-  posterPath: null,
-}
+const movie = { tmdbId: 10, type: 'film' }
 
 describe('Eingabeprüfung', () => {
-  it('akzeptiert einen gültigen Film und lehnt fehlende Felder ab', () => {
+  it('akzeptiert einen gültigen Film-Verweis und lehnt fehlende Felder ab', () => {
     expect(checkMovie(movie)).toBeNull()
-    expect(checkMovie({ ...movie, title: '' })).toBe('Filmtitel fehlt')
+    expect(checkMovie({ ...movie, type: 'serie' })).toBeNull()
     expect(checkMovie({ ...movie, type: 'buch' })).toMatch(/Typ/)
-    expect(checkMovie({ ...movie, id: '10' })).toBe('Film-ID fehlt')
+    expect(checkMovie({ type: 'film' })).toBe('Film-ID fehlt')
+    expect(checkMovie({ ...movie, tmdbId: '10' })).toBe('Film-ID fehlt')
     expect(checkMovie(null)).toBe('Film fehlt')
   })
 
-  it('prüft Events', () => {
-    expect(checkEvent({ id: 'e1', title: 'Konzert' })).toBeNull()
-    expect(checkEvent({ id: '', title: 'Konzert' })).toBe('Event-ID fehlt')
-    expect(checkEvent({ id: 'e1' })).toBe('Eventtitel fehlt')
+  it('prüft Event-Verweise', () => {
+    expect(checkEvent({ tmEventId: 'e1' })).toBeNull()
+    expect(checkEvent({ tmEventId: '' })).toBe('Event-ID fehlt')
+    expect(checkEvent(null)).toBe('Event fehlt')
   })
 
   it('lässt nur up/down als Stimme zu und schützt den votes-Pfad', () => {

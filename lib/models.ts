@@ -1,8 +1,10 @@
 import type { ObjectId } from 'mongodb'
-import type { MediaSummary, Movie, TmEvent } from '../shared/media.js'
+import type { Movie } from '../shared/media.js'
 
 // Dokumenttypen aller Collections – an einer Stelle statt verteilt in den Functions.
 // Datenbank: MONGODB_DB (siehe db.ts). Validierung in der DB: schema.ts. Eingabeprüfung: validation.ts.
+// Gespeichert werden nur IDs und eigene Daten (Favorit, Stimmen, Termine). Titel, Bilder usw.
+// werden bei jeder Anzeige live von TMDB bzw. Ticketmaster geladen.
 
 export const COLLECTIONS = {
   settings: 'settings',
@@ -38,8 +40,10 @@ export type SettingsDoc = {
 /** movies – Favoriten, gemeinsame Watchlist und Abstimmung in einem Dokument pro TMDB-Titel */
 export type MovieDoc = {
   _id?: ObjectId
-  tmdbId: number // eindeutig (Index tmdbId_unique)
-  snapshot: Movie // Kopie der TMDB-Daten zum Zeitpunkt des Speicherns
+  tmdbId: number
+  // Film und Serie haben bei TMDB getrennte ID-Bereiche – erst tmdbId + type ist eindeutig
+  // (Index tmdbId_type_unique) und bestimmt den Endpunkt zum Nachladen (/movie oder /tv).
+  type: Movie['type']
   isFavorite: boolean
   isWatchlist: boolean
   votes: Record<string, Vote | null> // Schlüssel = Member.id
@@ -61,7 +65,6 @@ export type AppointmentDoc = {
 export type EventFavoriteDoc = {
   _id?: ObjectId
   tmEventId: string // eindeutig (Index tmEventId_unique)
-  snapshot: TmEvent
   addedAt: Date
 }
 
@@ -79,6 +82,5 @@ export type ActivityDoc = {
   _id?: ObjectId
   type: ActivityType
   text: string
-  media?: MediaSummary // betroffenes Medium in Kurzform (gemeinsames Medienmodell)
   createdAt: Date
 }

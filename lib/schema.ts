@@ -1,5 +1,4 @@
 import type { Document } from 'mongodb'
-import { MEDIA_KINDS, MEDIA_SOURCES } from '../shared/media.js'
 import { ACTIVITY_TYPES, type CollectionName, MEMBER_ID_PATTERN } from './models.js'
 
 // JSON-Schema-Validierung pro Collection
@@ -11,52 +10,7 @@ const nonEmpty = { bsonType: 'string', minLength: 1 }
 const bool = { bsonType: 'bool' }
 const date = { bsonType: 'date' }
 const num = { bsonType: 'number' } // int, long, double
-const nullableStr = { bsonType: ['string', 'null'] }
 const memberId = { bsonType: 'string', pattern: MEMBER_ID_PATTERN }
-
-const movieSnapshot = {
-  bsonType: 'object',
-  required: ['id', 'title', 'type', 'year', 'genre', 'rating', 'overview', 'posterPath'],
-  properties: {
-    id: num,
-    title: nonEmpty,
-    type: { enum: ['film', 'serie'] },
-    year: str,
-    genre: str,
-    rating: num,
-    overview: str,
-    posterPath: nullableStr,
-  },
-}
-
-const eventSnapshot = {
-  bsonType: 'object',
-  required: ['id', 'title', 'date', 'time', 'city', 'venue', 'genre', 'ticketsAvailable', 'url'],
-  properties: {
-    id: nonEmpty,
-    title: nonEmpty,
-    date: str,
-    time: nullableStr,
-    city: str,
-    venue: str,
-    genre: str,
-    ticketsAvailable: bool,
-    url: str,
-  },
-}
-
-const mediaSummary = {
-  bsonType: 'object',
-  required: ['kind', 'source', 'id', 'title', 'subtitle', 'imageUrl'],
-  properties: {
-    kind: { enum: [...MEDIA_KINDS] },
-    source: { enum: [...MEDIA_SOURCES] },
-    id: nonEmpty,
-    title: str,
-    subtitle: str,
-    imageUrl: nullableStr,
-  },
-}
 
 const schema = (required: string[], properties: Document): Document => ({
   $jsonSchema: { bsonType: 'object', required, properties },
@@ -86,9 +40,9 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     },
     updatedAt: date,
   }),
-  movies: schema(['tmdbId', 'snapshot', 'isFavorite', 'isWatchlist', 'votes', 'updatedAt'], {
+  movies: schema(['tmdbId', 'type', 'isFavorite', 'isWatchlist', 'votes', 'updatedAt'], {
     tmdbId: num,
-    snapshot: movieSnapshot,
+    type: { enum: ['film', 'serie'] },
     isFavorite: bool,
     isWatchlist: bool,
     // Schlüssel nur gültige Mitglieds-IDs, Wert nur up, down oder null
@@ -107,15 +61,13 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     time: { bsonType: 'string', pattern: '^\\d{2}:\\d{2}$' },
     memberIds: { bsonType: 'array', items: memberId },
   }),
-  eventFavorites: schema(['tmEventId', 'snapshot', 'addedAt'], {
+  eventFavorites: schema(['tmEventId', 'addedAt'], {
     tmEventId: nonEmpty,
-    snapshot: eventSnapshot,
     addedAt: date,
   }),
   activities: schema(['type', 'text', 'createdAt'], {
     type: { enum: [...ACTIVITY_TYPES] },
     text: nonEmpty,
-    media: mediaSummary,
     createdAt: date,
   }),
 }

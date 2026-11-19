@@ -7,16 +7,6 @@ import { checkJsonSchema } from './testing/checkJsonSchema.js'
 const validate = (name: CollectionName, doc: unknown) => checkJsonSchema(VALIDATORS[name].$jsonSchema, doc)
 
 const now = new Date()
-const snapshot = {
-  id: 693134,
-  title: 'Dune: Part Two',
-  type: 'film',
-  year: '2024',
-  genre: 'Science-Fiction',
-  rating: 8.1,
-  overview: '',
-  posterPath: null,
-}
 
 // Je ein gültiges Beispiel pro Collection
 const examples: Record<CollectionName, Record<string, unknown>> = {
@@ -29,7 +19,7 @@ const examples: Record<CollectionName, Record<string, unknown>> = {
   },
   movies: {
     tmdbId: 693134,
-    snapshot,
+    type: 'film',
     isFavorite: true,
     isWatchlist: false,
     votes: { m1: 'up', m2: null },
@@ -43,21 +33,7 @@ const examples: Record<CollectionName, Record<string, unknown>> = {
     time: '19:30',
     memberIds: ['m1'],
   },
-  eventFavorites: {
-    tmEventId: 'e1',
-    snapshot: {
-      id: 'e1',
-      title: 'Konzert',
-      date: '2026-12-05',
-      time: null,
-      city: 'Zürich',
-      venue: 'Halle',
-      genre: 'Pop',
-      ticketsAvailable: true,
-      url: '',
-    },
-    addedAt: now,
-  },
+  eventFavorites: { tmEventId: 'e1', addedAt: now },
   activities: { type: 'movie_vote', text: 'Anna hat zugestimmt', createdAt: now },
 }
 
@@ -80,8 +56,14 @@ describe('Schema-Validierung', () => {
   })
 
   it('weist ein fehlendes Pflichtfeld ab', () => {
-    const { snapshot: _omit, ...fav } = examples.eventFavorites
-    expect(validate('eventFavorites', fav)).toContain('$.snapshot: fehlt')
+    const { tmEventId: _omit, ...fav } = examples.eventFavorites
+    expect(validate('eventFavorites', fav)).toContain('$.tmEventId: fehlt')
+  })
+
+  it('verlangt beim Film den Typ film oder serie', () => {
+    const { type: _omit, ...movie } = examples.movies
+    expect(validate('movies', movie)).toContain('$.type: fehlt')
+    expect(validate('movies', { ...examples.movies, type: 'buch' })).not.toEqual([])
   })
 
   it('weist einen unbekannten Aktivitätstyp ab', () => {

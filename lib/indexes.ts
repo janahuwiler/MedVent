@@ -9,8 +9,9 @@ export type IndexDefinition = { key: IndexSpecification; options: CreateIndexesO
 export const INDEXES: Record<CollectionName, IndexDefinition[]> = {
   // nur ein Dokument mit _id "app" – der Standard-Index auf _id genügt
   settings: [],
-  // Upsert über tmdbId – eindeutig, damit gleichzeitige Klicks keine Duplikate erzeugen
-  movies: [{ key: { tmdbId: 1 }, options: { unique: true, name: 'tmdbId_unique' } }],
+  // Upsert über tmdbId + type – eindeutig, damit gleichzeitige Klicks keine Duplikate erzeugen
+  // (Film und Serie können bei TMDB dieselbe ID haben)
+  movies: [{ key: { tmdbId: 1, type: 1 }, options: { unique: true, name: 'tmdbId_type_unique' } }],
   // Kinotermine chronologisch auflisten
   appointments: [{ key: { date: 1, time: 1 }, options: { name: 'date_time' } }],
   // Upsert und Löschen über tmEventId – eindeutig
