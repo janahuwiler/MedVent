@@ -31,6 +31,15 @@ async function setupCollections(db: Db): Promise<void> {
       console.log(`+ ${name}: angelegt`)
     }
 
+    // Indizes, die nicht mehr in indexes.ts stehen, entfernen (z. B. nach einer Umbenennung)
+    const wanted = new Set(INDEXES[name].map((i) => i.options.name))
+    for (const { name: indexName } of await db.collection(name).listIndexes().toArray()) {
+      if (indexName !== '_id_' && !wanted.has(indexName)) {
+        await db.collection(name).dropIndex(indexName)
+        console.log(`  Index ${indexName} entfernt`)
+      }
+    }
+
     for (const { key, options: indexOptions } of INDEXES[name]) {
       try {
         await db.collection(name).createIndex(key, indexOptions)
