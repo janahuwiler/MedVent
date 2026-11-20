@@ -20,8 +20,8 @@ api/        Vercel Functions – jede Datei ist ein Endpunkt unter /api
 lib/        Code für die Functions
   db/       DB-Verbindung, Datenmodell, Schema, Validierung, Indizes, Testdaten
   movies/   TMDB: API aufrufen und Antwort ins eigene Modell übersetzen
-  events/   Ticketmaster: dito
-  music/    Spotify: dito
+  events/   Ticketmaster: API aufrufen und Antwort ins eigene Modell übersetzen
+  music/    Spotify: API aufrufen und Antwort ins eigene Modell übersetzen
 shared/     Gemeinsames Medienmodell für Frontend und Functions
 scripts/    Einmalige Skripte (Datenbank einrichten)
 ```
