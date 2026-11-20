@@ -1,4 +1,4 @@
-import { connectDb } from '../lib/db.js'
+import { connectDb } from '../lib/db/db.js'
 
 // GET /api/health –> prüft die DB-Verbindung
 // Gibt nie den Connection String oder Fehlerdetails an den Client zurück

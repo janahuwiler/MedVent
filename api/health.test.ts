@@ -1,10 +1,10 @@
 // @vitest-environment node
 import type { Db } from 'mongodb'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { connectDb } from '../lib/db.js'
+import { connectDb } from '../lib/db/db.js'
 import { GET } from './health.js'
 
-vi.mock('../lib/db.js', () => ({ connectDb: vi.fn() }))
+vi.mock('../lib/db/db.js', () => ({ connectDb: vi.fn() }))
 
 describe('GET /api/health', () => {
   beforeEach(() => {

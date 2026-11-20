@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { COLLECTIONS, type CollectionName } from './models.js'
 import { VALIDATORS } from './schema.js'
-import { checkJsonSchema } from './testing/checkJsonSchema.js'
+import { checkJsonSchema } from '../testing/checkJsonSchema.js'
 
 const validate = (name: CollectionName, doc: unknown) => checkJsonSchema(VALIDATORS[name].$jsonSchema, doc)
 
