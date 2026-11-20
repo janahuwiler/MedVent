@@ -18,7 +18,7 @@ export class SourceError extends Error {
   }
 }
 
-/** Nach dieser Zeit gilt eine Quelle als nicht erreichbar (NFA-01: Suche ≤ 2 s ist das Ziel). */
+/** Nach dieser Zeit gilt eine Quelle als nicht erreichbar (Suche ≤ 2 s ist das Ziel). */
 export const TIMEOUT_MS = 8000
 
 export async function fetchJson<T>(source: MediaSource, url: URL, init: RequestInit = {}): Promise<T> {
@@ -41,7 +41,7 @@ export const ONE_DAY = 24 * 60 * 60
 
 /**
  * Erfolgreiche Antwort. Mit maxAgeSeconds speichert das Vercel-CDN die Antwort pro URL zwischen
- * (FA-14): gleiche Anfragen erreichen die externe API dann höchstens einmal pro Zeitraum.
+ * gleiche Anfragen erreichen die externe API dann höchstens einmal pro Zeitraum.
  */
 export function ok(data: unknown, maxAgeSeconds = 0): Response {
   const cacheControl =
@@ -58,7 +58,7 @@ export function notFound(message = 'Nicht gefunden'): Response {
 }
 
 /**
- * Fehler in eine Antwort übersetzen (NFA-08): Die betroffene Quelle wird genannt, Details bleiben
+ * Fehler in eine Antwort übersetzen: Die betroffene Quelle wird genannt, Details bleiben
  * im Server-Log. 404 der Quelle → 404, sonst 502 (Quelle gestört) bzw. 500 (eigener Fehler).
  */
 export function errorResponse(err: unknown): Response {
