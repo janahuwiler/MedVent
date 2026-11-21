@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { artistToSummary, eventToSummary, type Movie, movieToSummary, trackToSummary } from './media.js'
+import {
+  albumToSummary,
+  artistToSummary,
+  eventToSummary,
+  type Movie,
+  movieToSummary,
+  trackToSummary,
+} from './media.js'
 
 const film: Movie = {
   id: 10,
@@ -71,11 +78,26 @@ describe('MediaSummary', () => {
     expect(s.subtitle).toBe('Halle')
   })
 
-  it('mappt Song und Künstler', () => {
+  it('mappt Song, Künstler und Album', () => {
     expect(trackToSummary({ id: 't', title: 'Song', artist: 'A, B', durationMs: 1, imageUrl: 'i' })).toMatchObject({
       kind: 'track',
       subtitle: 'A, B',
     })
-    expect(artistToSummary({ id: 'a', name: 'Band', imageUrl: null })).toMatchObject({ kind: 'artist', title: 'Band' })
+    expect(artistToSummary({ id: 'a', name: 'Band', imageUrl: null, url: '' })).toMatchObject({
+      kind: 'artist',
+      title: 'Band',
+    })
+    expect(
+      albumToSummary({
+        id: 'al',
+        title: 'Album',
+        artist: 'Band',
+        albumType: 'album',
+        releaseDate: '2024',
+        totalTracks: 10,
+        imageUrl: 'cover',
+        url: '',
+      }),
+    ).toEqual({ kind: 'album', source: 'spotify', id: 'al', title: 'Album', subtitle: 'Band', imageUrl: 'cover' })
   })
 })

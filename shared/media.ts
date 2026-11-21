@@ -1,7 +1,7 @@
 // Gemeinsames Medienmodell: wird von Frontend (src/) und Functions (api/, lib/) gemeinsam verwendet
 //
 // Aufbau:
-//  1. Ein Typ pro Quelle (Movie, TmEvent, SpotifyTrack, SpotifyArtist) –
+//  1. Ein Typ pro Quelle (Movie, TmEvent, SpotifyTrack, SpotifyArtist, SpotifyAlbum) –
 //     das Ergebnis des Mappings in lib/movies/tmdb.ts, lib/events/ticketmaster.ts, lib/music/spotify.ts
 //  2. MediaSummary – die gemeinsame Kurzform aller Medien (Titel, Untertitel, Bild),
 //     z. B. für den Aktivitätsverlauf oder eine Suche über alle Bereiche
@@ -61,13 +61,33 @@ export type SpotifyArtist = {
   id: string
   name: string
   imageUrl: string | null
+  /** Link zum Künstler in Spotify, "" wenn unbekannt */
+  url: string
 }
+
+/** Album, Single oder Compilation aus Spotify */
+export type SpotifyAlbum = {
+  id: string
+  title: string
+  /** alle Künstler, mit ", " verbunden */
+  artist: string
+  albumType: 'album' | 'single' | 'compilation'
+  /** je nach Angabe von Spotify YYYY, YYYY-MM oder YYYY-MM-DD, "" wenn unbekannt */
+  releaseDate: string
+  totalTracks: number
+  imageUrl: string | null
+  /** Link zum Album in Spotify, "" wenn unbekannt */
+  url: string
+}
+
+/** Album mit Titelliste – nur in der Detailansicht */
+export type SpotifyAlbumDetail = SpotifyAlbum & { tracks: SpotifyTrack[] }
 
 // ---------------------------------------------------------------------------
 // 2. Gemeinsame Kurzform
 // ---------------------------------------------------------------------------
 
-export const MEDIA_KINDS = ['movie', 'series', 'event', 'track', 'artist'] as const
+export const MEDIA_KINDS = ['movie', 'series', 'event', 'track', 'artist', 'album'] as const
 export type MediaKind = (typeof MEDIA_KINDS)[number]
 
 export const MEDIA_SOURCES = ['tmdb', 'ticketmaster', 'spotify'] as const
@@ -114,4 +134,8 @@ export function trackToSummary(t: SpotifyTrack): MediaSummary {
 
 export function artistToSummary(a: SpotifyArtist): MediaSummary {
   return { kind: 'artist', source: 'spotify', id: a.id, title: a.name, subtitle: '', imageUrl: a.imageUrl }
+}
+
+export function albumToSummary(a: SpotifyAlbum): MediaSummary {
+  return { kind: 'album', source: 'spotify', id: a.id, title: a.title, subtitle: a.artist, imageUrl: a.imageUrl }
 }
