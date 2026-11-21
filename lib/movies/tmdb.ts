@@ -114,26 +114,26 @@ async function toMovies(items: TmdbRawItem[]): Promise<Movie[]> {
   return items.map((item) => normalizeItem(item, genres)).filter((m): m is Movie => m !== null)
 }
 
-/** Suche nach Filmen und Serien (Personen werden verworfen) – FA-01 */
+/** Suche nach Filmen und Serien (Personen werden verworfen) */
 export async function searchMovies(query: string): Promise<Movie[]> {
   const page = await tmdb<Page>('/search/multi', { query, include_adult: 'false' })
   return toMovies(page.results)
 }
 
-/** Beliebte Filme und Serien der Woche – FA-04 Dashboard */
+/** Beliebte Filme und Serien der Woche */
 export async function trending(): Promise<Movie[]> {
   const page = await tmdb<Page>('/trending/all/week')
   return toMovies(page.results)
 }
 
-/** Aktuell im Kino in der Schweiz – FA-04 Dashboard */
+/** Aktuell im Kino in der Schweiz */
 export async function nowPlaying(): Promise<Movie[]> {
   const page = await tmdb<Page>('/movie/now_playing', { region: REGION })
   // Diese Liste enthält nur Filme und darum kein media_type
   return toMovies(page.results.map((item) => ({ ...item, media_type: 'movie' as const })))
 }
 
-/** Detailansicht eines Films oder einer Serie – FA-03. null, wenn TMDB keinen Titel liefert. */
+/** Detailansicht eines Films oder einer Serie – null, wenn TMDB keinen Titel liefert. */
 export async function getMovie(type: Movie['type'], id: number): Promise<Movie | null> {
   const raw = await tmdb<TmdbRawDetail>(type === 'serie' ? `/tv/${id}` : `/movie/${id}`)
   return normalizeDetail(raw, type)
