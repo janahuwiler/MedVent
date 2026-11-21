@@ -1,0 +1,78 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { getEvent, searchEvents } from '../lib/events/ticketmaster.js'
+import { SourceError } from '../lib/http.js'
+import { GET } from './ticketmaster.js'
+
+vi.mock('../lib/events/ticketmaster.js', () => ({ searchEvents: vi.fn(), getEvent: vi.fn() }))
+
+const event = {
+  id: 'e1',
+  title: 'Konzert',
+  date: '2026-12-05',
+  time: '20:00:00',
+  city: 'Zürich',
+  venue: 'Hallenstadion',
+  address: '',
+  genre: 'Pop',
+  ticketsAvailable: true,
+  url: '',
+  imageUrl: null,
+  description: '',
+}
+const call = (query: string) => GET(new Request(`https://medvent.test/api/ticketmaster${query}`))
+
+describe('GET /api/ticketmaster', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+
+  it('sucht nach Begriff, Stadt und Zeitraum und speichert die Antwort 24 h im CDN', async () => {
+    vi.mocked(searchEvents).mockResolvedValue([event])
+    const res = await call('?q=%20pop%20&city=Z%C3%BCrich&from=2026-12-01&to=2026-12-31')
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ results: [event] })
+    expect(searchEvents).toHaveBeenCalledWith({ keyword: 'pop', city: 'Zürich', from: '2026-12-01', to: '2026-12-31' })
+    expect(res.headers.get('Cache-Control')).toContain('s-maxage=86400')
+  })
+
+  it('liefert ohne Angaben die kommenden Events', async () => {
+    vi.mocked(searchEvents).mockResolvedValue([])
+    expect((await call('')).status).toBe(200)
+    expect(searchEvents).toHaveBeenCalledWith({ keyword: undefined, city: undefined, from: undefined, to: undefined })
+  })
+
+  it('liefert die Detailansicht', async () => {
+    vi.mocked(getEvent).mockResolvedValue(event)
+    expect(await (await call('?id=e1')).json()).toEqual(event)
+    expect(getEvent).toHaveBeenCalledWith('e1')
+  })
+
+  it.each([
+    ['?id=../attractions', /Event-ID/],
+    ['?id=', /Event-ID/],
+    [`?q=${'x'.repeat(101)}`, /Suchbegriff/],
+    [`?city=${'x'.repeat(101)}`, /Stadt/],
+    ['?from=01.12.2026', /from im Format/],
+    ['?to=2026-02-30', /to im Format/],
+    ['?from=2026-12-31&to=2026-12-01', /vor oder gleich/],
+  ])('lehnt ungültige Parameter ab (%s)', async (query, message) => {
+    const res = await call(query)
+    expect(res.status).toBe(400)
+    const body = (await res.json()) as { error: string }
+    expect(body.error).toMatch(message)
+    expect(searchEvents).not.toHaveBeenCalled()
+    expect(getEvent).not.toHaveBeenCalled()
+  })
+
+  it('meldet unbekannte Events mit 404 und eine gestörte Quelle mit 502', async () => {
+    vi.mocked(getEvent).mockRejectedValue(new SourceError('ticketmaster', 404, 'ticketmaster: HTTP 404'))
+    expect((await call('?id=gibtsnicht')).status).toBe(404)
+
+    vi.mocked(searchEvents).mockRejectedValue(new SourceError('ticketmaster', 429, 'ticketmaster: HTTP 429'))
+    const res = await call('?city=Bern')
+    expect(res.status).toBe(502)
+    expect(await res.json()).toEqual({ error: 'Datenquelle nicht erreichbar', source: 'ticketmaster' })
+  })
+})
