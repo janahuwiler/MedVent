@@ -38,11 +38,19 @@ describe('MediaSummary', () => {
       time: null,
       city: 'Zürich',
       venue: 'Hallenstadion',
+      address: '',
       genre: 'Pop',
       ticketsAvailable: true,
       url: '',
+      imageUrl: 'https://img/e1.jpg',
+      description: '',
     })
-    expect(s).toMatchObject({ kind: 'event', source: 'ticketmaster', subtitle: 'Hallenstadion, Zürich' })
+    expect(s).toMatchObject({
+      kind: 'event',
+      source: 'ticketmaster',
+      subtitle: 'Hallenstadion, Zürich',
+      imageUrl: 'https://img/e1.jpg',
+    })
   })
 
   it('lässt leere Ortsangaben weg', () => {
@@ -53,9 +61,12 @@ describe('MediaSummary', () => {
       time: null,
       city: '',
       venue: 'Halle',
+      address: '',
       genre: '',
       ticketsAvailable: false,
       url: '',
+      imageUrl: null,
+      description: '',
     })
     expect(s.subtitle).toBe('Halle')
   })

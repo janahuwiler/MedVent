@@ -35,9 +35,15 @@ export type TmEvent = {
   time: string | null
   city: string
   venue: string
+  /** Strasse, PLZ und Ort des Veranstaltungsorts, "" wenn unbekannt */
+  address: string
   genre: string
   ticketsAvailable: boolean
   url: string
+  /** Bild im Format 16:9, null wenn keines vorhanden */
+  imageUrl: string | null
+  /** Zusatzinformationen des Veranstalters, "" wenn keine */
+  description: string
 }
 
 /** Song aus Spotify */
@@ -98,7 +104,7 @@ export function eventToSummary(e: TmEvent): MediaSummary {
     id: e.id,
     title: e.title,
     subtitle: [e.venue, e.city].filter(Boolean).join(', '),
-    imageUrl: null, // das Event-Mapping übernimmt (noch) kein Bild
+    imageUrl: e.imageUrl,
   }
 }
 
