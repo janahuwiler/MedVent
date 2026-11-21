@@ -1,6 +1,6 @@
 import { type AppointmentDoc, type EventFavoriteDoc, type Member, MEMBER_ID_PATTERN, type MovieDoc } from './models.js'
 
-// Eingabeprüfung für Request-Bodies (#35 · PSP 2.3.2). Liefert eine verständliche Fehlermeldung
+// Eingabeprüfung für Request-Bodies - Liefert eine verständliche Fehlermeldung
 // (HTTP 400), bevor MongoDB das Dokument mit "Document failed validation" abweist.
 // Rückgabe: null = gültig, sonst die Fehlermeldung.
 

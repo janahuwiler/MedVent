@@ -1,9 +1,9 @@
 import type { Db } from 'mongodb'
-import { closeDb, connectDb } from '../lib/db.js'
-import { INDEXES } from '../lib/indexes.js'
-import { COLLECTIONS, type CollectionName } from '../lib/models.js'
-import { VALIDATORS } from '../lib/schema.js'
-import { buildSeed } from '../lib/seedData.js'
+import { closeDb, connectDb } from '../lib/db/db.js'
+import { INDEXES } from '../lib/db/indexes.js'
+import { COLLECTIONS, type CollectionName } from '../lib/db/models.js'
+import { VALIDATORS } from '../lib/db/schema.js'
+import { buildSeed } from '../lib/db/seedData.js'
 
 // Datenbank einrichten
 //

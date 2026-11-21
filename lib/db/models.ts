@@ -1,5 +1,5 @@
 import type { ObjectId } from 'mongodb'
-import type { Movie } from '../shared/media.js'
+import type { Movie } from '../../shared/media.js'
 
 // Dokumenttypen aller Collections – an einer Stelle statt verteilt in den Functions.
 // Datenbank: MONGODB_DB (siehe db.ts). Validierung in der DB: schema.ts. Eingabeprüfung: validation.ts.

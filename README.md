@@ -17,8 +17,11 @@ React, Vite und TypeScript im Frontend, Vercel Functions für die API-Anbindunge
 ```
 src/        Frontend (React)
 api/        Vercel Functions – jede Datei ist ein Endpunkt unter /api
-lib/        Code für die Functions: DB-Verbindung, Datenmodell, Schema, Validierung
-  mappers/  Übersetzung der API-Antworten (TMDB, Ticketmaster, Spotify) ins eigene Modell
+lib/        Code für die Functions
+  db/       DB-Verbindung, Datenmodell, Schema, Validierung, Indizes, Testdaten
+  movies/   TMDB: API aufrufen und Antwort ins eigene Modell übersetzen
+  events/   Ticketmaster: API aufrufen und Antwort ins eigene Modell übersetzen
+  music/    Spotify: API aufrufen und Antwort ins eigene Modell übersetzen
 shared/     Gemeinsames Medienmodell für Frontend und Functions
 scripts/    Einmalige Skripte (Datenbank einrichten)
 ```
@@ -69,6 +72,11 @@ $env:MONGODB_DB='medvent_prod'; npm run db:setup; Remove-Item Env:MONGODB_DB
 | Endpunkt | Beschreibung |
 | --- | --- |
 | `GET /api/health` | Prüft die DB-Verbindung → `{ "status": "ok", "database": "medvent_test" }`, sonst HTTP 503 |
+| `GET /api/tmdb?q=<Suchbegriff>` | Filme und Serien suchen → `{ "results": Movie[] }` |
+| `GET /api/tmdb?list=trending\|now-playing` | Beliebt diese Woche bzw. aktuell im Kino (Schweiz) |
+| `GET /api/tmdb?type=film\|serie&id=<id>` | Detailansicht → `Movie`, unbekannte ID → HTTP 404 |
+
+Antworten der externen Quellen werden 24 Stunden im Vercel-CDN zwischengespeichert. Ist eine Quelle gestört, antwortet der Endpunkt mit HTTP 502 und nennt die Quelle (`{ "error": …, "source": "tmdb" }`).
 
 ## Tests und Qualität
 

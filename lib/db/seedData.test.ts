@@ -4,7 +4,7 @@ import { INDEXES } from './indexes.js'
 import { COLLECTIONS, type CollectionName } from './models.js'
 import { VALIDATORS } from './schema.js'
 import { buildSeed } from './seedData.js'
-import { checkJsonSchema } from './testing/checkJsonSchema.js'
+import { checkJsonSchema } from '../testing/checkJsonSchema.js'
 
 describe('Indizes und Testdaten', () => {
   const seed = buildSeed()

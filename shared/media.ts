@@ -2,7 +2,7 @@
 //
 // Aufbau:
 //  1. Ein Typ pro Quelle (Movie, TmEvent, SpotifyTrack, SpotifyArtist) –
-//     das Ergebnis der Mapper in lib/mappers/ (Mapping-Regeln siehe Dokumentation)
+//     das Ergebnis des Mappings in lib/movies/tmdb.ts, lib/events/ticketmaster.ts, lib/music/spotify.ts
 //  2. MediaSummary – die gemeinsame Kurzform aller Medien (Titel, Untertitel, Bild),
 //     z. B. für den Aktivitätsverlauf oder eine Suche über alle Bereiche
 
