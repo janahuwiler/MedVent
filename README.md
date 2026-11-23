@@ -80,7 +80,6 @@ $env:MONGODB_DB='medvent_prod'; npm run db:setup; Remove-Item Env:MONGODB_DB
 | `GET /api/spotify?q=<Suchbegriff>` | Künstler und Alben suchen → `{ "artists": SpotifyArtist[], "albums": SpotifyAlbum[] }` |
 | `GET /api/spotify?list=new-releases` | Neue Alben der letzten zwei Wochen → `{ "results": SpotifyAlbum[] }` |
 | `GET /api/spotify?type=album&id=<id>` | Album mit Titelliste → `SpotifyAlbumDetail`, unbekannte ID → HTTP 404 |
-| `GET /api/search?q=<Suchbegriff>&areas=movies,events,music` | Suche über alle bzw. die gewählten Bereiche → `{ "results": MediaSummary[], "failed": [] }`; fällt eine Quelle aus, steht sie in `failed` und die übrigen Treffer werden geliefert |
 
 Antworten der externen Quellen werden 24 Stunden im Vercel-CDN zwischengespeichert. Ist eine Quelle gestört, antwortet der Endpunkt mit HTTP 502 und nennt die Quelle (`{ "error": …, "source": "tmdb" }`).
 
