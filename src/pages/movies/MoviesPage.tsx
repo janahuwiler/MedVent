@@ -1,5 +1,5 @@
 import { BookmarkPlus, Clapperboard, Heart, Search, Ticket } from 'lucide-react'
-import { AreaLayout } from '../components/AreaLayout.tsx'
+import { AreaLayout } from '../../components/AreaLayout.tsx'
 
 // Bereich Filme & Serien mit Registern
 // Die Register stehen in App.tsx

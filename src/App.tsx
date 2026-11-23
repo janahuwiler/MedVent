@@ -2,8 +2,9 @@ import { Route, Routes } from 'react-router'
 import { EmptyState } from './components/StatusMessage.tsx'
 import { AppLayout } from './layout/AppLayout.tsx'
 import { DashboardPage } from './pages/DashboardPage.tsx'
-import { EventsPage } from './pages/EventsPage.tsx'
-import { MoviesPage } from './pages/MoviesPage.tsx'
+import { EventSearchTab } from './pages/events/EventSearchTab.tsx'
+import { EventsPage } from './pages/events/EventsPage.tsx'
+import { MoviesPage } from './pages/movies/MoviesPage.tsx'
 import { CinemaTab } from './pages/movies/CinemaTab.tsx'
 import { MovieSearchTab } from './pages/movies/MovieSearchTab.tsx'
 import { MusicPage } from './pages/MusicPage.tsx'
@@ -25,7 +26,11 @@ export default function App() {
           <Route path="kino" element={<CinemaTab />} />
         </Route>
         <Route path="musik" element={<MusicPage />} />
-        <Route path="events" element={<EventsPage />} />
+        <Route path="events" element={<EventsPage />}>
+          <Route index element={<EventSearchTab />} />
+          <Route path="favoriten" element={<EmptyState>Hier erscheinen eure gemerkten Veranstaltungen.</EmptyState>} />
+          <Route path="tour-radar" element={<EmptyState>Hier erscheinen Konzerte eurer Lieblingskünstler.</EmptyState>} />
+        </Route>
         <Route path="einstellungen" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
