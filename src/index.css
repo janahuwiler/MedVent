@@ -1,8 +1,42 @@
-:root {
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+@import 'tailwindcss';
+
+/*
+ * Design-Tokens – die einzige Stelle mit Farbwerten
+ * Tailwind erzeugt daraus Klassen wie bg-background, text-muted-foreground oder text-area-movies
+ */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: #12121e;
+  --color-foreground: #e8e8f0;
+  --color-card: #1c1c2e;
+  --color-muted: #252538;
+  --color-muted-foreground: #8888a8;
+  --color-border: rgb(255 255 255 / 0.08);
+  --color-primary: #3b82f6;
+  --color-sidebar: #0e0e1a;
+  --color-sidebar-accent: #1c1c2e;
+  --color-danger: #ef4444;
+
+  /* eine Akzentfarbe pro Bereich, z. B. für Icons in der Navigation */
+  --color-area-dashboard: #f97316;
+  --color-area-movies: #06b6d4;
+  --color-area-music: #a78bfa;
+  --color-area-events: #34d399;
+  --color-area-settings: #94a3b8;
 }
 
-body {
-  margin: 0;
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  /* gut sichtbarer Fokus für die Bedienung mit der Tastatur */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
 }
