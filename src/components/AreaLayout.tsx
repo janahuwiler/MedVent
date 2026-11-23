@@ -36,20 +36,23 @@ export function AreaLayout({ title, subtitle, icon: Icon, colorClass, borderClas
         </div>
         <p className="mb-5 text-sm text-muted-foreground">{subtitle}</p>
 
-        <nav aria-label={`Register ${title}`} className="-mb-px flex gap-1 overflow-x-auto">
+        {/* Smartphone: nur Icons, gleichmässig verteilt – ab Tablet-Breite Icon und Text */}
+        <nav aria-label={`Register ${title}`} className="-mb-px flex gap-1 sm:overflow-x-auto">
           {tabs.map(({ path, label, icon: TabIcon }) => (
             <NavLink
               key={path}
               to={path}
               end
+              title={label}
               className={({ isActive }) =>
-                `flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
+                `flex flex-1 items-center justify-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors sm:flex-none sm:shrink-0 ${
                   isActive ? `${borderClass} text-foreground` : 'border-transparent text-muted-foreground hover:text-foreground'
                 }`
               }
             >
-              <TabIcon size={14} aria-hidden="true" />
-              {label}
+              <TabIcon aria-hidden="true" className="size-5 sm:size-3.5" />
+              {/* auf dem Smartphone unsichtbar */}
+              <span className="sr-only sm:not-sr-only">{label}</span>
             </NavLink>
           ))}
         </nav>
