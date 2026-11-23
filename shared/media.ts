@@ -3,8 +3,7 @@
 // Aufbau:
 //  1. Ein Typ pro Quelle (Movie, TmEvent, SpotifyTrack, SpotifyArtist, SpotifyAlbum) –
 //     das Ergebnis des Mappings in lib/movies/tmdb.ts, lib/events/ticketmaster.ts, lib/music/spotify.ts
-//  2. MediaSummary – die gemeinsame Kurzform aller Medien (Titel, Untertitel, Bild),
-//     z. B. für den Aktivitätsverlauf auf dem Dashboard
+//  2. Quellen und Bilder – Name der Datenquelle, Basis-URL der TMDB-Poster
 
 // ---------------------------------------------------------------------------
 // 1. Typ pro Quelle
@@ -84,57 +83,11 @@ export type SpotifyAlbum = {
 export type SpotifyAlbumDetail = SpotifyAlbum & { tracks: SpotifyTrack[] }
 
 // ---------------------------------------------------------------------------
-// 2. Gemeinsame Kurzform
+// 2. Quellen und Bilder
 // ---------------------------------------------------------------------------
 
-export const MEDIA_KINDS = ['movie', 'series', 'event', 'track', 'artist', 'album'] as const
-export type MediaKind = (typeof MEDIA_KINDS)[number]
+/** Externe Datenquelle – nennt bei einer Störung die betroffene Quelle (siehe lib/http.ts) */
+export type MediaSource = 'tmdb' | 'ticketmaster' | 'spotify'
 
-export const MEDIA_SOURCES = ['tmdb', 'ticketmaster', 'spotify'] as const
-export type MediaSource = (typeof MEDIA_SOURCES)[number]
-
-export type MediaSummary = {
-  kind: MediaKind
-  source: MediaSource
-  /** ID bei der Quelle, immer als String (TMDB liefert Zahlen) */
-  id: string
-  title: string
-  /** Jahr (Film), Ort (Event), Künstler (Song), leer (Künstler) */
-  subtitle: string
-  imageUrl: string | null
-}
-
+/** Basis-URL der TMDB-Poster (Breite 200 px); dahinter kommt Movie.posterPath */
 export const TMDB_POSTER_BASE = 'https://image.tmdb.org/t/p/w200'
-export function movieToSummary(m: Movie): MediaSummary {
-  return {
-    kind: m.type === 'serie' ? 'series' : 'movie',
-    source: 'tmdb',
-    id: String(m.id),
-    title: m.title,
-    subtitle: m.year,
-    imageUrl: m.posterPath ? TMDB_POSTER_BASE + m.posterPath : null,
-  }
-}
-
-export function eventToSummary(e: TmEvent): MediaSummary {
-  return {
-    kind: 'event',
-    source: 'ticketmaster',
-    id: e.id,
-    title: e.title,
-    subtitle: [e.venue, e.city].filter(Boolean).join(', '),
-    imageUrl: e.imageUrl,
-  }
-}
-
-export function trackToSummary(t: SpotifyTrack): MediaSummary {
-  return { kind: 'track', source: 'spotify', id: t.id, title: t.title, subtitle: t.artist, imageUrl: t.imageUrl }
-}
-
-export function artistToSummary(a: SpotifyArtist): MediaSummary {
-  return { kind: 'artist', source: 'spotify', id: a.id, title: a.name, subtitle: '', imageUrl: a.imageUrl }
-}
-
-export function albumToSummary(a: SpotifyAlbum): MediaSummary {
-  return { kind: 'album', source: 'spotify', id: a.id, title: a.title, subtitle: a.artist, imageUrl: a.imageUrl }
-}
