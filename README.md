@@ -15,15 +15,25 @@ React, Vite und TypeScript im Frontend, Vercel Functions für die API-Anbindunge
 ## Projektstruktur
 
 ```
-src/        Frontend (React)
-api/        Vercel Functions – jede Datei ist ein Endpunkt unter /api
-lib/        Code für die Functions
-  db/       DB-Verbindung, Datenmodell, Schema, Validierung, Indizes, Testdaten
-  movies/   TMDB: API aufrufen und Antwort ins eigene Modell übersetzen
-  events/   Ticketmaster: API aufrufen und Antwort ins eigene Modell übersetzen
-  music/    Spotify: API aufrufen und Antwort ins eigene Modell übersetzen
-shared/     Gemeinsames Medienmodell für Frontend und Functions
-scripts/    Einmalige Skripte (Datenbank einrichten)
+src/            Frontend (React)
+  api/          Aufruf der eigenen Functions unter /api
+  components/   Wiederverwendbare Bausteine (Bereichsgerüst mit Registern, Karten, Hinweise)
+  hooks/        Daten laden, verzögerte Suche beim Tippen
+  layout/       Grundlayout und Navigation
+  pages/        Seiten; ein Ordner pro Bereich mit Bereichsseite und Registern
+    movies/     Filme & Serien
+    events/     Konzerte & Veranstaltungen
+  testing/      Hilfsfunktionen für Tests
+  utils/        Formatierung (z. B. Datum)
+api/            Vercel Functions – jede Datei ist ein Endpunkt unter /api
+lib/            Code für die Functions
+  db/           DB-Verbindung, Datenmodell, Schema, Validierung, Indizes, Testdaten
+  movies/       TMDB: API aufrufen und Antwort ins eigene Modell übersetzen
+  events/       Ticketmaster: API aufrufen und Antwort ins eigene Modell übersetzen
+  music/        Spotify: API aufrufen und Antwort ins eigene Modell übersetzen
+  testing/      Hilfsfunktionen für Tests
+shared/         Gemeinsames Medienmodell für Frontend und Functions
+scripts/        Einmalige Skripte (Datenbank einrichten)
 ```
 
 ## Lokal starten
@@ -32,10 +42,11 @@ Voraussetzung: Node.js 26 (siehe `.nvmrc`).
 
 ```bash
 npm install     # Abhängigkeiten installieren
-npm run dev     # Frontend auf http://localhost:5173
+npm run dev     # nur Frontend auf http://localhost:5173 – ohne Daten, /api läuft hier nicht
+vercel dev      # Frontend und Functions auf http://localhost:3000
 ```
 
-`npm run dev` startet nur das Frontend. Die Functions unter `api/` laufen auf Vercel und werden auf dem Preview-Deployment jedes Pull Requests getestet.
+Für `vercel dev` braucht es die Vercel CLI (`npm install -g vercel`) und einmalig `vercel login` sowie `vercel link` (bestehendes Projekt wählen). Die Functions lesen dann die Werte aus `.env.local`. Zusätzlich wird jeder Pull Request auf einem eigenen Preview-Deployment getestet.
 
 ## Umgebungsvariablen
 
