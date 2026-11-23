@@ -14,22 +14,31 @@ describe('apiGet', () => {
 
   it('liefert das JSON einer erfolgreichen Antwort', async () => {
     const fetchMock = stubFetch(200, { results: [] })
-    await expect(apiGet('/api/search?q=x')).resolves.toEqual({ results: [] })
-    expect(fetchMock).toHaveBeenCalledWith('/api/search?q=x', { signal: undefined })
+    await expect(apiGet('/api/tmdb?q=x')).resolves.toEqual({ results: [] })
+    expect(fetchMock).toHaveBeenCalledWith('/api/tmdb?q=x', { signal: undefined })
   })
 
   it('übernimmt die Fehlermeldung der API', async () => {
     stubFetch(400, { error: 'Suchbegriff fehlt' })
-    const err = await apiGet('/api/search').catch((e: unknown) => e)
+    const err = await apiGet('/api/tmdb').catch((e: unknown) => e)
     expect(err).toBeInstanceOf(ApiError)
     expect(err).toMatchObject({ status: 400, message: 'Suchbegriff fehlt' })
   })
 
   it('meldet einen Fehler auch ohne lesbare Antwort', async () => {
     stubFetch(500, 'kein JSON')
-    await expect(apiGet('/api/search?q=x')).rejects.toMatchObject({
+    await expect(apiGet('/api/tmdb?q=x')).rejects.toMatchObject({
       status: 500,
       message: 'Anfrage fehlgeschlagen (500)',
+    })
+  })
+
+  it('meldet einen Fehler, wenn statt JSON eine HTML-Seite kommt', async () => {
+    // so antwortet Vite bei «npm run dev», weil dort keine API läuft
+    stubFetch(200, '<!doctype html><html></html>')
+    await expect(apiGet('/api/tmdb?list=trending')).rejects.toMatchObject({
+      status: 200,
+      message: expect.stringContaining('vercel dev'),
     })
   })
 })

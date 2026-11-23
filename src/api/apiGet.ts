@@ -23,5 +23,10 @@ export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> 
         : `Anfrage fehlgeschlagen (${res.status})`
     throw new ApiError(res.status, message)
   }
+  // Kein JSON trotz Erfolg: Die Anfrage hat die API nicht erreicht. Typisch bei «npm run dev»,
+  // dort liefert Vite für /api/… die index.html, weil die Functions nur mit «vercel dev» laufen.
+  if (body === null) {
+    throw new ApiError(res.status, 'Ungültige Antwort vom Server – läuft die API? (lokal mit «vercel dev» starten)')
+  }
   return body as T
 }
