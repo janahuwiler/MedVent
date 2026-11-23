@@ -1,9 +1,8 @@
 import { NavLink, Outlet } from 'react-router'
-import { SearchBar } from '../components/SearchBar.tsx'
 import { NAV_ITEMS, NAV_SETTINGS, type NavItem } from './navigation.ts'
 
 // Grundlayout: Seitenleiste ab Tablet-Breite, auf dem Smartphone eine Leiste am unteren Rand
-// Oben die Suche über alle Bereiche, darunter die aktuelle Seite (<Outlet />).
+// Daneben bzw. darüber die aktuelle Seite (<Outlet />). Gesucht wird in den Bereichen selbst.
 
 function SidebarLink({ item }: { item: NavItem }) {
   const Icon = item.icon
@@ -55,11 +54,11 @@ export function AppLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-background/90 px-4 py-3 backdrop-blur md:px-8">
-          <span className="font-bold text-primary md:hidden">MedVent</span>
-          <SearchBar />
+        {/* Auf dem Smartphone fehlt die Seitenleiste – der Name steht dann oben */}
+        <header className="sticky top-0 z-10 border-b border-border bg-background/90 px-4 py-3 backdrop-blur md:hidden">
+          <span className="font-bold text-primary">MedVent</span>
         </header>
-        <main className="flex-1 px-4 pt-6 pb-24 md:px-8 md:pb-8">
+        <main className="flex-1 px-4 pt-6 pb-24 md:px-8 md:pt-8 md:pb-8">
           <Outlet />
         </main>
       </div>

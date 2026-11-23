@@ -4,7 +4,7 @@
 //  1. Ein Typ pro Quelle (Movie, TmEvent, SpotifyTrack, SpotifyArtist, SpotifyAlbum) –
 //     das Ergebnis des Mappings in lib/movies/tmdb.ts, lib/events/ticketmaster.ts, lib/music/spotify.ts
 //  2. MediaSummary – die gemeinsame Kurzform aller Medien (Titel, Untertitel, Bild),
-//     z. B. für den Aktivitätsverlauf oder eine Suche über alle Bereiche
+//     z. B. für den Aktivitätsverlauf auf dem Dashboard
 
 // ---------------------------------------------------------------------------
 // 1. Typ pro Quelle
@@ -105,7 +105,6 @@ export type MediaSummary = {
 }
 
 export const TMDB_POSTER_BASE = 'https://image.tmdb.org/t/p/w200'
-
 export function movieToSummary(m: Movie): MediaSummary {
   return {
     kind: m.type === 'serie' ? 'series' : 'movie',
