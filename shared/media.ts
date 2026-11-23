@@ -105,6 +105,8 @@ export type MediaSummary = {
 }
 
 export const TMDB_POSTER_BASE = 'https://image.tmdb.org/t/p/w200'
+/** grösseres Poster für die Detailseite */
+export const TMDB_POSTER_LARGE = 'https://image.tmdb.org/t/p/w500'
 
 export function movieToSummary(m: Movie): MediaSummary {
   return {
