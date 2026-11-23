@@ -1,0 +1,103 @@
+import { cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Movie } from '../../../shared/media.ts'
+import { pageHeading, renderApp, stubFetch } from '../../testing/testHelpers.tsx'
+
+const DUNE: Movie = {
+  id: 438631,
+  title: 'Dune',
+  type: 'film',
+  year: '2021',
+  genre: 'Science Fiction',
+  rating: 7.8,
+  overview: 'Paul Atreides reist nach Arrakis.',
+  posterPath: null,
+}
+const SHOGUN: Movie = { ...DUNE, id: 126308, title: 'Shōgun', type: 'serie', year: '2024', genre: 'Drama', rating: 8.6 }
+
+const tabs = () => screen.getByRole('navigation', { name: 'Register Filme & Serien' })
+
+describe('Bereich Filme & Serien', () => {
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('zeigt die Register und öffnet zuerst die Suche', () => {
+    stubFetch(200, { results: [] })
+    renderApp('/filme')
+    expect(pageHeading().textContent).toBe('Filme & Serien')
+    for (const name of ['Suche', 'Favoriten', 'Watchlist', 'Kino-Planer']) {
+      expect(within(tabs()).getByRole('link', { name })).toBeDefined()
+    }
+    expect(within(tabs()).getByRole('link', { name: 'Suche' }).getAttribute('aria-current')).toBe('page')
+  })
+
+  it('wechselt per Klick das Register und markiert es', () => {
+    stubFetch(200, { results: [] })
+    renderApp('/filme')
+    fireEvent.click(within(tabs()).getByRole('link', { name: 'Watchlist' }))
+    expect(within(tabs()).getByRole('link', { name: 'Watchlist' }).getAttribute('aria-current')).toBe('page')
+    expect(within(tabs()).getByRole('link', { name: 'Suche' }).getAttribute('aria-current')).toBeNull()
+    expect(screen.getByText(/noch schauen wollt/)).toBeDefined()
+  })
+
+  describe('Register Suche', () => {
+    it('zeigt ohne Suchbegriff die Trending-Liste', async () => {
+      const fetchMock = stubFetch(200, { results: [DUNE, SHOGUN] })
+      renderApp('/filme')
+      expect(screen.getByText('Trending diese Woche:')).toBeDefined()
+      expect(await screen.findByRole('heading', { name: 'Dune' })).toBeDefined()
+      expect(screen.getByText('7.8')).toBeDefined()
+      expect(fetchMock).toHaveBeenCalledWith('/api/tmdb?list=trending', expect.anything())
+    })
+
+    it('sucht erst, wenn kurz nicht mehr getippt wird', async () => {
+      const fetchMock = stubFetch(200, { results: [DUNE] })
+      renderApp('/filme')
+      fireEvent.change(screen.getByRole('searchbox', { name: 'Film oder Serie suchen' }), {
+        target: { value: 'dune & co' },
+      })
+      expect(fetchMock).not.toHaveBeenCalledWith('/api/tmdb?q=dune%20%26%20co', expect.anything())
+      await vi.waitFor(() =>
+        expect(fetchMock).toHaveBeenCalledWith('/api/tmdb?q=dune%20%26%20co', expect.anything()),
+      )
+      expect(screen.queryByText('Trending diese Woche:')).toBeNull()
+    })
+
+    it('filtert nach Filmen oder Serien', async () => {
+      stubFetch(200, { results: [DUNE, SHOGUN] })
+      renderApp('/filme')
+      await screen.findByRole('heading', { name: 'Dune' })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Serien' }))
+      expect(screen.queryByRole('heading', { name: 'Dune' })).toBeNull()
+      expect(screen.getByRole('heading', { name: 'Shōgun' })).toBeDefined()
+      expect(screen.getByRole('button', { name: 'Serien' }).getAttribute('aria-pressed')).toBe('true')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Filme' }))
+      expect(screen.getByRole('heading', { name: 'Dune' })).toBeDefined()
+      expect(screen.queryByRole('heading', { name: 'Shōgun' })).toBeNull()
+    })
+
+    it('meldet, wenn nichts gefunden wurde', async () => {
+      stubFetch(200, { results: [] })
+      renderApp('/filme')
+      expect(await screen.findByText('Keine Ergebnisse gefunden.')).toBeDefined()
+    })
+
+    it('zeigt die Fehlermeldung, wenn TMDB nicht erreichbar ist', async () => {
+      stubFetch(502, { error: 'Datenquelle nicht erreichbar', source: 'tmdb' })
+      renderApp('/filme')
+      expect((await screen.findByRole('alert')).textContent).toContain('Datenquelle nicht erreichbar')
+    })
+  })
+
+  it('zeigt im Kino-Planer die aktuellen Kinofilme', async () => {
+    const fetchMock = stubFetch(200, { results: [DUNE] })
+    renderApp('/filme/kino')
+    expect(screen.getByRole('heading', { name: 'Jetzt im Kino' })).toBeDefined()
+    expect(await screen.findByRole('heading', { name: 'Dune' })).toBeDefined()
+    expect(fetchMock).toHaveBeenCalledWith('/api/tmdb?list=now-playing', expect.anything())
+  })
+})
