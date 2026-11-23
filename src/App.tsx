@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router'
 import { AppLayout } from './layout/AppLayout.tsx'
 import { DashboardPage } from './pages/DashboardPage.tsx'
 import { EventsPage } from './pages/EventsPage.tsx'
+import { MovieDetailPage } from './pages/MovieDetailPage.tsx'
 import { MoviesPage } from './pages/MoviesPage.tsx'
 import { MusicPage } from './pages/MusicPage.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
@@ -17,6 +18,7 @@ export default function App() {
       <Route element={<AppLayout />}>
         <Route index element={<DashboardPage />} />
         <Route path="filme" element={<MoviesPage />} />
+        <Route path="filme/:type/:id" element={<MovieDetailPage />} />
         <Route path="musik" element={<MusicPage />} />
         <Route path="events" element={<EventsPage />} />
         <Route path="suche" element={<SearchPage />} />
