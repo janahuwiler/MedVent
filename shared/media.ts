@@ -45,6 +45,10 @@ export type TmEvent = {
   description: string
 }
 
+/** Hauptkategorien, nach denen sich Events filtern lassen */
+export const EVENT_CATEGORIES = ['music', 'sports', 'arts'] as const
+export type EventCategory = (typeof EVENT_CATEGORIES)[number]
+
 /** Song aus Spotify */
 export type SpotifyTrack = {
   id: string
