@@ -66,7 +66,56 @@ describe('Bereich Events', () => {
       })
       expect(fetchMock).not.toHaveBeenCalledWith('/api/ticketmaster?q=bastille', expect.anything())
       await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/ticketmaster?q=bastille', expect.anything()))
-      expect(await screen.findByText('1 Veranstaltungen für «bastille»')).toBeDefined()
+      expect(await screen.findByText('1 Veranstaltung für «bastille»')).toBeDefined()
+    })
+
+    it('filtert nach Stadt und Kategorie und setzt die Filter zurück', async () => {
+      const fetchMock = stubFetch(200, { results: [BASTILLE] })
+      renderApp('/events?q=bastille')
+      fireEvent.change(screen.getByRole('combobox', { name: 'Stadt' }), { target: { value: 'Genève' } })
+      fireEvent.change(screen.getByRole('combobox', { name: 'Kategorie' }), { target: { value: 'music' } })
+      expect(screen.getByRole('button', { name: 'Filter (2)' })).toBeDefined()
+      await vi.waitFor(() =>
+        expect(fetchMock).toHaveBeenLastCalledWith(
+          '/api/ticketmaster?q=bastille&city=Gen%C3%A8ve&category=music',
+          expect.anything(),
+        ),
+      )
+
+      // der Suchbegriff bleibt erhalten
+      fireEvent.click(screen.getByRole('button', { name: 'Filter zurücksetzen' }))
+      await vi.waitFor(() =>
+        expect(fetchMock).toHaveBeenLastCalledWith('/api/ticketmaster?q=bastille', expect.anything()),
+      )
+      expect((screen.getByRole('combobox', { name: 'Stadt' }) as HTMLSelectElement).value).toBe('')
+    })
+
+    it('übernimmt Filter aus der Adresse', async () => {
+      const fetchMock = stubFetch(200, { results: [] })
+      renderApp('/events?zeitraum=eigener&von=2026-12-01&bis=2026-12-24&stadt=Basel')
+      expect((screen.getByLabelText('von') as HTMLInputElement).value).toBe('2026-12-01')
+      await vi.waitFor(() =>
+        expect(fetchMock).toHaveBeenCalledWith(
+          '/api/ticketmaster?city=Basel&from=2026-12-01&to=2026-12-24',
+          expect.anything(),
+        ),
+      )
+    })
+
+    it('meldet einen verkehrten Zeitraum, ohne etwas abzufragen', () => {
+      const fetchMock = stubFetch(200, { results: [] })
+      renderApp('/events?zeitraum=eigener&von=2026-12-24&bis=2026-12-01')
+      expect(screen.getByRole('alert').textContent).toContain('«von» muss vor')
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('klappt die Filter auf dem Smartphone per Button auf', () => {
+      stubFetch(200, { results: [] })
+      renderApp('/events')
+      const button = screen.getByRole('button', { name: 'Filter' })
+      expect(button.getAttribute('aria-expanded')).toBe('false')
+      fireEvent.click(button)
+      expect(button.getAttribute('aria-expanded')).toBe('true')
     })
 
     it('meldet, wenn nichts gefunden wurde', async () => {

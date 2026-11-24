@@ -30,17 +30,23 @@ describe('GET /api/ticketmaster', () => {
 
   it('sucht nach Begriff, Stadt und Zeitraum und speichert die Antwort 24 h im CDN', async () => {
     vi.mocked(searchEvents).mockResolvedValue([event])
-    const res = await call('?q=%20pop%20&city=Z%C3%BCrich&from=2026-12-01&to=2026-12-31')
+    const res = await call('?q=%20pop%20&city=Z%C3%BCrich&from=2026-12-01&to=2026-12-31&category=music')
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ results: [event] })
-    expect(searchEvents).toHaveBeenCalledWith({ keyword: 'pop', city: 'Zürich', from: '2026-12-01', to: '2026-12-31' })
+    expect(searchEvents).toHaveBeenCalledWith({
+      keyword: 'pop',
+      city: 'Zürich',
+      from: '2026-12-01',
+      to: '2026-12-31',
+      category: 'music',
+    })
     expect(res.headers.get('Cache-Control')).toContain('s-maxage=86400')
   })
 
   it('liefert ohne Angaben die kommenden Events', async () => {
     vi.mocked(searchEvents).mockResolvedValue([])
     expect((await call('')).status).toBe(200)
-    expect(searchEvents).toHaveBeenCalledWith({ keyword: undefined, city: undefined, from: undefined, to: undefined })
+    expect(searchEvents).toHaveBeenCalledWith({})
   })
 
   it('liefert die Detailansicht', async () => {
@@ -57,6 +63,7 @@ describe('GET /api/ticketmaster', () => {
     ['?from=01.12.2026', /from im Format/],
     ['?to=2026-02-30', /to im Format/],
     ['?from=2026-12-31&to=2026-12-01', /vor oder gleich/],
+    ['?category=kino', /category muss/],
   ])('lehnt ungültige Parameter ab (%s)', async (query, message) => {
     const res = await call(query)
     expect(res.status).toBe(400)
