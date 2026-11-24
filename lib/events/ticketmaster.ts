@@ -1,4 +1,4 @@
-import type { TmEvent } from '../../shared/media.js'
+import type { EventCategory, TmEvent } from '../../shared/media.js'
 import { fetchJson } from '../http.js'
 
 // Ticketmaster – Events
@@ -79,6 +79,16 @@ const BASE_URL = 'https://app.ticketmaster.com/discovery/v2'
 const COUNTRY = 'CH'
 const PAGE_SIZE = '20'
 
+/**
+ * Kategorien als Segment-ID von Ticketmaster. Die ID statt des Namens (classificationName),
+ * weil die Namenssuche auch Events anderer Kategorien liefert.
+ */
+const SEGMENT_IDS: Record<EventCategory, string> = {
+  music: 'KZFzniwnSyZfZ7v7nJ',
+  sports: 'KZFzniwnSyZfZ7v7nE',
+  arts: 'KZFzniwnSyZfZ7v7na',
+}
+
 type Page = { _embedded?: { events?: TmRawEvent[] } }
 
 /** Der API-Key wird nur serverseitig angehängt und erscheint nie in einer Antwort oder im Log. */
@@ -100,16 +110,18 @@ export type EventSearch = {
   from?: string
   /** YYYY-MM-DD, bis Tagesende */
   to?: string
+  category?: EventCategory
 }
 
 /**
  * Eventsuche in der Schweiz, nach Datum sortiert
  * Ohne Angaben: die nächsten kommenden Events
  */
-export async function searchEvents({ keyword, city, from, to }: EventSearch = {}): Promise<TmEvent[]> {
+export async function searchEvents({ keyword, city, from, to, category }: EventSearch = {}): Promise<TmEvent[]> {
   const params: Record<string, string> = { countryCode: COUNTRY, sort: 'date,asc', size: PAGE_SIZE }
   if (keyword) params.keyword = keyword
   if (city) params.city = city
+  if (category) params.segmentId = SEGMENT_IDS[category]
   // Ticketmaster verlangt das Format YYYY-MM-DDTHH:mm:ssZ (ohne Millisekunden)
   if (from) params.startDateTime = `${from}T00:00:00Z`
   if (to) params.endDateTime = `${to}T23:59:59Z`
