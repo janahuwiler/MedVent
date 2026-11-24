@@ -86,7 +86,7 @@ $env:MONGODB_DB='medvent_prod'; npm run db:setup; Remove-Item Env:MONGODB_DB
 | `GET /api/tmdb?q=<Suchbegriff>` | Filme und Serien suchen → `{ "results": Movie[] }` |
 | `GET /api/tmdb?list=trending\|now-playing` | Beliebt diese Woche bzw. aktuell im Kino (Schweiz) |
 | `GET /api/tmdb?type=film\|serie&id=<id>` | Detailansicht → `Movie`, unbekannte ID → HTTP 404 |
-| `GET /api/ticketmaster?q=&city=&from=&to=` | Events in der Schweiz suchen, alle Angaben optional (Datum `JJJJ-MM-TT`), ohne Angaben die nächsten Events → `{ "results": TmEvent[] }` |
+| `GET /api/ticketmaster?q=&city=&from=&to=&category=` | Events in der Schweiz suchen, alle Angaben optional (Datum `JJJJ-MM-TT`, `category` = `music`, `sports` oder `arts`), ohne Angaben die nächsten Events → `{ "results": TmEvent[] }` |
 | `GET /api/ticketmaster?id=<id>` | Detailansicht inkl. Adresse, Bild und Beschreibung → `TmEvent`, unbekannte ID → HTTP 404 |
 | `GET /api/spotify?q=<Suchbegriff>` | Künstler und Alben suchen → `{ "artists": SpotifyArtist[], "albums": SpotifyAlbum[] }` |
 | `GET /api/spotify?list=new-releases` | Neue Alben der letzten zwei Wochen → `{ "results": SpotifyAlbum[] }` |

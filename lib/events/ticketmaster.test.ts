@@ -119,7 +119,7 @@ describe('Ticketmaster-Abruf', () => {
   it('sucht in der Schweiz nach Stadt und Zeitraum, nach Datum sortiert', async () => {
     fakeTicketmaster({ '/events.json': { _embedded: { events: [{ id: 'e1', name: 'Konzert' }] } } })
 
-    const result = await searchEvents({ keyword: 'rock', city: 'Zürich', from: '2026-12-01', to: '2026-12-31' })
+    const result = await searchEvents({ keyword: 'rock', city: 'Zürich', from: '2026-12-01', to: '2026-12-31', category: 'music' })
 
     expect(result).toMatchObject([{ id: 'e1', title: 'Konzert' }])
     const p = calls[0].searchParams
@@ -130,6 +130,7 @@ describe('Ticketmaster-Abruf', () => {
       city: 'Zürich',
       startDateTime: '2026-12-01T00:00:00Z',
       endDateTime: '2026-12-31T23:59:59Z',
+      segmentId: 'KZFzniwnSyZfZ7v7nJ',
       sort: 'date,asc',
     })
   })
@@ -137,7 +138,7 @@ describe('Ticketmaster-Abruf', () => {
   it('lässt fehlende Angaben weg und liefert ohne Treffer eine leere Liste', async () => {
     fakeTicketmaster({ '/events.json': { page: { totalElements: 0 } } })
     expect(await searchEvents()).toEqual([])
-    for (const name of ['keyword', 'city', 'startDateTime', 'endDateTime']) expect(calls[0].searchParams.has(name)).toBe(false)
+    for (const name of ['keyword', 'city', 'startDateTime', 'endDateTime', 'segmentId']) expect(calls[0].searchParams.has(name)).toBe(false)
   })
 
   it('lädt die Detailansicht und meldet unbekannte IDs als 404', async () => {

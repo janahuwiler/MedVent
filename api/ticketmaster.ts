@@ -1,10 +1,12 @@
+import { EVENT_CATEGORIES } from '../shared/media.js'
 import { getEvent, searchEvents } from '../lib/events/ticketmaster.js'
 import { badRequest, errorResponse, ok, ONE_DAY } from '../lib/http.js'
 
 // Events von Ticketmaster (Schweiz)
 //
-//   GET /api/ticketmaster?q=&city=&from=&to=   Suche, alle Angaben optional → { results: TmEvent[] }
-//                                              from/to im Format YYYY-MM-DD
+//   GET /api/ticketmaster?q=&city=&from=&to=&category=
+//                                              Suche, alle Angaben optional → { results: TmEvent[] }
+//                                              from/to im Format YYYY-MM-DD, category music|sports|arts
 //                                              ohne Angaben: nächste kommende Events
 //   GET /api/ticketmaster?id=<id>              Detailansicht → TmEvent
 //
@@ -36,18 +38,23 @@ export async function GET(request: Request): Promise<Response> {
     const city = params.get('city')?.trim() ?? ''
     const from = params.get('from') ?? ''
     const to = params.get('to') ?? ''
+    const category = EVENT_CATEGORIES.find((c) => c === params.get('category'))
 
     if (keyword.length > MAX_TEXT_LENGTH) return badRequest(`Suchbegriff ist länger als ${MAX_TEXT_LENGTH} Zeichen`)
     if (city.length > MAX_TEXT_LENGTH) return badRequest(`Stadt ist länger als ${MAX_TEXT_LENGTH} Zeichen`)
     if (from && !isDate(from)) return badRequest('from im Format JJJJ-MM-TT erwartet')
     if (to && !isDate(to)) return badRequest('to im Format JJJJ-MM-TT erwartet')
     if (from && to && from > to) return badRequest('from muss vor oder gleich to sein')
+    if (params.get('category') && !category) {
+      return badRequest(`category muss ${EVENT_CATEGORIES.join(', ')} sein`)
+    }
 
     const results = await searchEvents({
       keyword: keyword || undefined,
       city: city || undefined,
       from: from || undefined,
       to: to || undefined,
+      category,
     })
     return ok({ results }, ONE_DAY)
   } catch (err) {
