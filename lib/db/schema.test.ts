@@ -20,6 +20,16 @@ const examples: Record<CollectionName, Record<string, unknown>> = {
   movies: {
     tmdbId: 693134,
     type: 'film',
+    movie: {
+      id: 693134,
+      title: 'Dune: Part Two',
+      type: 'film',
+      year: '2024',
+      genre: 'Science Fiction',
+      rating: 8.1,
+      overview: '',
+      posterPath: null,
+    },
     isFavorite: true,
     isWatchlist: false,
     votes: { m1: 'up', m2: null },

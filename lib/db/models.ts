@@ -3,8 +3,8 @@ import type { Movie, TmEvent } from '../../shared/media.js'
 
 // Dokumenttypen aller Collections – an einer Stelle statt verteilt in den Functions.
 // Datenbank: MONGODB_DB (siehe db.ts). Validierung in der DB: schema.ts. Eingabeprüfung: ../validation.ts.
-// Filme: gespeichert werden nur IDs und eigene Daten (Favorit, Stimmen), Titel und Bilder kommen live von TMDB.
-// Events: gemerkte Events werden als Kopie gespeichert, damit die Anzeige ohne Ticketmaster auskommt.
+// Gemerkte Filme und Events werden als Kopie gespeichert, damit die Anzeige ohne TMDB bzw.
+// Ticketmaster auskommt. Suchergebnisse werden nie gespeichert.
 
 export const COLLECTIONS = {
   settings: 'settings',
@@ -42,8 +42,9 @@ export type MovieDoc = {
   _id?: ObjectId
   tmdbId: number
   // Film und Serie haben bei TMDB getrennte ID-Bereiche – erst tmdbId + type ist eindeutig
-  // (Index tmdbId_type_unique) und bestimmt den Endpunkt zum Nachladen (/movie oder /tv).
+  // (Index tmdbId_type_unique).
   type: Movie['type']
+  movie: Movie // Kopie vom Zeitpunkt des Merkens
   isFavorite: boolean
   isWatchlist: boolean
   votes: Record<string, Vote | null> // Schlüssel = Member.id

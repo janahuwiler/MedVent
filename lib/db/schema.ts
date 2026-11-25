@@ -40,9 +40,23 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     },
     updatedAt: date,
   }),
-  movies: schema(['tmdbId', 'type', 'isFavorite', 'isWatchlist', 'votes', 'updatedAt'], {
+  movies: schema(['tmdbId', 'type', 'movie', 'isFavorite', 'isWatchlist', 'votes', 'updatedAt'], {
     tmdbId: num,
     type: { enum: ['film', 'serie'] },
+    // Kopie des Films (Movie)
+    movie: {
+      bsonType: 'object',
+      required: ['id', 'title', 'type', 'year', 'genre', 'rating', 'overview'],
+      properties: {
+        id: num,
+        title: nonEmpty,
+        type: { enum: ['film', 'serie'] },
+        year: str,
+        genre: str,
+        rating: num,
+        overview: str,
+      },
+    },
     isFavorite: bool,
     isWatchlist: bool,
     // Schlüssel nur gültige Mitglieds-IDs, Wert nur up, down oder null
