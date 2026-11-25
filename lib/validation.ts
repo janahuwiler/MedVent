@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { MOVIE_LISTS } from '../shared/media.js'
 
 // Eingabeprüfung für Anfragen an die API mit Zod
 //
@@ -13,6 +14,12 @@ export const movieSchema = z.object(
   },
   'Film fehlt',
 )
+
+/** Film auf eine Liste setzen (active) oder von ihr nehmen */
+export const movieListSchema = movieSchema.extend({
+  list: z.enum(MOVIE_LISTS, 'Liste muss favorite oder watchlist sein'),
+  active: z.boolean('active muss true oder false sein'),
+})
 
 /**
  * Event: nur der Verweis auf Ticketmaster. Das Muster verhindert, dass über die ID
