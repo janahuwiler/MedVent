@@ -14,6 +14,8 @@ export type AreaTab = {
   path: string
   label: string
   icon: LucideIcon
+  /** Zähler neben dem Namen; ohne Angabe oder bei 0 nicht sichtbar */
+  count?: number
 }
 
 type AreaLayoutProps = {
@@ -38,7 +40,7 @@ export function AreaLayout({ title, subtitle, icon: Icon, colorClass, borderClas
 
         {/* Smartphone: nur Icons, gleichmässig verteilt – ab Tablet-Breite Icon und Text */}
         <nav aria-label={`Register ${title}`} className="-mb-px flex gap-1 sm:overflow-x-auto">
-          {tabs.map(({ path, label, icon: TabIcon }) => (
+          {tabs.map(({ path, label, icon: TabIcon, count }) => (
             <NavLink
               key={path}
               to={path}
@@ -52,7 +54,10 @@ export function AreaLayout({ title, subtitle, icon: Icon, colorClass, borderClas
             >
               <TabIcon aria-hidden="true" className="size-5 sm:size-3.5" />
               {/* auf dem Smartphone unsichtbar */}
-              <span className="sr-only sm:not-sr-only">{label}</span>
+              <span className="sr-only sm:not-sr-only">{label}</span>{' '}
+              {count ? (
+                <span className="rounded-full bg-primary/20 px-1.5 py-0.5 text-xs font-bold text-primary">{count}</span>
+              ) : null}
             </NavLink>
           ))}
         </nav>

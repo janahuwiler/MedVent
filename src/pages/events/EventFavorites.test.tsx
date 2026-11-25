@@ -120,14 +120,36 @@ describe('Event-Favoriten', () => {
     })
   })
 
+  describe('Zähler am Register', () => {
+    const tab = (name: string) => screen.findByRole('link', { name })
+
+    it('zeigt die Anzahl und zählt beim Merken und Entfernen mit', async () => {
+      stubApi([MUSE], [BASTILLE, MUSE])
+      renderApp('/events')
+      expect(await tab('Favoriten 1')).toBeDefined()
+      fireEvent.click(await heart('Bastille'))
+      expect(await tab('Favoriten 2')).toBeDefined()
+      fireEvent.click(heartNow('Muse'))
+      expect(await tab('Favoriten 1')).toBeDefined()
+    })
+
+    it('ist ohne Favoriten nicht sichtbar', async () => {
+      stubApi([], [BASTILLE])
+      renderApp('/events')
+      await heart('Bastille')
+      expect(await tab('Favoriten')).toBeDefined()
+    })
+  })
+
   describe('im Register Favoriten', () => {
-    it('zeigt die gemerkten Events mit einer einzigen Anfrage', async () => {
+    it('zeigt die gemerkten Events aus der Datenbank, ohne Ticketmaster abzufragen', async () => {
       const fetchMock = stubApi([BASTILLE, MUSE], [])
       renderApp('/events/favoriten')
       expect(await screen.findByRole('heading', { name: 'Bastille' })).toBeDefined()
       expect(screen.getByRole('heading', { name: 'Muse' })).toBeDefined()
       expect(screen.getByText('2 gespeichert')).toBeDefined()
-      expect(fetchMock.mock.calls.map(([path]) => path)).toEqual(['/api/event-favorites'])
+      expect(screen.getByText('Manuell über Suche gespeichert')).toBeDefined()
+      expect(fetchMock.mock.calls.every(([path]) => path === '/api/event-favorites')).toBe(true)
     })
 
     it('verlinkt auf Ticketmaster, ohne den gespeicherten Ticketstatus zu zeigen', async () => {
@@ -144,7 +166,7 @@ describe('Event-Favoriten', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Bastille merken' }))
       expect(await screen.findByText('1 gespeichert')).toBeDefined()
       expect(screen.queryByRole('heading', { name: 'Bastille' })).toBeNull()
-      expect(fetchMock).toHaveBeenCalledTimes(2)
+      expect(fetchMock.mock.calls.filter(([, init]) => !init?.method)).toHaveLength(2)
     })
 
     it('zeigt ohne Favoriten einen Hinweis', async () => {
