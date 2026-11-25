@@ -115,7 +115,7 @@ describe('Bereich Events', () => {
       const fetchMock = stubFetch(200, { results: [] })
       renderApp('/events?zeitraum=eigener&von=2026-12-24&bis=2026-12-01')
       expect(screen.getByRole('alert').textContent).toContain('«von» muss vor')
-      expect(fetchMock.mock.calls.every(([path]) => path === '/api/event-favorites')).toBe(true)
+      expect(fetchMock.mock.calls.map(([path]) => path)).toEqual(['/api/event-favorites'])
     })
 
     it('klappt die Filter auf dem Smartphone per Button auf', () => {

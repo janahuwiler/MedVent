@@ -120,6 +120,22 @@ describe('Event-Favoriten', () => {
     })
   })
 
+  it('lädt die Favoriten einmal und zeigt beim Registerwechsel sofort den aktuellen Stand', async () => {
+    const fetchMock = stubApi([MUSE], [{ ...BASTILLE, date: '2026-12-01' }])
+    renderApp('/events')
+    fireEvent.click(await heart('Bastille'))
+    fireEvent.click(await screen.findByRole('link', { name: 'Favoriten 2' }))
+
+    // ohne Warten: nichts wird nachgeladen; nach Datum sortiert
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Gemeinsame Event-Favoriten',
+      'Bastille',
+      'Muse',
+    ])
+    const loads = fetchMock.mock.calls.filter(([path, init]) => path === '/api/event-favorites' && !init?.method)
+    expect(loads).toHaveLength(1)
+  })
+
   describe('Zähler am Register', () => {
     const tab = (name: string) => screen.findByRole('link', { name })
 
@@ -149,7 +165,7 @@ describe('Event-Favoriten', () => {
       expect(screen.getByRole('heading', { name: 'Muse' })).toBeDefined()
       expect(screen.getByText('2 gespeichert')).toBeDefined()
       expect(screen.getByText('Manuell über Suche gespeichert')).toBeDefined()
-      expect(fetchMock.mock.calls.every(([path]) => path === '/api/event-favorites')).toBe(true)
+      expect(fetchMock.mock.calls.map(([path]) => path)).toEqual(['/api/event-favorites'])
     })
 
     it('verlinkt auf Ticketmaster, ohne den gespeicherten Ticketstatus zu zeigen', async () => {
@@ -166,7 +182,7 @@ describe('Event-Favoriten', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Bastille merken' }))
       expect(await screen.findByText('1 gespeichert')).toBeDefined()
       expect(screen.queryByRole('heading', { name: 'Bastille' })).toBeNull()
-      expect(fetchMock.mock.calls.filter(([, init]) => !init?.method)).toHaveLength(2)
+      expect(fetchMock.mock.calls.filter(([, init]) => !init?.method)).toHaveLength(1)
     })
 
     it('zeigt ohne Favoriten einen Hinweis', async () => {
