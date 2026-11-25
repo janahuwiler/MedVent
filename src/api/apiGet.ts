@@ -17,7 +17,7 @@ export function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
 }
 
 /** Daten an /api/… senden oder löschen; liefert das JSON der Antwort oder wirft einen ApiError. */
-export function apiSend<T>(method: 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> {
+export function apiSend<T>(method: 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
   return request<T>(path, {
     method,
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
