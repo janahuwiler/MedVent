@@ -26,8 +26,8 @@ src/            Frontend (React)
   testing/      Hilfsfunktionen für Tests
   utils/        Formatierung (z. B. Datum)
 api/            Vercel Functions – jede Datei ist ein Endpunkt unter /api
-lib/            Code für die Functions
-  db/           DB-Verbindung, Datenmodell, Schema, Validierung, Indizes, Testdaten
+lib/            Code für die Functions (u. a. HTTP-Hilfen, Eingabeprüfung)
+  db/           DB-Verbindung, Datenmodell, Schema, Indizes, Testdaten
   movies/       TMDB: API aufrufen und Antwort ins eigene Modell übersetzen
   events/       Ticketmaster: API aufrufen und Antwort ins eigene Modell übersetzen
   music/        Spotify: API aufrufen und Antwort ins eigene Modell übersetzen
