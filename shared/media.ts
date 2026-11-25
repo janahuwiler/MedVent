@@ -24,6 +24,17 @@ export type Movie = {
   posterPath: string | null
 }
 
+/** Listen, auf denen ein Film stehen kann */
+export const MOVIE_LISTS = ['favorite', 'watchlist'] as const
+export type MovieList = (typeof MOVIE_LISTS)[number]
+
+/** Gespeicherter Film (Kopie) mit seinen Listen */
+export type TrackedMovie = {
+  movie: Movie
+  isFavorite: boolean
+  isWatchlist: boolean
+}
+
 /** Event aus Ticketmaster */
 export type TmEvent = {
   id: string

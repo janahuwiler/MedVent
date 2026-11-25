@@ -1,9 +1,9 @@
-import type { TmEvent } from '../../shared/media.js'
+import type { Movie, TmEvent } from '../../shared/media.js'
 import type { ActivityDoc, AppointmentDoc, EventFavoriteDoc, Member, MovieDoc, SettingsDoc } from './models.js'
 
 // Testdaten – keine echten Personendaten.
 // Werden nur in eine Test-Datenbank geschrieben (Sperre in scripts/db-setup.ts).
-// Die TMDB-IDs sind echt, damit die App die Titel live nachladen kann.
+// Die TMDB-IDs sind echt, damit sich die Kopien bei TMDB aktualisieren lassen.
 
 export type SeedData = {
   settings: SettingsDoc[]
@@ -18,8 +18,17 @@ export function buildSeed(now = new Date()): SeedData {
   const ben: Member = { id: 'm-ben', name: 'Ben' }
   const clara: Member = { id: 'm-clara', name: 'Clara' }
 
-  const insideOut = { tmdbId: 1022789, title: 'Alles steht Kopf 2' }
-  const dune = { tmdbId: 693134, title: 'Dune: Part Two' }
+  const insideOut: Movie = {
+    id: 1022789,
+    title: 'Alles steht Kopf 2',
+    type: 'film',
+    year: '2024',
+    genre: 'Animation',
+    rating: 7.6,
+    overview: '',
+    posterPath: null,
+  }
+  const dune: Movie = { ...insideOut, id: 693134, title: 'Dune: Part Two', genre: 'Science Fiction', rating: 8.1 }
   const concert: TmEvent = {
     id: 'TEST-EVENT-1',
     title: 'Testkonzert',
@@ -47,16 +56,18 @@ export function buildSeed(now = new Date()): SeedData {
     ],
     movies: [
       {
-        tmdbId: insideOut.tmdbId,
-        type: 'film',
+        tmdbId: insideOut.id,
+        type: insideOut.type,
+        movie: insideOut,
         isFavorite: true,
         isWatchlist: true,
         votes: { [anna.id]: 'up', [ben.id]: 'up', [clara.id]: null },
         updatedAt: now,
       },
       {
-        tmdbId: dune.tmdbId,
-        type: 'film',
+        tmdbId: dune.id,
+        type: dune.type,
+        movie: dune,
         isFavorite: false,
         isWatchlist: true,
         votes: { [anna.id]: 'down', [ben.id]: 'up' },
@@ -65,7 +76,7 @@ export function buildSeed(now = new Date()): SeedData {
     ],
     appointments: [
       {
-        movieId: dune.tmdbId,
+        movieId: dune.id,
         movieTitle: dune.title,
         cinema: 'Testkino',
         date: '2026-12-12',

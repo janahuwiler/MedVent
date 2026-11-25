@@ -1,5 +1,6 @@
 import { Heart } from 'lucide-react'
 import { EventCard } from '../../components/EventCard.tsx'
+import { ListHeader } from '../../components/ListHeader.tsx'
 import { EmptyState, ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
 import { useEventFavorites } from '../../hooks/useEventFavorites.ts'
 
@@ -10,16 +11,14 @@ export function EventFavoritesTab() {
 
   return (
     <>
-      <div className="mb-4 flex items-center justify-between rounded-xl border border-favorite/20 bg-favorite/10 px-4 py-3">
-        <div className="flex items-center gap-3">
-          <Heart size={15} aria-hidden="true" className="text-favorite" />
-          <div>
-            <h2 className="text-sm font-semibold">Gemeinsame Event-Favoriten</h2>
-            <p className="text-xs text-muted-foreground">Manuell über Suche gespeichert</p>
-          </div>
-        </div>
-        {events && <span className="text-xs font-medium text-favorite">{events.length} gespeichert</span>}
-      </div>
+      <ListHeader
+        title="Gemeinsame Event-Favoriten"
+        hint="Manuell über Suche gespeichert"
+        icon={Heart}
+        colorClass="text-favorite"
+        boxClass="border-favorite/20 bg-favorite/10"
+        count={events?.length}
+      />
 
       {error && (
         <div className="mb-4">
