@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { TmEvent } from '../../../shared/media.ts'
-import { pageHeading, renderApp, stubFetch } from '../../testing/testHelpers.tsx'
+import { pageHeading, renderApp } from '../../testing/testHelpers.tsx'
 
 const BASTILLE: TmEvent = {
   id: 'Z698xZ2qZa7Ak',
@@ -18,6 +18,15 @@ const BASTILLE: TmEvent = {
   description: '',
 }
 const SOLD_OUT: TmEvent = { ...BASTILLE, id: 'Z2', title: 'Ausverkauftes Konzert', ticketsAvailable: false }
+
+/** Antwort von Ticketmaster; Favoriten gibt es in diesen Tests keine */
+function stubFetch(status: number, body: unknown) {
+  const fetchMock = vi.fn(async (path: string) =>
+    path === '/api/event-favorites' ? Response.json({ ids: [] }) : Response.json(body, { status }),
+  )
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
 
 const tabs = () => screen.getByRole('navigation', { name: 'Register Konzerte & Veranstaltungen' })
 
@@ -106,7 +115,7 @@ describe('Bereich Events', () => {
       const fetchMock = stubFetch(200, { results: [] })
       renderApp('/events?zeitraum=eigener&von=2026-12-24&bis=2026-12-01')
       expect(screen.getByRole('alert').textContent).toContain('«von» muss vor')
-      expect(fetchMock).not.toHaveBeenCalled()
+      expect(fetchMock.mock.calls.map(([path]) => path)).toEqual(['/api/event-favorites'])
     })
 
     it('klappt die Filter auf dem Smartphone per Button auf', () => {

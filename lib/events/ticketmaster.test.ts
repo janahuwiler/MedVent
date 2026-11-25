@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { formatAddress, getEvent, normalizeEvent, pickImage, searchEvents, type TmRawEvent } from './ticketmaster.js'
+import { formatAddress, getEvent, getEvents, normalizeEvent, pickImage, searchEvents, type TmRawEvent } from './ticketmaster.js'
 
 // ---------------------------------------------------------------------------
 // 1. Mapping
@@ -139,6 +139,13 @@ describe('Ticketmaster-Abruf', () => {
     fakeTicketmaster({ '/events.json': { page: { totalElements: 0 } } })
     expect(await searchEvents()).toEqual([])
     for (const name of ['keyword', 'city', 'startDateTime', 'endDateTime', 'segmentId']) expect(calls[0].searchParams.has(name)).toBe(false)
+  })
+
+  it('lädt mehrere Events mit einer Anfrage', async () => {
+    fakeTicketmaster({ '/events.json': { _embedded: { events: [{ id: 'e2', name: 'Konzert' }] } } })
+    expect(await getEvents(['e1', 'e2'])).toMatchObject([{ id: 'e2' }])
+    expect(calls).toHaveLength(1)
+    expect(calls[0].searchParams.get('id')).toBe('e1,e2')
   })
 
   it('lädt die Detailansicht und meldet unbekannte IDs als 404', async () => {

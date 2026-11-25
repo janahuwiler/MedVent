@@ -1,10 +1,18 @@
-import { type AppointmentDoc, type EventFavoriteDoc, type Member, MEMBER_ID_PATTERN, type MovieDoc } from './models.js'
+import {
+  type AppointmentDoc,
+  type EventFavoriteDoc,
+  type Member,
+  MEMBER_ID_PATTERN,
+  type MovieDoc,
+  TM_EVENT_ID_PATTERN,
+} from './models.js'
 
 // Eingabeprüfung für Request-Bodies - Liefert eine verständliche Fehlermeldung
 // (HTTP 400), bevor MongoDB das Dokument mit "Document failed validation" abweist.
 // Rückgabe: null = gültig, sonst die Fehlermeldung.
 
 const memberIdRegex = new RegExp(MEMBER_ID_PATTERN)
+const tmEventIdRegex = new RegExp(TM_EVENT_ID_PATTERN)
 
 const isStr = (v: unknown): v is string => typeof v === 'string'
 const isNonEmpty = (v: unknown): v is string => isStr(v) && v.trim().length > 0
@@ -27,6 +35,7 @@ export function checkEvent(body: unknown): string | null {
   if (!isObject(body)) return 'Event fehlt'
   const e = body as Partial<EventFavoriteDoc>
   if (!isNonEmpty(e.tmEventId)) return 'Event-ID fehlt'
+  if (!tmEventIdRegex.test(e.tmEventId)) return 'Ungültige Event-ID'
   return null
 }
 

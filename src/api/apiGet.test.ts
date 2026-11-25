@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, apiGet } from './apiGet.ts'
+import { ApiError, apiGet, apiSend } from './apiGet.ts'
 
 function stubFetch(status: number, body: unknown) {
   const fetchMock = vi.fn().mockResolvedValue(
@@ -16,6 +16,16 @@ describe('apiGet', () => {
     const fetchMock = stubFetch(200, { results: [] })
     await expect(apiGet('/api/tmdb?q=x')).resolves.toEqual({ results: [] })
     expect(fetchMock).toHaveBeenCalledWith('/api/tmdb?q=x', { signal: undefined })
+  })
+
+  it('sendet Daten als JSON', async () => {
+    const fetchMock = stubFetch(200, { ids: ['e1'] })
+    await expect(apiSend('POST', '/api/event-favorites', { tmEventId: 'e1' })).resolves.toEqual({ ids: ['e1'] })
+    expect(fetchMock).toHaveBeenCalledWith('/api/event-favorites', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"tmEventId":"e1"}',
+    })
   })
 
   it('übernimmt die Fehlermeldung der API', async () => {
