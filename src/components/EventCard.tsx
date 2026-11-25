@@ -1,16 +1,39 @@
-import { Calendar, MapPin } from 'lucide-react'
+import { Calendar, Heart, MapPin } from 'lucide-react'
 import type { TmEvent } from '../../shared/media.ts'
 import { formatEventDate } from '../utils/format.ts'
 
-// Karte für ein Event: Titel, Genre, Datum, Ort und Link zu den Tickets
+// Karte für ein Event: Titel, Herz für Favoriten, Genre, Datum, Ort und Link zu den Tickets
 
-export function EventCard({ event }: { event: TmEvent }) {
+type EventCardProps = {
+  event: TmEvent
+  isFavorite?: boolean
+  /** ohne Angabe erscheint kein Herz, z. B. solange die Favoriten nicht geladen sind */
+  onToggleFavorite?: () => void
+}
+
+export function EventCard({ event, isFavorite = false, onToggleFavorite }: EventCardProps) {
   const place = [event.city, event.venue].filter(Boolean).join(' · ')
 
   return (
     <article className="flex h-full min-h-40 flex-col justify-between rounded-xl border border-border bg-card p-4">
       <div>
-        <h2 className="mb-2 text-sm leading-snug font-semibold">{event.title}</h2>
+        <div className="mb-2 flex items-start justify-between gap-2">
+          <h2 className="text-sm leading-snug font-semibold">{event.title}</h2>
+          {onToggleFavorite && (
+            <button
+              type="button"
+              aria-pressed={isFavorite}
+              aria-label={`${event.title} merken`}
+              title={isFavorite ? 'Aus Favoriten entfernen' : 'Zu Favoriten hinzufügen'}
+              onClick={onToggleFavorite}
+              className={`-m-1.5 shrink-0 p-1.5 transition-colors hover:text-favorite ${
+                isFavorite ? 'text-favorite' : 'text-muted-foreground'
+              }`}
+            >
+              <Heart size={16} aria-hidden="true" className={isFavorite ? 'fill-current' : ''} />
+            </button>
+          )}
+        </div>
         {event.genre && (
           <span className="mb-3 inline-block rounded bg-area-events/15 px-1.5 py-0.5 text-xs text-area-events">
             {event.genre}
