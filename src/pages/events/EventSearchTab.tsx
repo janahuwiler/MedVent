@@ -6,6 +6,7 @@ import { EventCard } from '../../components/EventCard.tsx'
 import { EmptyState, ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
 import { useApi } from '../../hooks/useApi.ts'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.ts'
+import { useEventFavorites } from '../../hooks/useEventFavorites.ts'
 import { EventFilterBar } from './EventFilterBar.tsx'
 import { dateRange, eventsApiPath, FILTER_PARAMS, type FilterParam, readFilters } from './eventFilters.ts'
 
@@ -58,6 +59,7 @@ export function EventSearchTab() {
     SEARCH_DELAY_MS,
   )
   const state = useApi<{ results: TmEvent[] }>(path)
+  const favorites = useEventFavorites()
 
   return (
     <>
@@ -76,6 +78,11 @@ export function EventSearchTab() {
 
       <EventFilterBar filters={filters} onChange={changeFilter} onReset={resetFilters} />
 
+      {favorites.error && (
+        <div className="mb-4">
+          <ErrorBanner>{favorites.error}</ErrorBanner>
+        </div>
+      )}
       {invalidRange && <ErrorBanner>«von» muss vor oder gleich «bis» sein.</ErrorBanner>}
       {state.status === 'loading' && <LoadingLine>Lade Veranstaltungen von Ticketmaster…</LoadingLine>}
       {state.status === 'error' && <ErrorBanner>{state.error}</ErrorBanner>}
@@ -94,7 +101,14 @@ export function EventSearchTab() {
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {state.data.results.map((event) => (
                 <li key={event.id}>
-                  <EventCard event={event} />
+                  <EventCard
+                    event={event}
+                    isFavorite={favorites.isFavorite(event.id)}
+                    favoriteDisabled={!favorites.events}
+                    onToggleFavorite={
+                      favorites.events || !favorites.error ? () => void favorites.toggle(event.id) : undefined
+                    }
+                  />
                 </li>
               ))}
             </ul>

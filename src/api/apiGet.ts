@@ -12,8 +12,21 @@ export class ApiError extends Error {
 }
 
 /** GET-Anfrage an /api/…; liefert das JSON der Antwort oder wirft einen ApiError. */
-export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(path, { signal })
+export function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
+  return request<T>(path, { signal })
+}
+
+/** Daten an /api/… senden oder löschen; liefert das JSON der Antwort oder wirft einen ApiError. */
+export function apiSend<T>(method: 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> {
+  return request<T>(path, {
+    method,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+}
+
+async function request<T>(path: string, init: RequestInit): Promise<T> {
+  const res = await fetch(path, init)
   const body: unknown = await res.json().catch(() => null)
 
   if (!res.ok) {

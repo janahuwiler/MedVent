@@ -1,10 +1,10 @@
 import type { ObjectId } from 'mongodb'
-import type { Movie } from '../../shared/media.js'
+import type { Movie, TmEvent } from '../../shared/media.js'
 
 // Dokumenttypen aller Collections – an einer Stelle statt verteilt in den Functions.
 // Datenbank: MONGODB_DB (siehe db.ts). Validierung in der DB: schema.ts. Eingabeprüfung: validation.ts.
-// Gespeichert werden nur IDs und eigene Daten (Favorit, Stimmen, Termine). Titel, Bilder usw.
-// werden bei jeder Anzeige live von TMDB bzw. Ticketmaster geladen.
+// Filme: gespeichert werden nur IDs und eigene Daten (Favorit, Stimmen), Titel und Bilder kommen live von TMDB.
+// Events: gemerkte Events werden als Kopie gespeichert, damit die Anzeige ohne Ticketmaster auskommt.
 
 export const COLLECTIONS = {
   settings: 'settings',
@@ -20,6 +20,12 @@ export type CollectionName = keyof typeof COLLECTIONS
  * Punkt und $ würden dort als Pfad bzw. Operator gelesen und sind darum ausgeschlossen.
  */
 export const MEMBER_ID_PATTERN = '^[A-Za-z0-9_-]{1,64}$'
+
+/**
+ * Erlaubte Zeichen einer Ticketmaster-ID. Verhindert, dass über die ID ein anderer Pfad
+ * der Ticketmaster-API aufgerufen wird.
+ */
+export const TM_EVENT_ID_PATTERN = '^[A-Za-z0-9_-]{1,64}$'
 
 export type Member = {
   id: string // fest, ändert sich beim Umbenennen nicht
@@ -65,6 +71,7 @@ export type AppointmentDoc = {
 export type EventFavoriteDoc = {
   _id?: ObjectId
   tmEventId: string // eindeutig (Index tmEventId_unique)
+  event: TmEvent // Kopie vom Zeitpunkt des Merkens
   addedAt: Date
 }
 

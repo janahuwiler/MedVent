@@ -4,7 +4,10 @@ import { getEvent, searchEvents } from '../lib/events/ticketmaster.js'
 import { SourceError } from '../lib/http.js'
 import { GET } from './ticketmaster.js'
 
-vi.mock('../lib/events/ticketmaster.js', () => ({ searchEvents: vi.fn(), getEvent: vi.fn() }))
+vi.mock('../lib/events/ticketmaster.js', () => ({
+  searchEvents: vi.fn(),
+  getEvent: vi.fn(),
+}))
 
 const event = {
   id: 'e1',

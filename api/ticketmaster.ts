@@ -1,6 +1,7 @@
-import { EVENT_CATEGORIES } from '../shared/media.js'
+import { TM_EVENT_ID_PATTERN } from '../lib/db/models.js'
 import { getEvent, searchEvents } from '../lib/events/ticketmaster.js'
 import { badRequest, errorResponse, ok, ONE_DAY } from '../lib/http.js'
+import { EVENT_CATEGORIES } from '../shared/media.js'
 
 // Events von Ticketmaster (Schweiz)
 //
@@ -13,9 +14,7 @@ import { badRequest, errorResponse, ok, ONE_DAY } from '../lib/http.js'
 // Antworten werden 24 h im Vercel-CDN zwischengespeichert
 
 const MAX_TEXT_LENGTH = 100
-// Ticketmaster-IDs bestehen aus Buchstaben, Ziffern, - und _. Die Prüfung verhindert,
-// dass über die ID ein anderer Pfad der Ticketmaster-API aufgerufen wird.
-const EVENT_ID = /^[A-Za-z0-9_-]{1,64}$/
+const EVENT_ID = new RegExp(TM_EVENT_ID_PATTERN)
 
 /** Echtes Kalenderdatum im Format YYYY-MM-DD (lehnt z. B. 2026-02-30 ab) */
 function isDate(value: string): boolean {

@@ -61,8 +61,22 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     time: { bsonType: 'string', pattern: '^\\d{2}:\\d{2}$' },
     memberIds: { bsonType: 'array', items: memberId },
   }),
-  eventFavorites: schema(['tmEventId', 'addedAt'], {
+  eventFavorites: schema(['tmEventId', 'event', 'addedAt'], {
     tmEventId: nonEmpty,
+    // Kopie des Events (TmEvent)
+    event: {
+      bsonType: 'object',
+      required: ['id', 'title', 'date', 'city', 'venue', 'ticketsAvailable', 'url'],
+      properties: {
+        id: nonEmpty,
+        title: nonEmpty,
+        date: str,
+        city: str,
+        venue: str,
+        ticketsAvailable: bool,
+        url: str,
+      },
+    },
     addedAt: date,
   }),
   activities: schema(['type', 'text', 'createdAt'], {

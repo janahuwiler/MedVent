@@ -33,7 +33,19 @@ const examples: Record<CollectionName, Record<string, unknown>> = {
     time: '19:30',
     memberIds: ['m1'],
   },
-  eventFavorites: { tmEventId: 'e1', addedAt: now },
+  eventFavorites: {
+    tmEventId: 'e1',
+    event: {
+      id: 'e1',
+      title: 'Konzert',
+      date: '2026-12-12',
+      city: 'Zürich',
+      venue: 'Hallenstadion',
+      ticketsAvailable: true,
+      url: '',
+    },
+    addedAt: now,
+  },
   activities: { type: 'movie_vote', text: 'Anna hat zugestimmt', createdAt: now },
 }
 

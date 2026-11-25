@@ -17,6 +17,7 @@ describe('Eingabeprüfung', () => {
   it('prüft Event-Verweise', () => {
     expect(checkEvent({ tmEventId: 'e1' })).toBeNull()
     expect(checkEvent({ tmEventId: '' })).toBe('Event-ID fehlt')
+    expect(checkEvent({ tmEventId: '../x' })).toBe('Ungültige Event-ID')
     expect(checkEvent(null)).toBe('Event fehlt')
   })
 
