@@ -21,6 +21,12 @@ export type CollectionName = keyof typeof COLLECTIONS
  */
 export const MEMBER_ID_PATTERN = '^[A-Za-z0-9_-]{1,64}$'
 
+/**
+ * Erlaubte Zeichen einer Ticketmaster-ID. Verhindert, dass über die ID ein anderer Pfad
+ * der Ticketmaster-API aufgerufen wird.
+ */
+export const TM_EVENT_ID_PATTERN = '^[A-Za-z0-9_-]{1,64}$'
+
 export type Member = {
   id: string // fest, ändert sich beim Umbenennen nicht
   name: string

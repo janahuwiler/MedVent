@@ -130,6 +130,18 @@ export async function searchEvents({ keyword, city, from, to, category }: EventS
   return (page._embedded?.events ?? []).map(normalizeEvent) // ohne Treffer fehlt _embedded ganz
 }
 
+/** Höchstzahl IDs pro Abfrage von getEvents */
+export const MAX_IDS = 100
+
+/**
+ * Mehrere Events mit einer Anfrage laden, nach Datum sortiert
+ * Unbekannte und vergangene Events fehlen im Ergebnis.
+ */
+export async function getEvents(ids: string[]): Promise<TmEvent[]> {
+  const page = await ticketmaster<Page>('/events.json', { id: ids.join(','), sort: 'date,asc', size: String(MAX_IDS) })
+  return (page._embedded?.events ?? []).map(normalizeEvent)
+}
+
 /** Detailansicht eines Events inkl. Veranstaltungsort */
 export async function getEvent(id: string): Promise<TmEvent> {
   return normalizeEvent(await ticketmaster<TmRawEvent>(`/events/${encodeURIComponent(id)}.json`))
