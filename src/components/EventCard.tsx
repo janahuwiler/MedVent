@@ -7,11 +7,13 @@ import { formatEventDate } from '../utils/format.ts'
 type EventCardProps = {
   event: TmEvent
   isFavorite?: boolean
-  /** ohne Angabe erscheint kein Herz, z. B. solange die Favoriten nicht geladen sind */
+  /** Favoriten werden noch geladen: Herz sichtbar, aber nicht klickbar */
+  favoriteLoading?: boolean
+  /** ohne Angabe erscheint kein Herz, z. B. wenn die Datenbank nicht erreichbar ist */
   onToggleFavorite?: () => void
 }
 
-export function EventCard({ event, isFavorite = false, onToggleFavorite }: EventCardProps) {
+export function EventCard({ event, isFavorite = false, favoriteLoading = false, onToggleFavorite }: EventCardProps) {
   const place = [event.city, event.venue].filter(Boolean).join(' · ')
 
   return (
@@ -22,11 +24,12 @@ export function EventCard({ event, isFavorite = false, onToggleFavorite }: Event
           {onToggleFavorite && (
             <button
               type="button"
+              disabled={favoriteLoading}
               aria-pressed={isFavorite}
               aria-label={`${event.title} merken`}
               title={isFavorite ? 'Aus Favoriten entfernen' : 'Zu Favoriten hinzufügen'}
               onClick={onToggleFavorite}
-              className={`-m-1.5 shrink-0 p-1.5 transition-colors hover:text-favorite ${
+              className={`-m-1.5 shrink-0 p-1.5 transition-colors enabled:hover:text-favorite disabled:opacity-40 ${
                 isFavorite ? 'text-favorite' : 'text-muted-foreground'
               }`}
             >

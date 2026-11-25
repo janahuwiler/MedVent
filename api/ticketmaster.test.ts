@@ -8,7 +8,6 @@ vi.mock('../lib/events/ticketmaster.js', () => ({
   searchEvents: vi.fn(),
   getEvent: vi.fn(),
   getEvents: vi.fn(),
-  MAX_IDS: 100,
 }))
 
 const event = {
@@ -71,7 +70,6 @@ describe('GET /api/ticketmaster', () => {
     ['?id=', /Event-ID/],
     ['?ids=', /Event-ID/],
     ['?ids=e1,../x', /Event-ID/],
-    [`?ids=${Array(101).fill('e').join(',')}`, /Höchstens 100/],
     [`?q=${'x'.repeat(101)}`, /Suchbegriff/],
     [`?city=${'x'.repeat(101)}`, /Stadt/],
     ['?from=01.12.2026', /from im Format/],

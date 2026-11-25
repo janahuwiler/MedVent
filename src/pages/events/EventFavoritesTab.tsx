@@ -9,12 +9,9 @@ import { type EventFavorites, useEventFavorites } from '../../hooks/useEventFavo
 // Register «Favoriten» im Bereich Events: gemerkte Events, nach Datum sortiert
 // Die Datenbank kennt nur die IDs, die Eventdaten kommen live von Ticketmaster
 
-/** Höchstens so viele Events lädt der Endpunkt auf einmal */
-const MAX_IDS = 100
-
 function FavoriteList({ ids, toggle }: { ids: string[]; toggle: EventFavorites['toggle'] }) {
   // Beim Öffnen merken: Wird ein Favorit entfernt, verschwindet nur seine Karte, ohne neu zu laden
-  const [openedIds] = useState(() => ids.slice(0, MAX_IDS))
+  const [openedIds] = useState(ids)
   const state = useApi<{ results: TmEvent[] }>(
     openedIds.length > 0 ? `/api/ticketmaster?ids=${openedIds.map(encodeURIComponent).join(',')}` : null,
   )

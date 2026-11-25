@@ -1,5 +1,5 @@
 import { TM_EVENT_ID_PATTERN } from '../lib/db/models.js'
-import { getEvent, getEvents, MAX_IDS, searchEvents } from '../lib/events/ticketmaster.js'
+import { getEvent, getEvents, searchEvents } from '../lib/events/ticketmaster.js'
 import { badRequest, errorResponse, ok, ONE_DAY } from '../lib/http.js'
 import { EVENT_CATEGORIES } from '../shared/media.js'
 
@@ -36,7 +36,6 @@ export async function GET(request: Request): Promise<Response> {
 
     if (params.has('ids')) {
       const ids = (params.get('ids') ?? '').split(',')
-      if (ids.length > MAX_IDS) return badRequest(`Höchstens ${MAX_IDS} Event-IDs erlaubt`)
       if (!ids.every((id) => EVENT_ID.test(id))) return badRequest('Ungültige Event-ID')
       return ok({ results: await getEvents(ids) }, ONE_DAY)
     }

@@ -104,7 +104,10 @@ export function EventSearchTab() {
                   <EventCard
                     event={event}
                     isFavorite={favorites.ids?.includes(event.id)}
-                    onToggleFavorite={favorites.ids ? () => favorites.toggle(event.id) : undefined}
+                    favoriteLoading={!favorites.ids}
+                    onToggleFavorite={
+                      favorites.ids || !favorites.error ? () => favorites.toggle(event.id) : undefined
+                    }
                   />
                 </li>
               ))}

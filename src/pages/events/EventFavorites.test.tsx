@@ -31,7 +31,15 @@ function stubApi(ids: string[], events: TmEvent[], { saveStatus = 200, loadStatu
   return fetchMock
 }
 
-const heart = (title: string) => screen.findByRole('button', { name: `${title} merken` })
+const heartNow = (title: string) => screen.getByRole<HTMLButtonElement>('button', { name: `${title} merken` })
+
+/** Herz, sobald die Favoriten geladen sind */
+const heart = (title: string) =>
+  vi.waitFor(() => {
+    const button = heartNow(title)
+    expect(button.disabled).toBe(false)
+    return button
+  })
 
 describe('Event-Favoriten', () => {
   afterEach(() => {
@@ -45,6 +53,37 @@ describe('Event-Favoriten', () => {
       renderApp('/events')
       expect((await heart('Bastille')).getAttribute('aria-pressed')).toBe('true')
       expect((await heart('Muse')).getAttribute('aria-pressed')).toBe('false')
+    })
+
+    it('zeigt das Herz schon während des Ladens, aber noch nicht klickbar', async () => {
+      let finishLoading = () => {}
+      const loaded = new Promise<void>((resolve) => (finishLoading = resolve))
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (path: string) => {
+          if (path !== '/api/event-favorites') return Response.json({ results: [BASTILLE] })
+          await loaded
+          return Response.json({ ids: ['e1'] })
+        }),
+      )
+      renderApp('/events')
+      await screen.findByRole('heading', { name: 'Bastille' })
+      expect(heartNow('Bastille').disabled).toBe(true)
+
+      finishLoading()
+      expect((await heart('Bastille')).getAttribute('aria-pressed')).toBe('true')
+    })
+
+    it('fragt die Favoriten beim Öffnen des Registers aus der Datenbank ab', async () => {
+      const fetchMock = stubApi(['e1'], [BASTILLE])
+      renderApp('/events')
+      await heart('Bastille')
+      fireEvent.click(screen.getByRole('link', { name: 'Favoriten' }))
+
+      expect(await screen.findByText('1 gespeichert')).toBeDefined()
+      expect(await screen.findByRole('heading', { name: 'Bastille' })).toBeDefined()
+      const loads = fetchMock.mock.calls.filter(([path, init]) => path === '/api/event-favorites' && !init?.method)
+      expect(loads).toHaveLength(2)
     })
 
     it('merkt ein Event sofort und speichert es einmal, auch bei Doppelklick', async () => {
