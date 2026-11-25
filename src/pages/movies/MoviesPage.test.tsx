@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Movie } from '../../../shared/media.ts'
-import { pageHeading, renderApp, stubFetch } from '../../testing/testHelpers.tsx'
+import { pageHeading, renderApp } from '../../testing/testHelpers.tsx'
 
 const DUNE: Movie = {
   id: 438631,
@@ -14,6 +14,15 @@ const DUNE: Movie = {
   posterPath: null,
 }
 const SHOGUN: Movie = { ...DUNE, id: 126308, title: 'Shōgun', type: 'serie', year: '2024', genre: 'Drama', rating: 8.6 }
+
+/** Antwort von TMDB; gespeicherte Filme gibt es in diesen Tests keine */
+function stubFetch(status: number, body: unknown) {
+  const fetchMock = vi.fn(async (path: string) =>
+    path === '/api/movies' ? Response.json({ results: [] }) : Response.json(body, { status }),
+  )
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
 
 const tabs = () => screen.getByRole('navigation', { name: 'Register Filme & Serien' })
 
@@ -39,7 +48,7 @@ describe('Bereich Filme & Serien', () => {
     fireEvent.click(within(tabs()).getByRole('link', { name: 'Watchlist' }))
     expect(within(tabs()).getByRole('link', { name: 'Watchlist' }).getAttribute('aria-current')).toBe('page')
     expect(within(tabs()).getByRole('link', { name: 'Suche' }).getAttribute('aria-current')).toBeNull()
-    expect(screen.getByText(/noch schauen wollt/)).toBeDefined()
+    expect(screen.getByText(/noch schauen wollen/)).toBeDefined()
   })
 
   describe('Register Suche', () => {

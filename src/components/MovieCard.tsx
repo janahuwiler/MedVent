@@ -1,9 +1,45 @@
-import { Clapperboard, Star, Tv } from 'lucide-react'
+import { BookmarkPlus, Clapperboard, Heart, Star, Tv } from 'lucide-react'
 import { useState } from 'react'
 import { type Movie, TMDB_POSTER_BASE } from '../../shared/media.ts'
+import { useTrackedMovies } from '../hooks/useTrackedMovies.ts'
 
 // Karte für einen Film oder eine Serie:
-// Poster, Titel, Genre, Jahr, Bewertung und Beschreibung
+// Poster, Titel, Herz (Favorit), Lesezeichen (Watchlist), Genre, Jahr, Bewertung und Beschreibung
+
+function MovieActions({ movie }: { movie: Movie }) {
+  const { favorites, error, isOnList, toggle } = useTrackedMovies()
+  const loading = !favorites
+  // ohne Datenbank keine Buttons
+  if (loading && error) return null
+
+  const isFavorite = isOnList(movie, 'favorite')
+  const isWatchlist = isOnList(movie, 'watchlist')
+
+  return (
+    <div className="-m-1.5 flex shrink-0">
+      <button
+        type="button"
+        disabled={loading}
+        aria-pressed={isFavorite}
+        aria-label={`${movie.title} als Favorit merken`}
+        onClick={() => void toggle(movie, 'favorite')}
+        className={`p-1.5 transition-colors enabled:hover:text-favorite ${isFavorite ? 'text-favorite' : 'text-muted-foreground'}`}
+      >
+        <Heart size={16} aria-hidden="true" className={isFavorite ? 'fill-current' : ''} />
+      </button>
+      <button
+        type="button"
+        disabled={loading}
+        aria-pressed={isWatchlist}
+        aria-label={`${movie.title} auf die Watchlist`}
+        onClick={() => void toggle(movie, 'watchlist')}
+        className={`p-1.5 transition-colors enabled:hover:text-area-movies ${isWatchlist ? 'text-area-movies' : 'text-muted-foreground'}`}
+      >
+        <BookmarkPlus size={16} aria-hidden="true" />
+      </button>
+    </div>
+  )
+}
 
 export function MovieCard({ movie }: { movie: Movie }) {
   const [posterFailed, setPosterFailed] = useState(false)
@@ -27,7 +63,10 @@ export function MovieCard({ movie }: { movie: Movie }) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <h2 className="text-sm leading-snug font-semibold">{movie.title}</h2>
+        <div className="flex items-start justify-between gap-2">
+          <h2 className="text-sm leading-snug font-semibold">{movie.title}</h2>
+          <MovieActions movie={movie} />
+        </div>
         <div className="mt-1 mb-2 flex flex-wrap items-center gap-2 text-xs">
           {movie.genre && <span className="rounded bg-area-movies/15 px-1.5 py-0.5 text-area-movies">{movie.genre}</span>}
           <span className="text-muted-foreground">{movie.type === 'serie' ? 'Serie' : 'Film'}</span>
