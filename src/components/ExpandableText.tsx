@@ -36,7 +36,7 @@ export function ExpandableText({ text }: { text: string }) {
           aria-expanded={expanded}
           aria-controls={id}
           onClick={() => setExpanded(!expanded)}
-          className="mt-1 text-xs font-medium text-primary hover:underline"
+          className="mt-1 text-xs text-muted-foreground/80 hover:text-foreground"
         >
           {expanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
         </button>
