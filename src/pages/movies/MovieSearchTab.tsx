@@ -73,7 +73,7 @@ export function MovieSearchTab() {
       {state.status === 'error' && <ErrorBanner>{state.error}</ErrorBanner>}
       {state.status === 'success' && movies.length === 0 && <EmptyState>Keine Ergebnisse gefunden.</EmptyState>}
 
-      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+      <ul className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2 2xl:grid-cols-3">
         {movies.map((movie) => (
           <li key={`${movie.type}-${movie.id}`}>
             <MovieCard movie={movie} />

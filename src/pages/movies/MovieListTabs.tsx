@@ -10,7 +10,7 @@ import { useTrackedMovies } from '../../hooks/useTrackedMovies.ts'
 function MovieGrid({ movies, emptyText }: { movies: Movie[]; emptyText: string }) {
   if (movies.length === 0) return <EmptyState>{emptyText}</EmptyState>
   return (
-    <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+    <ul className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2 2xl:grid-cols-3">
       {movies.map((movie) => (
         <li key={`${movie.type}-${movie.id}`}>
           <MovieCard movie={movie} />

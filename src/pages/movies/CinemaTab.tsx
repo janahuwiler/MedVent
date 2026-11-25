@@ -21,7 +21,7 @@ export function CinemaTab() {
       )}
 
       {state.status === 'success' && (
-        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+        <ul className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2 2xl:grid-cols-3">
           {state.data.results.map((movie) => (
             <li key={movie.id}>
               <MovieCard movie={movie} />
