@@ -1,6 +1,7 @@
-import { EVENT_CATEGORIES } from '../shared/media.js'
-import { getEvent, searchEvents } from '../lib/events/ticketmaster.js'
+import { TM_EVENT_ID_PATTERN } from '../lib/db/models.js'
+import { getEvent, getEvents, MAX_IDS, searchEvents } from '../lib/events/ticketmaster.js'
 import { badRequest, errorResponse, ok, ONE_DAY } from '../lib/http.js'
+import { EVENT_CATEGORIES } from '../shared/media.js'
 
 // Events von Ticketmaster (Schweiz)
 //
@@ -9,13 +10,12 @@ import { badRequest, errorResponse, ok, ONE_DAY } from '../lib/http.js'
 //                                              from/to im Format YYYY-MM-DD, category music|sports|arts
 //                                              ohne Angaben: nächste kommende Events
 //   GET /api/ticketmaster?id=<id>              Detailansicht → TmEvent
+//   GET /api/ticketmaster?ids=<id>,<id>        mehrere Events (z. B. Favoriten) → { results: TmEvent[] }
 //
 // Antworten werden 24 h im Vercel-CDN zwischengespeichert
 
 const MAX_TEXT_LENGTH = 100
-// Ticketmaster-IDs bestehen aus Buchstaben, Ziffern, - und _. Die Prüfung verhindert,
-// dass über die ID ein anderer Pfad der Ticketmaster-API aufgerufen wird.
-const EVENT_ID = /^[A-Za-z0-9_-]{1,64}$/
+const EVENT_ID = new RegExp(TM_EVENT_ID_PATTERN)
 
 /** Echtes Kalenderdatum im Format YYYY-MM-DD (lehnt z. B. 2026-02-30 ab) */
 function isDate(value: string): boolean {
@@ -32,6 +32,13 @@ export async function GET(request: Request): Promise<Response> {
       const id = params.get('id') ?? ''
       if (!EVENT_ID.test(id)) return badRequest('Ungültige Event-ID')
       return ok(await getEvent(id), ONE_DAY)
+    }
+
+    if (params.has('ids')) {
+      const ids = (params.get('ids') ?? '').split(',')
+      if (ids.length > MAX_IDS) return badRequest(`Höchstens ${MAX_IDS} Event-IDs erlaubt`)
+      if (!ids.every((id) => EVENT_ID.test(id))) return badRequest('Ungültige Event-ID')
+      return ok({ results: await getEvents(ids) }, ONE_DAY)
     }
 
     const keyword = params.get('q')?.trim() ?? ''
