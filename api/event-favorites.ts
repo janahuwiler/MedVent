@@ -1,7 +1,7 @@
-import { eventSchema, validate } from '../lib/db/validation.js'
 import { addFavorite, listFavorites, removeFavorite } from '../lib/events/favorites.js'
 import { getEvent } from '../lib/events/ticketmaster.js'
 import { badRequest, dbErrorResponse, errorResponse, ok, SourceError } from '../lib/http.js'
+import { eventSchema, validate } from '../lib/validation.js'
 
 // Gemerkte Events (gemeinsam für alle)
 //

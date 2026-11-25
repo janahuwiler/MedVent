@@ -1,6 +1,6 @@
-import { TM_EVENT_ID_PATTERN } from '../lib/db/models.js'
 import { getEvent, searchEvents } from '../lib/events/ticketmaster.js'
 import { badRequest, errorResponse, ok, ONE_DAY } from '../lib/http.js'
+import { eventSchema, validate } from '../lib/validation.js'
 import { EVENT_CATEGORIES } from '../shared/media.js'
 
 // Events von Ticketmaster (Schweiz)
@@ -14,7 +14,6 @@ import { EVENT_CATEGORIES } from '../shared/media.js'
 // Antworten werden 24 h im Vercel-CDN zwischengespeichert
 
 const MAX_TEXT_LENGTH = 100
-const EVENT_ID = new RegExp(TM_EVENT_ID_PATTERN)
 
 /** Echtes Kalenderdatum im Format YYYY-MM-DD (lehnt z. B. 2026-02-30 ab) */
 function isDate(value: string): boolean {
@@ -28,9 +27,9 @@ export async function GET(request: Request): Promise<Response> {
 
   try {
     if (params.has('id')) {
-      const id = params.get('id') ?? ''
-      if (!EVENT_ID.test(id)) return badRequest('Ungültige Event-ID')
-      return ok(await getEvent(id), ONE_DAY)
+      const { data, error } = validate(eventSchema, { tmEventId: params.get('id') })
+      if (error !== undefined) return badRequest(error)
+      return ok(await getEvent(data.tmEventId), ONE_DAY)
     }
 
     const keyword = params.get('q')?.trim() ?? ''
