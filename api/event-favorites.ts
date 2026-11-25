@@ -1,21 +1,21 @@
 import type { EventFavoriteDoc } from '../lib/db/models.js'
 import { checkEvent } from '../lib/db/validation.js'
-import { addFavorite, listFavoriteIds, removeFavorite } from '../lib/events/favorites.js'
-import { badRequest, dbErrorResponse, ok } from '../lib/http.js'
+import { addFavorite, listFavorites, removeFavorite } from '../lib/events/favorites.js'
+import { getEvent } from '../lib/events/ticketmaster.js'
+import { badRequest, dbErrorResponse, errorResponse, ok, SourceError } from '../lib/http.js'
 
-// Gemerkte Events (gemeinsam für alle), zuletzt gemerkte zuerst
+// Gemerkte Events (gemeinsam für alle)
 //
-//   GET    /api/event-favorites                               → { ids: string[] }
-//   POST   /api/event-favorites   { "tmEventId": "<id>" }     merken
-//   DELETE /api/event-favorites?tmEventId=<id>                nicht mehr merken
+//   GET    /api/event-favorites                             → { results: TmEvent[] }, nach Datum
+//   POST   /api/event-favorites   { "tmEventId": "<id>" }   merken → TmEvent
+//   DELETE /api/event-favorites?tmEventId=<id>              nicht mehr merken → { tmEventId }
 //
-// POST und DELETE antworten mit { ids } nach der Änderung. Nichts davon wird im CDN gespeichert.
-
-const respond = async () => ok({ ids: await listFavoriteIds() })
+// Beim Merken holt der Server das Event selbst bei Ticketmaster und speichert eine Kopie.
+// So gelangen keine ungeprüften Daten aus dem Browser in die Datenbank.
 
 export async function GET(): Promise<Response> {
   try {
-    return await respond()
+    return ok({ results: await listFavorites() })
   } catch (err) {
     return dbErrorResponse(err)
   }
@@ -27,10 +27,11 @@ export async function POST(request: Request): Promise<Response> {
   if (error) return badRequest(error)
 
   try {
-    await addFavorite((body as EventFavoriteDoc).tmEventId)
-    return await respond()
+    const event = await getEvent((body as EventFavoriteDoc).tmEventId)
+    await addFavorite(event)
+    return ok(event)
   } catch (err) {
-    return dbErrorResponse(err)
+    return err instanceof SourceError ? errorResponse(err) : dbErrorResponse(err)
   }
 }
 
@@ -41,7 +42,7 @@ export async function DELETE(request: Request): Promise<Response> {
 
   try {
     await removeFavorite(tmEventId)
-    return await respond()
+    return ok({ tmEventId })
   } catch (err) {
     return dbErrorResponse(err)
   }

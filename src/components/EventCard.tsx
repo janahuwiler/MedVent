@@ -6,14 +6,22 @@ import { formatEventDate } from '../utils/format.ts'
 
 type EventCardProps = {
   event: TmEvent
+  /** gespeicherte Kopie: Der Ticketstatus kann veraltet sein und wird nicht angezeigt */
+  isCopy?: boolean
   isFavorite?: boolean
-  /** Favoriten werden noch geladen: Herz sichtbar, aber nicht klickbar */
-  favoriteLoading?: boolean
+  /** Favoriten werden geladen: Herz sichtbar, aber nicht klickbar */
+  favoriteDisabled?: boolean
   /** ohne Angabe erscheint kein Herz, z. B. wenn die Datenbank nicht erreichbar ist */
   onToggleFavorite?: () => void
 }
 
-export function EventCard({ event, isFavorite = false, favoriteLoading = false, onToggleFavorite }: EventCardProps) {
+export function EventCard({
+  event,
+  isCopy = false,
+  isFavorite = false,
+  favoriteDisabled = false,
+  onToggleFavorite,
+}: EventCardProps) {
   const place = [event.city, event.venue].filter(Boolean).join(' · ')
 
   return (
@@ -24,12 +32,11 @@ export function EventCard({ event, isFavorite = false, favoriteLoading = false, 
           {onToggleFavorite && (
             <button
               type="button"
-              disabled={favoriteLoading}
+              disabled={favoriteDisabled}
               aria-pressed={isFavorite}
               aria-label={`${event.title} merken`}
-              title={isFavorite ? 'Aus Favoriten entfernen' : 'Zu Favoriten hinzufügen'}
               onClick={onToggleFavorite}
-              className={`-m-1.5 shrink-0 p-1.5 transition-colors enabled:hover:text-favorite disabled:opacity-40 ${
+              className={`-m-1.5 shrink-0 p-1.5 transition-colors enabled:hover:text-favorite ${
                 isFavorite ? 'text-favorite' : 'text-muted-foreground'
               }`}
             >
@@ -55,18 +62,19 @@ export function EventCard({ event, isFavorite = false, favoriteLoading = false, 
           {place || 'Ort offen'}
         </p>
 
-        {event.ticketsAvailable && event.url ? (
+        {event.url && (isCopy || event.ticketsAvailable) ? (
           <a
             href={event.url}
             target="_blank"
             rel="noopener noreferrer"
             className="block w-full rounded-md bg-primary/15 py-1.5 text-center text-xs font-medium text-primary hover:bg-primary/25"
           >
-            Tickets kaufen <span className="sr-only">für {event.title} (öffnet Ticketmaster in neuem Tab)</span>
+            {isCopy ? 'Zu Ticketmaster' : 'Tickets kaufen'}{' '}
+            <span className="sr-only">für {event.title} (öffnet Ticketmaster in neuem Tab)</span>
           </a>
         ) : (
           <span className="block w-full rounded-md bg-muted py-1.5 text-center text-xs font-medium text-muted-foreground">
-            Zurzeit keine Tickets
+            {isCopy ? 'Kein Link verfügbar' : 'Zurzeit keine Tickets'}
           </span>
         )}
       </div>

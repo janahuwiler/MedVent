@@ -1,13 +1,12 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getEvent, getEvents, searchEvents } from '../lib/events/ticketmaster.js'
+import { getEvent, searchEvents } from '../lib/events/ticketmaster.js'
 import { SourceError } from '../lib/http.js'
 import { GET } from './ticketmaster.js'
 
 vi.mock('../lib/events/ticketmaster.js', () => ({
   searchEvents: vi.fn(),
   getEvent: vi.fn(),
-  getEvents: vi.fn(),
 }))
 
 const event = {
@@ -59,17 +58,9 @@ describe('GET /api/ticketmaster', () => {
     expect(getEvent).toHaveBeenCalledWith('e1')
   })
 
-  it('liefert mehrere Events', async () => {
-    vi.mocked(getEvents).mockResolvedValue([event])
-    expect(await (await call('?ids=e1,e2')).json()).toEqual({ results: [event] })
-    expect(getEvents).toHaveBeenCalledWith(['e1', 'e2'])
-  })
-
   it.each([
     ['?id=../attractions', /Event-ID/],
     ['?id=', /Event-ID/],
-    ['?ids=', /Event-ID/],
-    ['?ids=e1,../x', /Event-ID/],
     [`?q=${'x'.repeat(101)}`, /Suchbegriff/],
     [`?city=${'x'.repeat(101)}`, /Stadt/],
     ['?from=01.12.2026', /from im Format/],
@@ -83,7 +74,6 @@ describe('GET /api/ticketmaster', () => {
     expect(body.error).toMatch(message)
     expect(searchEvents).not.toHaveBeenCalled()
     expect(getEvent).not.toHaveBeenCalled()
-    expect(getEvents).not.toHaveBeenCalled()
   })
 
   it('meldet unbekannte Events mit 404 und eine gestörte Quelle mit 502', async () => {

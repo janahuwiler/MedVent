@@ -22,7 +22,7 @@ const SOLD_OUT: TmEvent = { ...BASTILLE, id: 'Z2', title: 'Ausverkauftes Konzert
 /** Antwort von Ticketmaster; Favoriten gibt es in diesen Tests keine */
 function stubFetch(status: number, body: unknown) {
   const fetchMock = vi.fn(async (path: string) =>
-    path === '/api/event-favorites' ? Response.json({ ids: [] }) : Response.json(body, { status }),
+    path === '/api/event-favorites' ? Response.json({ results: [] }) : Response.json(body, { status }),
   )
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock

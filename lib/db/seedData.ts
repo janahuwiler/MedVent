@@ -1,3 +1,4 @@
+import type { TmEvent } from '../../shared/media.js'
 import type { ActivityDoc, AppointmentDoc, EventFavoriteDoc, Member, MovieDoc, SettingsDoc } from './models.js'
 
 // Testdaten – keine echten Personendaten.
@@ -19,7 +20,20 @@ export function buildSeed(now = new Date()): SeedData {
 
   const insideOut = { tmdbId: 1022789, title: 'Alles steht Kopf 2' }
   const dune = { tmdbId: 693134, title: 'Dune: Part Two' }
-  const concert = { tmEventId: 'TEST-EVENT-1', title: 'Testkonzert' }
+  const concert: TmEvent = {
+    id: 'TEST-EVENT-1',
+    title: 'Testkonzert',
+    date: '2026-12-12',
+    time: '20:00:00',
+    city: 'Zürich',
+    venue: 'Testhalle',
+    address: '',
+    genre: 'Pop',
+    ticketsAvailable: true,
+    url: '',
+    imageUrl: null,
+    description: '',
+  }
 
   return {
     settings: [
@@ -59,7 +73,7 @@ export function buildSeed(now = new Date()): SeedData {
         memberIds: [anna.id, ben.id],
       },
     ],
-    eventFavorites: [{ tmEventId: concert.tmEventId, addedAt: now }],
+    eventFavorites: [{ tmEventId: concert.id, event: concert, addedAt: now }],
     activities: [
       { type: 'movie_watchlist', text: `${dune.title} zur gemeinsamen Watchlist hinzugefügt`, createdAt: now },
       { type: 'movie_vote', text: `${ben.name} hat für ${dune.title} zugestimmt`, createdAt: now },

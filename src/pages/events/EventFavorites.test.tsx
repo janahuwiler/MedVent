@@ -12,26 +12,32 @@ const event = (id: string, title: string): TmEvent => ({
   venue: 'Hallenstadion',
   address: '',
   genre: 'Rock',
-  ticketsAvailable: true,
-  url: '',
+  ticketsAvailable: false,
+  url: 'https://www.ticketmaster.ch/event/1',
   imageUrl: null,
   description: '',
 })
 const BASTILLE = event('e1', 'Bastille')
 const MUSE = event('e2', 'Muse')
 
-/** Antwortet wie die Functions: Favoriten aus ids, Events von Ticketmaster; saveStatus = Antwort beim Speichern */
-function stubApi(ids: string[], events: TmEvent[], { saveStatus = 200, loadStatus = 200 } = {}) {
+/** Antwortet wie die Functions: gemerkte Events aus der Datenbank, Suchtreffer von Ticketmaster */
+function stubApi(favorites: TmEvent[], found: TmEvent[], { saveStatus = 200, loadStatus = 200 } = {}) {
   const fetchMock = vi.fn(async (path: string, init?: RequestInit) => {
-    if (!path.startsWith('/api/event-favorites')) return Response.json({ results: events })
+    if (!path.startsWith('/api/event-favorites')) return Response.json({ results: found })
     const status = init?.method ? saveStatus : loadStatus
-    return Response.json(status === 200 ? { ids } : { error: 'Datenbank nicht erreichbar' }, { status })
+    if (status !== 200) return Response.json({ error: 'Datenbank nicht erreichbar' }, { status })
+    if (init?.method === 'POST') {
+      const { tmEventId } = JSON.parse(String(init.body)) as { tmEventId: string }
+      return Response.json(found.find((e) => e.id === tmEventId))
+    }
+    return Response.json(init?.method ? { tmEventId: 'x' } : { results: favorites })
   })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
 
 const heartNow = (title: string) => screen.getByRole<HTMLButtonElement>('button', { name: `${title} merken` })
+const pressed = (title: string) => heartNow(title).getAttribute('aria-pressed')
 
 /** Herz, sobald die Favoriten geladen sind */
 const heart = (title: string) =>
@@ -49,10 +55,11 @@ describe('Event-Favoriten', () => {
 
   describe('in der Suche', () => {
     it('zeigt, welche Events gemerkt sind', async () => {
-      stubApi(['e1'], [BASTILLE, MUSE])
+      stubApi([BASTILLE], [BASTILLE, MUSE])
       renderApp('/events')
-      expect((await heart('Bastille')).getAttribute('aria-pressed')).toBe('true')
-      expect((await heart('Muse')).getAttribute('aria-pressed')).toBe('false')
+      await heart('Bastille')
+      expect(pressed('Bastille')).toBe('true')
+      expect(pressed('Muse')).toBe('false')
     })
 
     it('zeigt das Herz schon während des Ladens, aber noch nicht klickbar', async () => {
@@ -61,9 +68,8 @@ describe('Event-Favoriten', () => {
       vi.stubGlobal(
         'fetch',
         vi.fn(async (path: string) => {
-          if (path !== '/api/event-favorites') return Response.json({ results: [BASTILLE] })
-          await loaded
-          return Response.json({ ids: ['e1'] })
+          if (path === '/api/event-favorites') await loaded
+          return Response.json({ results: [BASTILLE] })
         }),
       )
       renderApp('/events')
@@ -71,56 +77,38 @@ describe('Event-Favoriten', () => {
       expect(heartNow('Bastille').disabled).toBe(true)
 
       finishLoading()
-      expect((await heart('Bastille')).getAttribute('aria-pressed')).toBe('true')
-    })
-
-    it('fragt die Favoriten beim Öffnen des Registers aus der Datenbank ab', async () => {
-      const fetchMock = stubApi(['e1'], [BASTILLE])
-      renderApp('/events')
       await heart('Bastille')
-      fireEvent.click(screen.getByRole('link', { name: 'Favoriten' }))
-
-      expect(await screen.findByText('1 gespeichert')).toBeDefined()
-      expect(await screen.findByRole('heading', { name: 'Bastille' })).toBeDefined()
-      const loads = fetchMock.mock.calls.filter(([path, init]) => path === '/api/event-favorites' && !init?.method)
-      expect(loads).toHaveLength(2)
+      expect(pressed('Bastille')).toBe('true')
     })
 
-    it('merkt ein Event sofort und speichert es einmal, auch bei Doppelklick', async () => {
-      const fetchMock = stubApi([], [BASTILLE])
+    it('merkt mehrere Events kurz nacheinander und schickt dabei nur die IDs', async () => {
+      const fetchMock = stubApi([], [BASTILLE, MUSE])
       renderApp('/events')
-      const button = await heart('Bastille')
-      fireEvent.click(button)
-      fireEvent.click(button)
-      expect(button.getAttribute('aria-pressed')).toBe('true')
+      fireEvent.click(await heart('Bastille'))
+      fireEvent.click(await heart('Muse'))
+      await vi.waitFor(() => expect([pressed('Bastille'), pressed('Muse')]).toEqual(['true', 'true']))
 
-      const saves = fetchMock.mock.calls.filter(([, init]) => init?.method)
-      expect(saves).toHaveLength(1)
-      expect(saves[0]).toEqual([
-        '/api/event-favorites',
-        expect.objectContaining({ method: 'POST', body: '{"tmEventId":"e1"}' }),
-      ])
+      const bodies = fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST').map(([, init]) => init?.body)
+      expect(bodies).toEqual(['{"tmEventId":"e1"}', '{"tmEventId":"e2"}'])
     })
 
     it('entfernt ein gemerktes Event', async () => {
-      const fetchMock = stubApi(['e1'], [BASTILLE])
+      const fetchMock = stubApi([BASTILLE], [BASTILLE])
       renderApp('/events')
-      const button = await heart('Bastille')
-      fireEvent.click(button)
-      expect(button.getAttribute('aria-pressed')).toBe('false')
+      fireEvent.click(await heart('Bastille'))
+      await vi.waitFor(() => expect(pressed('Bastille')).toBe('false'))
       expect(fetchMock).toHaveBeenLastCalledWith(
         '/api/event-favorites?tmEventId=e1',
         expect.objectContaining({ method: 'DELETE' }),
       )
     })
 
-    it('nimmt die Änderung zurück, wenn das Speichern fehlschlägt', async () => {
+    it('lässt das Herz unverändert, wenn das Speichern fehlschlägt', async () => {
       stubApi([], [BASTILLE], { saveStatus: 503 })
       renderApp('/events')
-      const button = await heart('Bastille')
-      fireEvent.click(button)
+      fireEvent.click(await heart('Bastille'))
       expect((await screen.findByRole('alert')).textContent).toContain('nicht gespeichert')
-      expect(button.getAttribute('aria-pressed')).toBe('false')
+      expect(pressed('Bastille')).toBe('false')
     })
 
     it('zeigt die Events auch ohne Datenbank, dann ohne Herz', async () => {
@@ -133,41 +121,36 @@ describe('Event-Favoriten', () => {
   })
 
   describe('im Register Favoriten', () => {
-    it('lädt alle gemerkten Events mit einer Anfrage', async () => {
-      const fetchMock = stubApi(['e1', 'e2'], [BASTILLE, MUSE])
+    it('zeigt die gemerkten Events mit einer einzigen Anfrage', async () => {
+      const fetchMock = stubApi([BASTILLE, MUSE], [])
       renderApp('/events/favoriten')
       expect(await screen.findByRole('heading', { name: 'Bastille' })).toBeDefined()
       expect(screen.getByRole('heading', { name: 'Muse' })).toBeDefined()
       expect(screen.getByText('2 gespeichert')).toBeDefined()
-      expect(fetchMock).toHaveBeenCalledWith('/api/ticketmaster?ids=e1,e2', expect.anything())
+      expect(fetchMock.mock.calls.map(([path]) => path)).toEqual(['/api/event-favorites'])
     })
 
-    it('entfernt die Karte, ohne die Liste neu zu laden', async () => {
-      const fetchMock = stubApi(['e1', 'e2'], [BASTILLE, MUSE])
+    it('verlinkt auf Ticketmaster, ohne den gespeicherten Ticketstatus zu zeigen', async () => {
+      stubApi([BASTILLE], [])
       renderApp('/events/favoriten')
-      fireEvent.click(await heart('Bastille'))
+      const link = await screen.findByRole('link', { name: /Zu Ticketmaster/ })
+      expect(link.getAttribute('href')).toBe(BASTILLE.url)
+      expect(screen.queryByText('Zurzeit keine Tickets')).toBeNull()
+    })
+
+    it('entfernt die Karte, ohne neu zu laden', async () => {
+      const fetchMock = stubApi([BASTILLE, MUSE], [])
+      renderApp('/events/favoriten')
+      fireEvent.click(await screen.findByRole('button', { name: 'Bastille merken' }))
+      expect(await screen.findByText('1 gespeichert')).toBeDefined()
       expect(screen.queryByRole('heading', { name: 'Bastille' })).toBeNull()
-      expect(screen.getByText('1 gespeichert')).toBeDefined()
-      expect(fetchMock.mock.calls.filter(([path]) => path.startsWith('/api/ticketmaster'))).toHaveLength(1)
+      expect(fetchMock).toHaveBeenCalledTimes(2)
     })
 
-    it('weist auf nicht mehr verfügbare Events hin und entfernt sie auf Wunsch', async () => {
-      const fetchMock = stubApi(['e1', 'alt'], [BASTILLE])
-      renderApp('/events/favoriten')
-      expect(await screen.findByText(/1 gemerktes Event ist/)).toBeDefined()
-      fireEvent.click(screen.getByRole('button', { name: 'Entfernen' }))
-      expect(screen.queryByText(/nicht mehr verfügbar/)).toBeNull()
-      expect(fetchMock).toHaveBeenLastCalledWith(
-        '/api/event-favorites?tmEventId=alt',
-        expect.objectContaining({ method: 'DELETE' }),
-      )
-    })
-
-    it('zeigt ohne Favoriten einen Hinweis und fragt Ticketmaster nicht ab', async () => {
-      const fetchMock = stubApi([], [])
+    it('zeigt ohne Favoriten einen Hinweis', async () => {
+      stubApi([], [])
       renderApp('/events/favoriten')
       expect(await screen.findByText(/Noch keine Favoriten/)).toBeDefined()
-      expect(fetchMock).toHaveBeenCalledTimes(1)
     })
 
     it('meldet eine gestörte Datenbank', async () => {

@@ -36,6 +36,11 @@
     @apply bg-background text-foreground antialiased;
   }
 
+  /* Zeigefinger über klickbaren Buttons */
+  button:enabled {
+    @apply cursor-pointer;
+  }
+
   /* gut sichtbarer Fokus für die Bedienung mit der Tastatur */
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-primary;

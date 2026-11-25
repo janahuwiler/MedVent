@@ -1,54 +1,41 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
+import type { TmEvent } from '../../shared/media.ts'
 import { apiSend } from '../api/apiGet.ts'
 import { useApi } from './useApi.ts'
 
-// Favoritisierte Events laden und ändern
-//
-// Ein Klick auf das Herz wirkt sofort; schlägt das Speichern fehl, wird er zurückgenommen.
+// Favorisierte Events laden und ändern
 
 const PATH = '/api/event-favorites'
 
-export type EventFavorites = {
-  /** null, solange die Favoriten nicht geladen sind */
-  ids: string[] | null
-  /** Fehler beim Laden oder Speichern */
-  error: string | null
-  toggle: (id: string) => void
-}
-
-export function useEventFavorites(): EventFavorites {
-  const state = useApi<{ ids: string[] }>(PATH)
-  // Änderungen seit dem Laden: true = gemerkt, false = entfernt
-  const [changes, setChanges] = useState<Record<string, boolean>>({})
+export function useEventFavorites() {
+  const state = useApi<{ results: TmEvent[] }>(PATH)
+  const loaded = state.status === 'success' ? state.data.results : null
+  // Liste nach einer Änderung, vorher gilt die geladene
+  const [changed, setChanged] = useState<TmEvent[] | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
-  // Events, deren Änderung gerade gespeichert wird – weitere Klicks werden so lange ignoriert
-  const saving = useRef(new Set<string>())
 
-  const loaded = state.status === 'success' ? state.data.ids : null
-  const ids = loaded && [
-    ...Object.keys(changes).filter((id) => changes[id] && !loaded.includes(id)),
-    ...loaded.filter((id) => changes[id] !== false),
-  ]
+  // null, solange die Favoriten nicht geladen sind
+  const events = changed ?? loaded
+  const loadError = state.status === 'error' ? `Favoriten konnten nicht geladen werden: ${state.error}` : null
 
-  async function save(id: string, favorite: boolean) {
-    saving.current.add(id)
+  function isFavorite(id: string) {
+    return events?.some((event) => event.id === id) ?? false
+  }
+
+  async function toggle(id: string) {
     setSaveError(null)
-    setChanges((c) => ({ ...c, [id]: favorite }))
     try {
-      if (favorite) await apiSend('POST', PATH, { tmEventId: id })
-      else await apiSend('DELETE', `${PATH}?tmEventId=${encodeURIComponent(id)}`)
+      const added = isFavorite(id) ? null : await apiSend<TmEvent>('POST', PATH, { tmEventId: id })
+      if (!added) await apiSend('DELETE', `${PATH}?tmEventId=${id}`)
+
+      setChanged((current) => {
+        const others = (current ?? loaded ?? []).filter((event) => event.id !== id)
+        return added ? [...others, added] : others
+      })
     } catch {
-      setChanges((c) => ({ ...c, [id]: !favorite }))
       setSaveError('Favorit konnte nicht gespeichert werden.')
-    } finally {
-      saving.current.delete(id)
     }
   }
 
-  function toggle(id: string) {
-    if (ids && !saving.current.has(id)) void save(id, !ids.includes(id))
-  }
-
-  const loadError = state.status === 'error' ? `Favoriten konnten nicht geladen werden: ${state.error}` : null
-  return { ids, error: saveError ?? loadError, toggle }
+  return { events, error: saveError ?? loadError, isFavorite, toggle }
 }

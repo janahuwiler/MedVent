@@ -1,5 +1,5 @@
 import { TM_EVENT_ID_PATTERN } from '../lib/db/models.js'
-import { getEvent, getEvents, searchEvents } from '../lib/events/ticketmaster.js'
+import { getEvent, searchEvents } from '../lib/events/ticketmaster.js'
 import { badRequest, errorResponse, ok, ONE_DAY } from '../lib/http.js'
 import { EVENT_CATEGORIES } from '../shared/media.js'
 
@@ -10,7 +10,6 @@ import { EVENT_CATEGORIES } from '../shared/media.js'
 //                                              from/to im Format YYYY-MM-DD, category music|sports|arts
 //                                              ohne Angaben: nächste kommende Events
 //   GET /api/ticketmaster?id=<id>              Detailansicht → TmEvent
-//   GET /api/ticketmaster?ids=<id>,<id>        mehrere Events (z. B. Favoriten) → { results: TmEvent[] }
 //
 // Antworten werden 24 h im Vercel-CDN zwischengespeichert
 
@@ -32,12 +31,6 @@ export async function GET(request: Request): Promise<Response> {
       const id = params.get('id') ?? ''
       if (!EVENT_ID.test(id)) return badRequest('Ungültige Event-ID')
       return ok(await getEvent(id), ONE_DAY)
-    }
-
-    if (params.has('ids')) {
-      const ids = (params.get('ids') ?? '').split(',')
-      if (!ids.every((id) => EVENT_ID.test(id))) return badRequest('Ungültige Event-ID')
-      return ok({ results: await getEvents(ids) }, ONE_DAY)
     }
 
     const keyword = params.get('q')?.trim() ?? ''
