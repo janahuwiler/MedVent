@@ -57,6 +57,12 @@ export function notFound(message = 'Nicht gefunden'): Response {
   return Response.json({ error: message }, { status: 404 })
 }
 
+/** Fehler der Datenbank: Details (z. B. Connection String) bleiben im Server-Log. */
+export function dbErrorResponse(err: unknown): Response {
+  console.error(err)
+  return Response.json({ error: 'Datenbank nicht erreichbar' }, { status: 503 })
+}
+
 /**
  * Fehler in eine Antwort übersetzen: Die betroffene Quelle wird genannt, Details bleiben
  * im Server-Log. 404 der Quelle → 404, sonst 502 (Quelle gestört) bzw. 500 (eigener Fehler).
