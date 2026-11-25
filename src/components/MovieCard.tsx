@@ -2,6 +2,7 @@ import { BookmarkPlus, Clapperboard, Heart, Star, Tv } from 'lucide-react'
 import { useState } from 'react'
 import { type Movie, TMDB_POSTER_BASE } from '../../shared/media.ts'
 import { useTrackedMovies } from '../hooks/useTrackedMovies.ts'
+import { ExpandableText } from './ExpandableText.tsx'
 
 // Karte für einen Film oder eine Serie:
 // Poster, Titel, Herz (Favorit), Lesezeichen (Watchlist), Genre, Jahr, Bewertung und Beschreibung
@@ -79,7 +80,7 @@ export function MovieCard({ movie }: { movie: Movie }) {
             </span>
           )}
         </div>
-        {movie.overview && <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground">{movie.overview}</p>}
+        {movie.overview && <ExpandableText text={movie.overview} />}
       </div>
     </article>
   )
