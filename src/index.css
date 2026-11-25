@@ -17,6 +17,7 @@
   --color-sidebar: #0e0e1a;
   --color-sidebar-accent: #1c1c2e;
   --color-danger: #ef4444;
+  --color-favorite: #f472b6;
 
   /* eine Akzentfarbe pro Bereich, z. B. für Icons in der Navigation */
   --color-area-dashboard: #f97316;
