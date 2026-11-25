@@ -3,7 +3,7 @@ import { ACTIVITY_TYPES, type CollectionName, MEMBER_ID_PATTERN } from './models
 
 // JSON-Schema-Validierung pro Collection
 // Angewendet durch npm run db:setup. MongoDB weist danach Dokumente ab, die nicht passen –
-// zusätzlich zur Eingabeprüfung in den Functions (validation.ts).
+// zusätzlich zur Eingabeprüfung in den Functions (../validation.ts).
 
 const str = { bsonType: 'string' }
 const nonEmpty = { bsonType: 'string', minLength: 1 }
@@ -26,7 +26,7 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     },
     members: {
       bsonType: 'array',
-      // Eindeutige IDs prüft validation.ts (uniqueItems vergleicht nur ganze Objekte)
+      // Eindeutige IDs lassen sich hier nicht prüfen (uniqueItems vergleicht nur ganze Objekte)
       items: {
         bsonType: 'object',
         required: ['id', 'name'],
