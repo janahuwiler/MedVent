@@ -1,75 +1,104 @@
-import {
-  type AppointmentDoc,
-  type EventFavoriteDoc,
-  type Member,
-  MEMBER_ID_PATTERN,
-  type MovieDoc,
-  TM_EVENT_ID_PATTERN,
-} from './models.js'
+import { z } from 'zod'
+import { MEMBER_ID_PATTERN, TM_EVENT_ID_PATTERN } from './models.js'
 
-// Eingabeprüfung für Request-Bodies - Liefert eine verständliche Fehlermeldung
-// (HTTP 400), bevor MongoDB das Dokument mit "Document failed validation" abweist.
-// Rückgabe: null = gültig, sonst die Fehlermeldung.
+// Eingabeprüfung für Request-Bodies mit Zod
+//
+// Jedes Schema beschreibt die erlaubte Form und die Fehlermeldung (HTTP 400). Geprüft wird,
+// bevor MongoDB das Dokument mit "Document failed validation" abweist (schema.ts).
+// Unbekannte Felder werden entfernt, beim Ändern der Einstellungen abgelehnt.
 
-const memberIdRegex = new RegExp(MEMBER_ID_PATTERN)
-const tmEventIdRegex = new RegExp(TM_EVENT_ID_PATTERN)
+const MAX_TEXT_LENGTH = 100
 
-const isStr = (v: unknown): v is string => typeof v === 'string'
-const isNonEmpty = (v: unknown): v is string => isStr(v) && v.trim().length > 0
-const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
-const isMemberId = (v: unknown): v is string => isStr(v) && memberIdRegex.test(v)
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v)
+/** Text ohne Leerzeichen am Rand, nicht leer und nicht zu lang */
+const text = (name: string) =>
+  z
+    .string(`${name} fehlt`)
+    .trim()
+    .min(1, `${name} fehlt`)
+    .max(MAX_TEXT_LENGTH, `${name} ist länger als ${MAX_TEXT_LENGTH} Zeichen`)
 
-/** Film bzw. Serie: nur der Verweis auf TMDB, die Daten selbst werden live geladen. */
-export function checkMovie(body: unknown): string | null {
-  if (!isObject(body)) return 'Film fehlt'
-  const m = body as Partial<MovieDoc>
-  if (!isNum(m.tmdbId)) return 'Film-ID fehlt'
-  if (m.type !== 'film' && m.type !== 'serie') return 'Typ muss film oder serie sein'
-  return null
-}
+const tmdbId = z.int('Ungültige Film-ID').positive('Ungültige Film-ID')
+const memberId = z.string('Ungültige Mitglieds-ID').regex(new RegExp(MEMBER_ID_PATTERN), 'Ungültige Mitglieds-ID')
 
-/** Event: nur der Verweis auf Ticketmaster, die Daten selbst werden live geladen. */
-export function checkEvent(body: unknown): string | null {
-  if (!isObject(body)) return 'Event fehlt'
-  const e = body as Partial<EventFavoriteDoc>
-  if (!isNonEmpty(e.tmEventId)) return 'Event-ID fehlt'
-  if (!tmEventIdRegex.test(e.tmEventId)) return 'Ungültige Event-ID'
-  return null
-}
+/** Film oder Serie: nur der Verweis auf TMDB */
+export const movieSchema = z.object(
+  {
+    tmdbId,
+    type: z.enum(['film', 'serie'], 'Typ muss film oder serie sein'),
+  },
+  'Film fehlt',
+)
 
-export function checkVote(body: unknown): string | null {
-  if (!isObject(body)) return 'Stimme fehlt'
-  if (!isMemberId(body.memberId)) return 'Ungültige Mitglieds-ID'
-  if (body.value !== 'up' && body.value !== 'down') return 'Stimme muss up oder down sein'
-  return null
-}
+/** Event: nur der Verweis auf Ticketmaster */
+export const eventSchema = z.object(
+  {
+    tmEventId: z.string('Event-ID fehlt').regex(new RegExp(TM_EVENT_ID_PATTERN), 'Ungültige Event-ID'),
+  },
+  'Event fehlt',
+)
 
-export function checkAppointment(body: unknown): string | null {
-  if (!isObject(body)) return 'Termin fehlt'
-  const a = body as Partial<AppointmentDoc>
-  if (!isNum(a.movieId)) return 'Film fehlt'
-  if (!isNonEmpty(a.movieTitle)) return 'Filmtitel fehlt'
-  if (!isNonEmpty(a.cinema)) return 'Kino fehlt'
-  if (!isStr(a.date) || !/^\d{4}-\d{2}-\d{2}$/.test(a.date)) return 'Datum im Format JJJJ-MM-TT erwartet'
-  if (!isStr(a.time) || !/^\d{2}:\d{2}$/.test(a.time)) return 'Uhrzeit im Format HH:MM erwartet'
-  if (!Array.isArray(a.memberIds) || !a.memberIds.every(isMemberId)) return 'Teilnehmende ungültig'
-  return null
-}
+export const voteSchema = z.object(
+  {
+    memberId,
+    value: z.enum(['up', 'down'], 'Stimme muss up oder down sein'),
+  },
+  'Stimme fehlt',
+)
 
-/** Nur bekannte Felder erlauben – verhindert, dass ein Update z. B. _id oder fremde Felder setzt. */
-export function checkSettingsUpdate(body: unknown): string | null {
-  if (!isObject(body)) return 'Ungültige Einstellungen'
-  const allowed = ['profile', 'members', 'notifications']
-  const unknownKey = Object.keys(body).find((k) => !allowed.includes(k))
-  if (unknownKey) return `Unbekanntes Feld: ${unknownKey}`
+export const appointmentSchema = z.object(
+  {
+    movieId: tmdbId,
+    movieTitle: text('Filmtitel'),
+    cinema: text('Kino'),
+    date: z.iso.date('Gültiges Datum im Format JJJJ-MM-TT erwartet'),
+    time: z.string('Uhrzeit fehlt').regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Uhrzeit im Format HH:MM erwartet'),
+    memberIds: z.array(memberId, 'Teilnehmende fehlen'),
+  },
+  'Termin fehlt',
+)
 
-  if (body.members !== undefined) {
-    if (!Array.isArray(body.members)) return 'Mitglieder ungültig'
-    const members = body.members as Partial<Member>[]
-    if (!members.every((m) => isObject(m) && isMemberId(m.id) && isNonEmpty(m.name))) return 'Mitglieder ungültig'
-    if (new Set(members.map((m) => m.id)).size !== members.length) return 'Mitglieds-IDs müssen eindeutig sein'
+/** Änderung der Einstellungen: alle Bereiche optional, aber nur bekannte Felder */
+export const settingsUpdateSchema = z.strictObject(
+  {
+    profile: z
+      .strictObject(
+        {
+          displayName: text('Anzeigename'),
+          email: z.email('Ungültige E-Mail-Adresse').or(z.literal('')),
+          region: text('Region'),
+        },
+        unknownFieldOr('Ungültiges Profil'),
+      )
+      .optional(),
+    members: z
+      .array(z.object({ id: memberId, name: text('Name') }, 'Ungültiges Mitglied'), 'Mitglieder ungültig')
+      .refine(
+        (members) => new Set(members.map((m) => m.id)).size === members.length,
+        'Mitglieds-IDs müssen eindeutig sein',
+      )
+      .optional(),
+    notifications: z
+      .strictObject(
+        { tour: z.boolean('Ungültiger Wert'), kino: z.boolean('Ungültiger Wert'), newData: z.boolean('Ungültiger Wert') },
+        unknownFieldOr('Ungültige Benachrichtigungen'),
+      )
+      .optional(),
+  },
+  unknownFieldOr('Ungültige Einstellungen'),
+)
+
+/** Nennt bei strictObject das unbekannte Feld, sonst die angegebene Meldung */
+function unknownFieldOr(message: string) {
+  return {
+    error: (issue: { code?: string; keys?: string[] }) =>
+      issue.code === 'unrecognized_keys' ? `Unbekanntes Feld: ${issue.keys?.join(', ')}` : message,
   }
-  return null
+}
+
+type Validated<T> = { data: T; error?: undefined } | { data?: undefined; error: string }
+
+/** Prüft eine Eingabe; liefert die geprüften Daten oder die erste Fehlermeldung. */
+export function validate<T>(schema: z.ZodType<T>, input: unknown): Validated<T> {
+  const result = schema.safeParse(input)
+  return result.success ? { data: result.data } : { error: result.error.issues[0].message }
 }

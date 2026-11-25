@@ -1,5 +1,4 @@
-import type { EventFavoriteDoc } from '../lib/db/models.js'
-import { checkEvent } from '../lib/db/validation.js'
+import { eventSchema, validate } from '../lib/db/validation.js'
 import { addFavorite, listFavorites, removeFavorite } from '../lib/events/favorites.js'
 import { getEvent } from '../lib/events/ticketmaster.js'
 import { badRequest, dbErrorResponse, errorResponse, ok, SourceError } from '../lib/http.js'
@@ -22,12 +21,11 @@ export async function GET(): Promise<Response> {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const body: unknown = await request.json().catch(() => null)
-  const error = checkEvent(body)
-  if (error) return badRequest(error)
+  const { data, error } = validate(eventSchema, await request.json().catch(() => null))
+  if (error !== undefined) return badRequest(error)
 
   try {
-    const event = await getEvent((body as EventFavoriteDoc).tmEventId)
+    const event = await getEvent(data.tmEventId)
     await addFavorite(event)
     return ok(event)
   } catch (err) {
@@ -36,13 +34,13 @@ export async function POST(request: Request): Promise<Response> {
 }
 
 export async function DELETE(request: Request): Promise<Response> {
-  const tmEventId = new URL(request.url).searchParams.get('tmEventId') ?? ''
-  const error = checkEvent({ tmEventId })
-  if (error) return badRequest(error)
+  const tmEventId = new URL(request.url).searchParams.get('tmEventId')
+  const { data, error } = validate(eventSchema, { tmEventId })
+  if (error !== undefined) return badRequest(error)
 
   try {
-    await removeFavorite(tmEventId)
-    return ok({ tmEventId })
+    await removeFavorite(data.tmEventId)
+    return ok(data)
   } catch (err) {
     return dbErrorResponse(err)
   }
