@@ -23,6 +23,7 @@ src/            Frontend (React)
   pages/        Seiten; ein Ordner pro Bereich mit Bereichsseite und Registern
     movies/     Filme & Serien
     events/     Konzerte & Veranstaltungen
+    music/      Musik
   testing/      Hilfsfunktionen für Tests
   utils/        Formatierung (z. B. Datum)
 api/            Vercel Functions – jede Datei ist ein Endpunkt unter /api
@@ -93,6 +94,9 @@ $env:MONGODB_DB='medvent_prod'; npm run db:setup; Remove-Item Env:MONGODB_DB
 | `GET /api/event-favorites` | Gemerkte Events, nach Datum → `{ "results": TmEvent[] }` |
 | `POST /api/event-favorites` | Event merken, Body `{ "tmEventId": "<id>" }` → `TmEvent`; der Server holt das Event bei Ticketmaster und speichert eine Kopie |
 | `DELETE /api/event-favorites?tmEventId=<id>` | Event nicht mehr merken → `{ "tmEventId": "<id>" }` |
+| `GET /api/artist-favorites` | Lieblingskünstler, alphabetisch → `{ "results": SpotifyArtist[] }` |
+| `POST /api/artist-favorites` | Künstler merken, Body `{ "spotifyArtistId": "<id>" }` → `SpotifyArtist`; der Server holt den Künstler bei Spotify und speichert eine Kopie |
+| `DELETE /api/artist-favorites?spotifyArtistId=<id>` | Künstler nicht mehr merken → `{ "spotifyArtistId": "<id>" }` |
 | `GET /api/spotify?q=<Suchbegriff>` | Künstler und Alben suchen → `{ "artists": SpotifyArtist[], "albums": SpotifyAlbum[] }` |
 | `GET /api/spotify?list=new-releases` | Neue Alben der letzten zwei Wochen → `{ "results": SpotifyAlbum[] }` |
 | `GET /api/spotify?type=album&id=<id>` | Album mit Titelliste → `SpotifyAlbumDetail`, unbekannte ID → HTTP 404 |
