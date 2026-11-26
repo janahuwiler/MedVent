@@ -163,3 +163,8 @@ export async function newReleases(): Promise<SpotifyAlbum[]> {
 export async function getAlbum(id: string): Promise<SpotifyAlbumDetail> {
   return normalizeAlbumDetail(await spotify<RawAlbumDetail>(`/albums/${encodeURIComponent(id)}`, { market: MARKET }))
 }
+
+/** Einzelner Künstler, z. B. zum Merken als Favorit */
+export async function getArtist(id: string): Promise<SpotifyArtist> {
+  return normalizeArtist(await spotify<RawArtist>(`/artists/${encodeURIComponent(id)}`))
+}

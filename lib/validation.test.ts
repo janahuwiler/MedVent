@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { z } from 'zod'
-import { eventSchema, movieSchema, validate } from './validation.js'
+import { artistSchema, eventSchema, movieSchema, validate } from './validation.js'
 
 /** Fehlermeldung oder undefined, wenn gültig */
 const errorOf = (schema: z.ZodType, input: unknown) => validate(schema, input).error
@@ -26,6 +26,15 @@ describe('Eingabeprüfung', () => {
       expect(errorOf(movieSchema, { ...movie, tmdbId })).toBe('Ungültige Film-ID')
     }
     expect(errorOf(movieSchema, null)).toBe('Film fehlt')
+  })
+
+  it('prüft Künstler-Verweise', () => {
+    expect(errorOf(artistSchema, { spotifyArtistId: '4gzpq5DPGxSnKTe4SA8HAU' })).toBeUndefined()
+    expect(errorOf(artistSchema, {})).toBe('Künstler-ID fehlt')
+    for (const spotifyArtistId of ['zu-kurz', '4gzpq5DPGxSnKTe4SA8HA/', '../4gzpq5DPGxSnKTe4SA8']) {
+      expect(errorOf(artistSchema, { spotifyArtistId })).toBe('Ungültige Künstler-ID')
+    }
+    expect(errorOf(artistSchema, null)).toBe('Künstler fehlt')
   })
 
   it('prüft Event-Verweise', () => {

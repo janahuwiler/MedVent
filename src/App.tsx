@@ -9,7 +9,9 @@ import { MoviesPage } from './pages/movies/MoviesPage.tsx'
 import { CinemaTab } from './pages/movies/CinemaTab.tsx'
 import { MovieFavoritesTab, WatchlistTab } from './pages/movies/MovieListTabs.tsx'
 import { MovieSearchTab } from './pages/movies/MovieSearchTab.tsx'
-import { MusicPage } from './pages/MusicPage.tsx'
+import { MusicFavoritesTab } from './pages/music/MusicFavoritesTab.tsx'
+import { MusicPage } from './pages/music/MusicPage.tsx'
+import { MusicSearchTab } from './pages/music/MusicSearchTab.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
 
@@ -27,7 +29,10 @@ export default function App() {
           <Route path="watchlist" element={<WatchlistTab />} />
           <Route path="kino" element={<CinemaTab />} />
         </Route>
-        <Route path="musik" element={<MusicPage />} />
+        <Route path="musik" element={<MusicPage />}>
+          <Route index element={<MusicSearchTab />} />
+          <Route path="favoriten" element={<MusicFavoritesTab />} />
+        </Route>
         <Route path="events" element={<EventsPage />}>
           <Route index element={<EventSearchTab />} />
           <Route path="favoriten" element={<EventFavoritesTab />} />

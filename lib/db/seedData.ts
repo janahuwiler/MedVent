@@ -1,5 +1,5 @@
 import type { Movie, TmEvent } from '../../shared/media.js'
-import type { ActivityDoc, AppointmentDoc, EventFavoriteDoc, Member, MovieDoc, SettingsDoc } from './models.js'
+import type { ActivityDoc, ArtistFavoriteDoc, AppointmentDoc, EventFavoriteDoc, Member, MovieDoc, SettingsDoc } from './models.js'
 
 // Testdaten – keine echten Personendaten.
 // Werden nur in eine Test-Datenbank geschrieben (Sperre in scripts/db-setup.ts).
@@ -10,6 +10,7 @@ export type SeedData = {
   movies: MovieDoc[]
   appointments: AppointmentDoc[]
   eventFavorites: EventFavoriteDoc[]
+  artistFavorites: ArtistFavoriteDoc[]
   activities: ActivityDoc[]
 }
 
@@ -85,6 +86,18 @@ export function buildSeed(now = new Date()): SeedData {
       },
     ],
     eventFavorites: [{ tmEventId: concert.id, event: concert, addedAt: now }],
+    artistFavorites: [
+      {
+        spotifyArtistId: '4gzpq5DPGxSnKTe4SA8HAU',
+        artist: {
+          id: '4gzpq5DPGxSnKTe4SA8HAU',
+          name: 'Coldplay',
+          imageUrl: null,
+          url: 'https://open.spotify.com/artist/4gzpq5DPGxSnKTe4SA8HAU',
+        },
+        addedAt: now,
+      },
+    ],
     activities: [
       { type: 'movie_watchlist', text: `${dune.title} zur gemeinsamen Watchlist hinzugefügt`, createdAt: now },
       { type: 'movie_vote', text: `${ben.name} hat für ${dune.title} zugestimmt`, createdAt: now },

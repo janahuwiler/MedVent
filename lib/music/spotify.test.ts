@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   clearToken,
   getAlbum,
+  getArtist,
   newReleases,
   normalizeAlbum,
   normalizeAlbumDetail,
@@ -230,6 +231,12 @@ describe('Spotify-Abruf', () => {
     fakeSpotify({ '/albums/al1': { id: 'al1', name: 'Album', tracks: { items: [] } } })
     expect(await getAlbum('al1')).toMatchObject({ id: 'al1', tracks: [] })
     await expect(getAlbum('unbekannt')).rejects.toMatchObject({ source: 'spotify', status: 404 })
+  })
+
+  it('lädt einen Künstler und meldet unbekannte IDs als 404', async () => {
+    fakeSpotify({ '/artists/a1': { id: 'a1', name: 'Coldplay', external_urls: { spotify: 'https://open.spotify.com/artist/a1' } } })
+    expect(await getArtist('a1')).toEqual({ id: 'a1', name: 'Coldplay', imageUrl: null, url: 'https://open.spotify.com/artist/a1' })
+    await expect(getArtist('unbekannt')).rejects.toMatchObject({ source: 'spotify', status: 404 })
   })
 
   it('liefert leere Listen, wenn Spotify keine Treffer meldet', async () => {

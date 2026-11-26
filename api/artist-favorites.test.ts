@@ -1,0 +1,78 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { SourceError } from '../lib/http.js'
+import { addFavorite, listFavorites, removeFavorite } from '../lib/music/favorites.js'
+import { getArtist } from '../lib/music/spotify.js'
+import type { SpotifyArtist } from '../shared/media.js'
+import { DELETE, GET, POST } from './artist-favorites.js'
+
+vi.mock('../lib/music/favorites.js', () => ({ addFavorite: vi.fn(), listFavorites: vi.fn(), removeFavorite: vi.fn() }))
+vi.mock('../lib/music/spotify.js', () => ({ getArtist: vi.fn() }))
+
+const ID = '4gzpq5DPGxSnKTe4SA8HAU'
+const URL_BASE = 'https://medvent.test/api/artist-favorites'
+const post = (body: string) => POST(new Request(URL_BASE, { method: 'POST', body }))
+const del = (query: string) => DELETE(new Request(URL_BASE + query, { method: 'DELETE' }))
+const artist: SpotifyArtist = { id: ID, name: 'Coldplay', imageUrl: null, url: '' }
+
+describe('/api/artist-favorites', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    vi.mocked(listFavorites).mockResolvedValue([artist])
+    vi.mocked(getArtist).mockResolvedValue(artist)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+
+  it('liefert die gemerkten Künstler ohne Spotify und speichert die Antwort nicht im CDN', async () => {
+    const res = await GET()
+    expect(await res.json()).toEqual({ results: [artist] })
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+    expect(getArtist).not.toHaveBeenCalled()
+  })
+
+  it('merkt einen Künstler mit den Daten von Spotify, nicht mit jenen aus dem Browser', async () => {
+    const res = await post(JSON.stringify({ spotifyArtistId: ID, name: 'Gefälscht' }))
+    expect(await res.json()).toEqual(artist)
+    expect(getArtist).toHaveBeenCalledWith(ID)
+    expect(addFavorite).toHaveBeenCalledWith(artist)
+  })
+
+  it('entfernt einen Künstler', async () => {
+    const res = await del(`?spotifyArtistId=${ID}`)
+    expect(await res.json()).toEqual({ spotifyArtistId: ID })
+    expect(removeFavorite).toHaveBeenCalledWith(ID)
+  })
+
+  it.each(['kein json', 'null', '{}', '{"spotifyArtistId":"zu-kurz"}', '{"spotifyArtistId":{"$ne":""}}'])(
+    'lehnt ungültige Eingaben beim Merken ab (%s)',
+    async (body) => {
+      expect((await post(body)).status).toBe(400)
+      expect(getArtist).not.toHaveBeenCalled()
+    },
+  )
+
+  it.each(['', '?spotifyArtistId=', '?spotifyArtistId=../x'])('lehnt ungültige IDs beim Entfernen ab (%s)', async (q) => {
+    expect((await del(q)).status).toBe(400)
+    expect(removeFavorite).not.toHaveBeenCalled()
+  })
+
+  it('merkt nichts, wenn Spotify den Künstler nicht kennt oder gestört ist', async () => {
+    vi.mocked(getArtist).mockRejectedValue(new SourceError('spotify', 404, 'HTTP 404'))
+    expect((await post(JSON.stringify({ spotifyArtistId: ID }))).status).toBe(404)
+    vi.mocked(getArtist).mockRejectedValue(new SourceError('spotify', 500, 'HTTP 500'))
+    expect((await post(JSON.stringify({ spotifyArtistId: ID }))).status).toBe(502)
+    expect(addFavorite).not.toHaveBeenCalled()
+  })
+
+  it('meldet eine gestörte Datenbank mit 503 ohne Details', async () => {
+    const failure = new Error('mongodb+srv://user:geheim@cluster')
+    vi.mocked(listFavorites).mockRejectedValue(failure)
+    vi.mocked(addFavorite).mockRejectedValue(failure)
+    vi.mocked(removeFavorite).mockRejectedValue(failure)
+    const body = JSON.stringify({ spotifyArtistId: ID })
+    for (const res of [await GET(), await post(body), await del(`?spotifyArtistId=${ID}`)]) {
+      expect(res.status).toBe(503)
+      expect(await res.json()).toEqual({ error: 'Datenbank nicht erreichbar' })
+    }
+  })
+})

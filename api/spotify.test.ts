@@ -4,7 +4,12 @@ import { SourceError } from '../lib/http.js'
 import { getAlbum, newReleases, searchMusic } from '../lib/music/spotify.js'
 import { GET } from './spotify.js'
 
-vi.mock('../lib/music/spotify.js', () => ({ searchMusic: vi.fn(), newReleases: vi.fn(), getAlbum: vi.fn() }))
+vi.mock('../lib/music/spotify.js', () => ({
+  searchMusic: vi.fn(),
+  newReleases: vi.fn(),
+  getAlbum: vi.fn(),
+  getArtist: vi.fn(),
+}))
 
 const ALBUM_ID = '4uLU6hMCjMI75M1A2tKUQC' // 22 Zeichen wie eine echte Spotify-ID
 const album = {

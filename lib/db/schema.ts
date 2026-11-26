@@ -93,6 +93,16 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     },
     addedAt: date,
   }),
+  artistFavorites: schema(['spotifyArtistId', 'artist', 'addedAt'], {
+    spotifyArtistId: nonEmpty,
+    // Kopie des Künstlers (SpotifyArtist)
+    artist: {
+      bsonType: 'object',
+      required: ['id', 'name', 'url'],
+      properties: { id: nonEmpty, name: nonEmpty, url: str },
+    },
+    addedAt: date,
+  }),
   activities: schema(['type', 'text', 'createdAt'], {
     type: { enum: [...ACTIVITY_TYPES] },
     text: nonEmpty,
