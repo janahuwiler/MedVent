@@ -32,6 +32,14 @@ export const eventSchema = z.object(
   'Event fehlt',
 )
 
+/** Künstler: nur der Verweis auf Spotify (22 Zeichen, Buchstaben und Ziffern) */
+export const artistSchema = z.object(
+  {
+    spotifyArtistId: z.string('Künstler-ID fehlt').regex(/^[A-Za-z0-9]{22}$/, 'Ungültige Künstler-ID'),
+  },
+  'Künstler fehlt',
+)
+
 type Validated<T> = { data: T; error?: undefined } | { data?: undefined; error: string }
 
 /** Prüft eine Eingabe; liefert die geprüften Daten oder die erste Fehlermeldung. */
