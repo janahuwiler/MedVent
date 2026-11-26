@@ -56,6 +56,11 @@ const examples: Record<CollectionName, Record<string, unknown>> = {
     },
     addedAt: now,
   },
+  artistFavorites: {
+    spotifyArtistId: '4gzpq5DPGxSnKTe4SA8HAU',
+    artist: { id: '4gzpq5DPGxSnKTe4SA8HAU', name: 'Coldplay', imageUrl: null, url: '' },
+    addedAt: now,
+  },
   activities: { type: 'movie_vote', text: 'Anna hat zugestimmt', createdAt: now },
 }
 

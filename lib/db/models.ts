@@ -1,9 +1,9 @@
 import type { ObjectId } from 'mongodb'
-import type { Movie, TmEvent } from '../../shared/media.js'
+import type { Movie, SpotifyArtist, TmEvent } from '../../shared/media.js'
 
 // Dokumenttypen aller Collections – an einer Stelle statt verteilt in den Functions.
 // Datenbank: MONGODB_DB (siehe db.ts). Validierung in der DB: schema.ts. Eingabeprüfung: ../validation.ts.
-// Gemerkte Filme und Events werden als Kopie gespeichert, damit die Anzeige ohne TMDB bzw.
+// Gemerkte Filme, Events und Künstler werden als Kopie gespeichert, damit die Anzeige ohne TMDB bzw.
 // Ticketmaster auskommt. Suchergebnisse werden nie gespeichert.
 
 export const COLLECTIONS = {
@@ -11,6 +11,7 @@ export const COLLECTIONS = {
   movies: 'movies',
   appointments: 'appointments',
   eventFavorites: 'eventFavorites',
+  artistFavorites: 'artistFavorites',
   activities: 'activities',
 } as const
 export type CollectionName = keyof typeof COLLECTIONS
@@ -67,6 +68,14 @@ export type EventFavoriteDoc = {
   _id?: ObjectId
   tmEventId: string // eindeutig (Index tmEventId_unique)
   event: TmEvent // Kopie vom Zeitpunkt des Merkens
+  addedAt: Date
+}
+
+/** artistFavorites – gemerkte Spotify-Künstler, Grundlage für den Tour-Radar */
+export type ArtistFavoriteDoc = {
+  _id?: ObjectId
+  spotifyArtistId: string // eindeutig (Index spotifyArtistId_unique)
+  artist: SpotifyArtist // Kopie vom Zeitpunkt des Merkens
   addedAt: Date
 }
 
