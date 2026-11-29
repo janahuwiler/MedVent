@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { TmEvent } from '../../../shared/media.ts'
 import { pageHeading, renderApp } from '../../testing/testHelpers.tsx'
@@ -50,7 +50,7 @@ describe('Bereich Events', () => {
     stubFetch(200, { results: [] })
     renderApp('/events')
     fireEvent.click(within(tabs()).getByRole('link', { name: 'Tour-Radar' }))
-    expect(screen.getByText(/Konzerte eurer Lieblingskünstler/)).toBeDefined()
+    expect(screen.getByRole('heading', { name: 'Tour-Radar' })).toBeDefined()
   })
 
   describe('Register Veranstaltungen', () => {
@@ -74,7 +74,7 @@ describe('Bereich Events', () => {
         target: { value: 'bastille' },
       })
       expect(fetchMock).not.toHaveBeenCalledWith('/api/ticketmaster?q=bastille', expect.anything())
-      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/ticketmaster?q=bastille', expect.anything()))
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/ticketmaster?q=bastille', expect.anything()))
       expect(await screen.findByText('1 Veranstaltung für «bastille»')).toBeDefined()
     })
 
@@ -84,7 +84,7 @@ describe('Bereich Events', () => {
       fireEvent.change(screen.getByRole('combobox', { name: 'Stadt' }), { target: { value: 'Genève' } })
       fireEvent.change(screen.getByRole('combobox', { name: 'Kategorie' }), { target: { value: 'music' } })
       expect(screen.getByRole('button', { name: 'Filter (2)' })).toBeDefined()
-      await vi.waitFor(() =>
+      await waitFor(() =>
         expect(fetchMock).toHaveBeenLastCalledWith(
           '/api/ticketmaster?q=bastille&city=Gen%C3%A8ve&category=music',
           expect.anything(),
@@ -93,7 +93,7 @@ describe('Bereich Events', () => {
 
       // der Suchbegriff bleibt erhalten
       fireEvent.click(screen.getByRole('button', { name: 'Filter zurücksetzen' }))
-      await vi.waitFor(() =>
+      await waitFor(() =>
         expect(fetchMock).toHaveBeenLastCalledWith('/api/ticketmaster?q=bastille', expect.anything()),
       )
       expect((screen.getByRole('combobox', { name: 'Stadt' }) as HTMLSelectElement).value).toBe('')
@@ -103,7 +103,7 @@ describe('Bereich Events', () => {
       const fetchMock = stubFetch(200, { results: [] })
       renderApp('/events?zeitraum=eigener&von=2026-12-01&bis=2026-12-24&stadt=Basel')
       expect((screen.getByLabelText('von') as HTMLInputElement).value).toBe('2026-12-01')
-      await vi.waitFor(() =>
+      await waitFor(() =>
         expect(fetchMock).toHaveBeenCalledWith(
           '/api/ticketmaster?city=Basel&from=2026-12-01&to=2026-12-24',
           expect.anything(),
