@@ -1,11 +1,10 @@
-import { getMovie, nowPlaying, searchMovies, trending } from '../lib/movies/tmdb.js'
-import { badRequest, errorResponse, notFound, ok, ONE_DAY } from '../lib/http.js'
+import { nowPlaying, searchMovies, trending } from '../lib/movies/tmdb.js'
+import { badRequest, errorResponse, ok, ONE_DAY } from '../lib/http.js'
 
 // Filme und Serien von TMDB
 //
 //   GET /api/tmdb?q=<Suchbegriff>             Suche                 → { results: Movie[] }
 //   GET /api/tmdb?list=trending|now-playing   Listen fürs Dashboard → { results: Movie[] }
-//   GET /api/tmdb?type=film|serie&id=<id>     Detailansicht         → Movie
 //
 // Antworten werden 24 h im Vercel-CDN zwischengespeichert
 
@@ -29,16 +28,7 @@ export async function GET(request: Request): Promise<Response> {
       return badRequest('list muss trending oder now-playing sein')
     }
 
-    if (params.has('id')) {
-      const type = params.get('type')
-      const id = Number(params.get('id'))
-      if (type !== 'film' && type !== 'serie') return badRequest('type muss film oder serie sein')
-      if (!Number.isInteger(id) || id <= 0) return badRequest('id muss eine positive ganze Zahl sein')
-      const movie = await getMovie(type, id)
-      return movie ? ok(movie, ONE_DAY) : notFound()
-    }
-
-    return badRequest('Parameter q, list oder type und id erwartet')
+    return badRequest('Parameter q oder list erwartet')
   } catch (err) {
     return errorResponse(err)
   }

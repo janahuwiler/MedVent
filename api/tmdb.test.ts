@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getMovie, nowPlaying, searchMovies, trending } from '../lib/movies/tmdb.js'
+import { nowPlaying, searchMovies, trending } from '../lib/movies/tmdb.js'
 import { SourceError } from '../lib/http.js'
 import { GET } from './tmdb.js'
 
@@ -8,7 +8,6 @@ vi.mock('../lib/movies/tmdb.js', () => ({
   searchMovies: vi.fn(),
   trending: vi.fn(),
   nowPlaying: vi.fn(),
-  getMovie: vi.fn(),
 }))
 
 const movie = { id: 1, title: 'Film', type: 'film', year: '2024', genre: 'Drama', rating: 7, overview: '', posterPath: null } as const
@@ -38,21 +37,11 @@ describe('GET /api/tmdb', () => {
     expect(nowPlaying).toHaveBeenCalled()
   })
 
-  it('liefert die Detailansicht oder 404', async () => {
-    vi.mocked(getMovie).mockResolvedValueOnce(movie).mockResolvedValueOnce(null)
-    expect(await (await call('?type=film&id=1')).json()).toEqual(movie)
-    expect(getMovie).toHaveBeenCalledWith('film', 1)
-    expect((await call('?type=film&id=2')).status).toBe(404)
-  })
-
   it.each([
     ['', /erwartet/],
     ['?q=', /Suchbegriff fehlt/],
     [`?q=${'x'.repeat(101)}`, /länger/],
     ['?list=top', /list muss/],
-    ['?type=buch&id=1', /type muss/],
-    ['?type=film&id=abc', /id muss/],
-    ['?type=film&id=-3', /id muss/],
   ])('lehnt ungültige Parameter ab (%s)', async (query, message) => {
     const res = await call(query)
     expect(res.status).toBe(400)
