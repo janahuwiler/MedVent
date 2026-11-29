@@ -1,8 +1,8 @@
-import type { SpotifyAlbum, SpotifyAlbumDetail, SpotifyArtist, SpotifyTrack } from '../../shared/media.js'
+import type { SpotifyAlbum, SpotifyArtist } from '../../shared/media.js'
 import { fetchJson, SourceError } from '../http.js'
 
 // Spotify – Musik
-//  1. Mapping: Rohformat → SpotifyTrack, SpotifyArtist, SpotifyAlbum (reine Funktionen)
+//  1. Mapping: Rohformat → SpotifyArtist, SpotifyAlbum (reine Funktionen)
 //  2. Abruf: Client Credentials Flow und Web API
 
 // ---------------------------------------------------------------------------
@@ -12,13 +12,6 @@ import { fetchJson, SourceError } from '../http.js'
 export type RawImage = { url: string }
 export type RawLink = { spotify?: string }
 export type RawArtist = { id: string; name: string; images?: RawImage[]; external_urls?: RawLink }
-export type RawTrack = {
-  id: string
-  name: string
-  artists: { name: string }[]
-  duration_ms: number
-  album?: { images?: RawImage[] }
-}
 export type RawAlbum = {
   id: string
   name: string
@@ -29,20 +22,8 @@ export type RawAlbum = {
   images?: RawImage[]
   external_urls?: RawLink
 }
-/** Detailseite /albums/{id}: zusätzlich die Titelliste (Titel ohne eigenes Album-Bild) */
-export type RawAlbumDetail = RawAlbum & { tracks?: { items?: RawTrack[] } }
 
 const joinArtists = (artists: { name: string }[] = []) => artists.map((a) => a.name).join(', ')
-
-export function normalizeTrack(raw: RawTrack): SpotifyTrack {
-  return {
-    id: raw.id,
-    title: raw.name,
-    artist: joinArtists(raw.artists),
-    durationMs: raw.duration_ms,
-    imageUrl: raw.album?.images?.[0]?.url ?? null, // Spotify liefert das grösste Bild zuerst
-  }
-}
 
 export function normalizeArtist(raw: RawArtist): SpotifyArtist {
   return {
@@ -69,12 +50,6 @@ export function normalizeAlbum(raw: RawAlbum): SpotifyAlbum {
   }
 }
 
-/** Album mit Titelliste; die Titel erhalten das Cover des Albums */
-export function normalizeAlbumDetail(raw: RawAlbumDetail): SpotifyAlbumDetail {
-  const album = normalizeAlbum(raw)
-  const tracks = (raw.tracks?.items ?? []).map((t) => ({ ...normalizeTrack(t), imageUrl: album.imageUrl }))
-  return { ...album, tracks }
-}
 
 // ---------------------------------------------------------------------------
 // 2. Abruf
@@ -157,11 +132,6 @@ export async function newReleases(): Promise<SpotifyAlbum[]> {
     limit: LIMIT,
   })
   return (res.albums?.items ?? []).map(normalizeAlbum)
-}
-
-/** Detailansicht eines Albums mit Titelliste */
-export async function getAlbum(id: string): Promise<SpotifyAlbumDetail> {
-  return normalizeAlbumDetail(await spotify<RawAlbumDetail>(`/albums/${encodeURIComponent(id)}`, { market: MARKET }))
 }
 
 /** Einzelner Künstler, z. B. zum Merken als Favorit */
