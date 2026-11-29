@@ -49,6 +49,10 @@ describe('eventsApiPath', () => {
     expect(eventsApiPath('', NONE, day('2026-11-24'))).toBe('/api/ticketmaster')
   })
 
+  it('kodiert Leerzeichen als %20', () => {
+    expect(eventsApiPath('taylor swift', NONE, day('2026-11-24'))).toBe('/api/ticketmaster?q=taylor%20swift')
+  })
+
   it('kombiniert Suchbegriff und alle Filter', () => {
     const path = eventsApiPath(
       'rock & pop',
