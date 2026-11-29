@@ -1,6 +1,7 @@
-import { Calendar, Heart, MapPin } from 'lucide-react'
+import { Calendar, MapPin } from 'lucide-react'
 import type { TmEvent } from '../../shared/media.ts'
 import { formatEventDate } from '../utils/format.ts'
+import { FavoriteButton } from './FavoriteButton.tsx'
 
 // Karte für ein Event: Titel, Herz für Favoriten, Genre, Datum, Ort und Link zu den Tickets
 
@@ -30,18 +31,13 @@ export function EventCard({
         <div className="mb-2 flex items-start justify-between gap-2">
           <h2 className="text-sm leading-snug font-semibold">{event.title}</h2>
           {onToggleFavorite && (
-            <button
-              type="button"
+            <FavoriteButton
+              label={`${event.title} merken`}
+              active={isFavorite}
               disabled={favoriteDisabled}
-              aria-pressed={isFavorite}
-              aria-label={`${event.title} merken`}
-              onClick={onToggleFavorite}
-              className={`-m-1.5 shrink-0 p-1.5 transition-colors enabled:hover:text-favorite ${
-                isFavorite ? 'text-favorite' : 'text-muted-foreground'
-              }`}
-            >
-              <Heart size={16} aria-hidden="true" className={isFavorite ? 'fill-current' : ''} />
-            </button>
+              onToggle={onToggleFavorite}
+              className="-m-1.5"
+            />
           )}
         </div>
         {event.genre && (

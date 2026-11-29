@@ -9,14 +9,10 @@ import { fetchJson } from '../http.js'
 // 1. Mapping
 // ---------------------------------------------------------------------------
 
-export type TmRawImage = { url: string; ratio?: string; width?: number }
-
 export type TmRawVenue = {
   name?: string
   city?: { name?: string }
   country?: { countryCode?: string }
-  postalCode?: string
-  address?: { line1?: string }
 }
 
 /** Rohformat eines Events aus /discovery/v2/events.json bzw. /events/{id}.json */
@@ -24,34 +20,12 @@ export type TmRawEvent = {
   id: string
   name: string
   url?: string
-  info?: string
-  images?: TmRawImage[]
   dates?: {
     start?: { localDate?: string; localTime?: string }
     status?: { code?: string }
   }
   classifications?: { genre?: { name?: string } }[]
   _embedded?: { venues?: TmRawVenue[]; attractions?: { name?: string }[] }
-}
-
-/** Gewünschte Bildbreite: gross genug für Karten und Detailansicht, ohne unnötig viele Daten */
-const IMAGE_WIDTH = 640
-
-/**
- * Ticketmaster liefert dasselbe Bild in vielen Formaten und Grössen. Gewählt wird ein 16:9-Bild
- * mit mindestens IMAGE_WIDTH Pixeln Breite (das kleinste davon), sonst das grösste 16:9-Bild,
- * sonst irgendein Bild.
- */
-export function pickImage(images: TmRawImage[] = []): string | null {
-  const wide = images.filter((i) => i.ratio === '16_9').sort((a, b) => (a.width ?? 0) - (b.width ?? 0))
-  const image = wide.find((i) => (i.width ?? 0) >= IMAGE_WIDTH) ?? wide.at(-1) ?? images[0]
-  return image?.url ?? null
-}
-
-/** "Strasse, PLZ Ort" – leere Teile entfallen */
-export function formatAddress(venue: TmRawVenue | undefined): string {
-  const place = [venue?.postalCode, venue?.city?.name].filter(Boolean).join(' ')
-  return [venue?.address?.line1, place].filter(Boolean).join(', ')
 }
 
 export function normalizeEvent(raw: TmRawEvent): TmEvent {
@@ -63,12 +37,9 @@ export function normalizeEvent(raw: TmRawEvent): TmEvent {
     time: raw.dates?.start?.localTime ?? null,
     city: venue?.city?.name ?? '',
     venue: venue?.name ?? 'Unbekannter Ort',
-    address: formatAddress(venue),
     genre: raw.classifications?.[0]?.genre?.name ?? 'Sonstiges',
     ticketsAvailable: raw.dates?.status?.code === 'onsale',
     url: raw.url ?? '',
-    imageUrl: pickImage(raw.images),
-    description: raw.info ?? '',
   }
 }
 
@@ -131,7 +102,7 @@ export async function searchEvents({ keyword, city, from, to, category }: EventS
   return (page._embedded?.events ?? []).map(normalizeEvent) // ohne Treffer fehlt _embedded ganz
 }
 
-/** Detailansicht eines Events inkl. Veranstaltungsort */
+/** Einzelnes Event, z. B. zum Merken als Favorit */
 export async function getEvent(id: string): Promise<TmEvent> {
   return normalizeEvent(await ticketmaster<TmRawEvent>(`/events/${encodeURIComponent(id)}.json`))
 }

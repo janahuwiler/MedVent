@@ -10,12 +10,9 @@ const BASTILLE: TmEvent = {
   time: '20:00:00',
   city: 'Zürich',
   venue: 'Hallenstadion',
-  address: 'Wallisellenstrasse 45, 8050 Zürich',
   genre: 'Rock',
   ticketsAvailable: true,
   url: 'https://www.ticketmaster.ch/event/123',
-  imageUrl: null,
-  description: '',
 }
 const SOLD_OUT: TmEvent = { ...BASTILLE, id: 'Z2', title: 'Ausverkauftes Konzert', ticketsAvailable: false }
 

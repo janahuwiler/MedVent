@@ -1,7 +1,7 @@
-import { Search } from 'lucide-react'
 import { useState } from 'react'
 import type { SpotifyAlbum, SpotifyArtist } from '../../../shared/media.ts'
 import { AlbumCard, ArtistCard, MUSIC_GRID_CLASS } from '../../components/MusicCard.tsx'
+import { SearchField } from '../../components/SearchField.tsx'
 import { EmptyState, ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
 import { useApi } from '../../hooks/useApi.ts'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.ts'
@@ -87,18 +87,13 @@ export function MusicSearchTab() {
 
   return (
     <>
-      <label className="mb-4 flex items-center gap-2 rounded-lg border border-border bg-muted px-3">
-        <Search size={14} aria-hidden="true" className="text-muted-foreground" />
-        <span className="sr-only">Künstler oder Album suchen</span>
-        <input
-          type="search"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Künstler oder Album suchen via Spotify…"
-          maxLength={100}
-          className="flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-muted-foreground"
-        />
-      </label>
+      <SearchField
+        label="Künstler oder Album suchen"
+        placeholder="Künstler oder Album suchen via Spotify…"
+        value={input}
+        onChange={setInput}
+        className="mb-4"
+      />
 
       {query ? <SearchResults query={query} /> : <NewReleases />}
     </>

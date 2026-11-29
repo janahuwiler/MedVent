@@ -1,6 +1,5 @@
-import { getEvent, searchEvents } from '../lib/events/ticketmaster.js'
+import { searchEvents } from '../lib/events/ticketmaster.js'
 import { badRequest, errorResponse, ok, ONE_DAY } from '../lib/http.js'
-import { eventSchema, validate } from '../lib/validation.js'
 import { EVENT_CATEGORIES } from '../shared/media.js'
 
 // Events von Ticketmaster (Schweiz)
@@ -9,7 +8,6 @@ import { EVENT_CATEGORIES } from '../shared/media.js'
 //                                              Suche, alle Angaben optional → { results: TmEvent[] }
 //                                              from/to im Format YYYY-MM-DD, category music|sports|arts
 //                                              ohne Angaben: nächste kommende Events
-//   GET /api/ticketmaster?id=<id>              Detailansicht → TmEvent
 //
 // Antworten werden 24 h im Vercel-CDN zwischengespeichert
 
@@ -26,12 +24,6 @@ export async function GET(request: Request): Promise<Response> {
   const params = new URL(request.url).searchParams
 
   try {
-    if (params.has('id')) {
-      const { data, error } = validate(eventSchema, { tmEventId: params.get('id') })
-      if (error !== undefined) return badRequest(error)
-      return ok(await getEvent(data.tmEventId), ONE_DAY)
-    }
-
     const keyword = params.get('q')?.trim() ?? ''
     const city = params.get('city')?.trim() ?? ''
     const from = params.get('from') ?? ''

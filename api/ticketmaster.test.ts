@@ -1,12 +1,11 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getEvent, searchEvents } from '../lib/events/ticketmaster.js'
+import { searchEvents } from '../lib/events/ticketmaster.js'
 import { SourceError } from '../lib/http.js'
 import { GET } from './ticketmaster.js'
 
 vi.mock('../lib/events/ticketmaster.js', () => ({
   searchEvents: vi.fn(),
-  getEvent: vi.fn(),
 }))
 
 const event = {
@@ -16,12 +15,9 @@ const event = {
   time: '20:00:00',
   city: 'Zürich',
   venue: 'Hallenstadion',
-  address: '',
   genre: 'Pop',
   ticketsAvailable: true,
   url: '',
-  imageUrl: null,
-  description: '',
 }
 const call = (query: string) => GET(new Request(`https://medvent.test/api/ticketmaster${query}`))
 
@@ -52,15 +48,7 @@ describe('GET /api/ticketmaster', () => {
     expect(searchEvents).toHaveBeenCalledWith({})
   })
 
-  it('liefert die Detailansicht', async () => {
-    vi.mocked(getEvent).mockResolvedValue(event)
-    expect(await (await call('?id=e1')).json()).toEqual(event)
-    expect(getEvent).toHaveBeenCalledWith('e1')
-  })
-
   it.each([
-    ['?id=../attractions', /Event-ID/],
-    ['?id=', /Event-ID/],
     [`?q=${'x'.repeat(101)}`, /Suchbegriff/],
     [`?city=${'x'.repeat(101)}`, /Stadt/],
     ['?from=01.12.2026', /from im Format/],
@@ -73,13 +61,9 @@ describe('GET /api/ticketmaster', () => {
     const body = (await res.json()) as { error: string }
     expect(body.error).toMatch(message)
     expect(searchEvents).not.toHaveBeenCalled()
-    expect(getEvent).not.toHaveBeenCalled()
   })
 
-  it('meldet unbekannte Events mit 404 und eine gestörte Quelle mit 502', async () => {
-    vi.mocked(getEvent).mockRejectedValue(new SourceError('ticketmaster', 404, 'ticketmaster: HTTP 404'))
-    expect((await call('?id=gibtsnicht')).status).toBe(404)
-
+  it('meldet eine gestörte Quelle mit 502', async () => {
     vi.mocked(searchEvents).mockRejectedValue(new SourceError('ticketmaster', 429, 'ticketmaster: HTTP 429'))
     const res = await call('?city=Bern')
     expect(res.status).toBe(502)

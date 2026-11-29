@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { formatAddress, getEvent, normalizeEvent, pickImage, searchEvents, type TmRawEvent } from './ticketmaster.js'
+import { getEvent, normalizeEvent, searchEvents, type TmRawEvent } from './ticketmaster.js'
 
 // ---------------------------------------------------------------------------
 // 1. Mapping
@@ -12,14 +12,10 @@ describe('normalizeEvent', () => {
       id: 'e1',
       name: 'Massive Attack',
       url: 'https://tickets/e1',
-      info: 'Einlass 19 Uhr',
-      images: [{ url: 'https://img/16_9_640.jpg', ratio: '16_9', width: 640 }],
       dates: { start: { localDate: '2026-09-12', localTime: '20:00:00' }, status: { code: 'onsale' } },
       classifications: [{ genre: { name: 'Rock' } }],
       _embedded: {
-        venues: [
-          { name: 'Hallenstadion', city: { name: 'Zürich' }, postalCode: '8050', address: { line1: 'Wallisellenstrasse 45' } },
-        ],
+        venues: [{ name: 'Hallenstadion', city: { name: 'Zürich' } }],
       },
     }
 
@@ -30,12 +26,9 @@ describe('normalizeEvent', () => {
       time: '20:00:00',
       city: 'Zürich',
       venue: 'Hallenstadion',
-      address: 'Wallisellenstrasse 45, 8050 Zürich',
       genre: 'Rock',
       ticketsAvailable: true,
       url: 'https://tickets/e1',
-      imageUrl: 'https://img/16_9_640.jpg',
-      description: 'Einlass 19 Uhr',
     })
   })
 
@@ -52,40 +45,10 @@ describe('normalizeEvent', () => {
       time: null,
       city: '',
       venue: 'Unbekannter Ort',
-      address: '',
       genre: 'Sonstiges',
       ticketsAvailable: false,
       url: '',
-      imageUrl: null,
-      description: '',
     })
-  })
-})
-
-describe('pickImage', () => {
-  const img = (ratio: string, width: number) => ({ url: `${ratio}-${width}`, ratio, width })
-
-  it('wählt das kleinste 16:9-Bild mit mindestens 640 px Breite', () => {
-    expect(pickImage([img('3_2', 1024), img('16_9', 2048), img('16_9', 205), img('16_9', 1024), img('16_9', 640)])).toBe(
-      '16_9-640',
-    )
-  })
-
-  it('nimmt sonst das grösste 16:9-Bild oder irgendein Bild', () => {
-    expect(pickImage([img('16_9', 100), img('16_9', 305)])).toBe('16_9-305')
-    expect(pickImage([img('3_2', 640)])).toBe('3_2-640')
-    expect(pickImage([])).toBeNull()
-    expect(pickImage()).toBeNull()
-  })
-})
-
-describe('formatAddress', () => {
-  it('setzt Strasse, PLZ und Ort zusammen und lässt Leeres weg', () => {
-    expect(formatAddress({ address: { line1: 'Pelikanplatz' }, postalCode: '8001', city: { name: 'Zürich' } })).toBe(
-      'Pelikanplatz, 8001 Zürich',
-    )
-    expect(formatAddress({ city: { name: 'Bern' } })).toBe('Bern')
-    expect(formatAddress(undefined)).toBe('')
   })
 })
 
@@ -141,7 +104,7 @@ describe('Ticketmaster-Abruf', () => {
     for (const name of ['keyword', 'city', 'startDateTime', 'endDateTime', 'segmentId']) expect(calls[0].searchParams.has(name)).toBe(false)
   })
 
-  it('lädt die Detailansicht und meldet unbekannte IDs als 404', async () => {
+  it('lädt ein einzelnes Event und meldet unbekannte IDs als 404', async () => {
     fakeTicketmaster({ '/events/e1.json': { id: 'e1', name: 'Konzert' } })
     expect(await getEvent('e1')).toMatchObject({ id: 'e1', title: 'Konzert' })
     await expect(getEvent('gibtsnicht')).rejects.toMatchObject({ source: 'ticketmaster', status: 404 })

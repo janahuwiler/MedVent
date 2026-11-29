@@ -1,4 +1,4 @@
-import { badRequest, dbErrorResponse, errorResponse, notFound, ok, SourceError } from '../lib/http.js'
+import { badRequest, errorResponse, notFound, ok } from '../lib/http.js'
 import { getMovie } from '../lib/movies/tmdb.js'
 import { addToList, listTracked, removeFromList } from '../lib/movies/tracked.js'
 import { movieListSchema, validate } from '../lib/validation.js'
@@ -15,7 +15,7 @@ export async function GET(): Promise<Response> {
   try {
     return ok({ results: await listTracked() })
   } catch (err) {
-    return dbErrorResponse(err)
+    return errorResponse(err)
   }
 }
 
@@ -34,6 +34,6 @@ export async function PUT(request: Request): Promise<Response> {
     await addToList(movie, list)
     return ok({ movie })
   } catch (err) {
-    return err instanceof SourceError ? errorResponse(err) : dbErrorResponse(err)
+    return errorResponse(err)
   }
 }

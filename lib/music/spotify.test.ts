@@ -2,46 +2,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   clearToken,
-  getAlbum,
   getArtist,
   newReleases,
   normalizeAlbum,
-  normalizeAlbumDetail,
   normalizeArtist,
-  normalizeTrack,
   type RawArtist,
-  type RawTrack,
   searchMusic,
 } from './spotify.js'
 
 // ---------------------------------------------------------------------------
 // 1. Mapping
 // ---------------------------------------------------------------------------
-
-describe('normalizeTrack', () => {
-  it('verbindet mehrere Künstler mit Komma', () => {
-    const raw: RawTrack = {
-      id: 't1',
-      name: 'Song Titel',
-      artists: [{ name: 'Artist A' }, { name: 'Artist B' }],
-      duration_ms: 123_456,
-      album: { images: [{ url: 'https://img/cover.jpg' }] },
-    }
-
-    expect(normalizeTrack(raw)).toEqual({
-      id: 't1',
-      title: 'Song Titel',
-      artist: 'Artist A, Artist B',
-      durationMs: 123_456,
-      imageUrl: 'https://img/cover.jpg',
-    })
-  })
-
-  it('liefert imageUrl null, wenn kein Album-Bild vorhanden ist', () => {
-    const raw: RawTrack = { id: 't2', name: 'Ohne Cover', artists: [{ name: 'Solo' }], duration_ms: 1000 }
-    expect(normalizeTrack(raw).imageUrl).toBeNull()
-  })
-})
 
 describe('normalizeArtist', () => {
   it('mappt einen Künstler mit Bild und Link', () => {
@@ -103,18 +74,6 @@ describe('normalizeAlbum', () => {
     expect(normalizeAlbum({ id: 'al3', name: 'S', album_type: 'single' }).albumType).toBe('single')
   })
 
-  it('gibt den Titeln der Detailansicht das Album-Cover', () => {
-    const detail = normalizeAlbumDetail({
-      id: 'al1',
-      name: 'Album',
-      images: [{ url: 'https://img/cover.jpg' }],
-      tracks: { items: [{ id: 't1', name: 'Eins', artists: [{ name: 'A' }], duration_ms: 1000 }] },
-    })
-    expect(detail.tracks).toEqual([
-      { id: 't1', title: 'Eins', artist: 'A', durationMs: 1000, imageUrl: 'https://img/cover.jpg' },
-    ])
-    expect(normalizeAlbumDetail({ id: 'al2', name: 'Ohne Titel' }).tracks).toEqual([])
-  })
 })
 
 // ---------------------------------------------------------------------------
@@ -225,12 +184,6 @@ describe('Spotify-Abruf', () => {
     expect(await newReleases()).toMatchObject([{ id: 'n1', title: 'Neu' }])
     expect(apiCalls()[0].url.searchParams.get('q')).toBe('tag:new')
     expect(apiCalls()[0].url.searchParams.get('type')).toBe('album')
-  })
-
-  it('lädt ein Album mit Titelliste und meldet unbekannte IDs als 404', async () => {
-    fakeSpotify({ '/albums/al1': { id: 'al1', name: 'Album', tracks: { items: [] } } })
-    expect(await getAlbum('al1')).toMatchObject({ id: 'al1', tracks: [] })
-    await expect(getAlbum('unbekannt')).rejects.toMatchObject({ source: 'spotify', status: 404 })
   })
 
   it('lädt einen Künstler und meldet unbekannte IDs als 404', async () => {

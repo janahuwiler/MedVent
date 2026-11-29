@@ -10,12 +10,9 @@ const event = (id: string, title: string): TmEvent => ({
   time: '20:00:00',
   city: 'Zürich',
   venue: 'Hallenstadion',
-  address: '',
   genre: 'Rock',
   ticketsAvailable: false,
   url: 'https://www.ticketmaster.ch/event/1',
-  imageUrl: null,
-  description: '',
 })
 const BASTILLE = event('e1', 'Bastille')
 const MUSE = event('e2', 'Muse')

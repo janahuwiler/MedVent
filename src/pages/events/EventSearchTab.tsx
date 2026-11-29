@@ -1,8 +1,8 @@
-import { Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { TmEvent } from '../../../shared/media.ts'
 import { EventCard } from '../../components/EventCard.tsx'
+import { SearchField } from '../../components/SearchField.tsx'
 import { EmptyState, ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
 import { useApi } from '../../hooks/useApi.ts'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.ts'
@@ -63,18 +63,13 @@ export function EventSearchTab() {
 
   return (
     <>
-      <label className="mb-2 flex items-center gap-2 rounded-lg border border-border bg-muted px-3">
-        <Search size={14} aria-hidden="true" className="text-muted-foreground" />
-        <span className="sr-only">Künstler, Orte oder Veranstaltungen suchen</span>
-        <input
-          type="search"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Suche Künstler, Orte oder Veranstaltungen…"
-          maxLength={100}
-          className="flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-muted-foreground"
-        />
-      </label>
+      <SearchField
+        label="Künstler, Orte oder Veranstaltungen suchen"
+        placeholder="Suche Künstler, Orte oder Veranstaltungen…"
+        value={input}
+        onChange={setInput}
+        className="mb-2"
+      />
 
       <EventFilterBar filters={filters} onChange={changeFilter} onReset={resetFilters} />
 

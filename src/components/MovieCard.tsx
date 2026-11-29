@@ -1,8 +1,9 @@
-import { BookmarkPlus, Clapperboard, Heart, Star, Tv } from 'lucide-react'
-import { useState } from 'react'
+import { BookmarkPlus, Clapperboard, Star, Tv } from 'lucide-react'
 import { type Movie, TMDB_POSTER_BASE } from '../../shared/media.ts'
 import { useTrackedMovies } from '../hooks/useTrackedMovies.ts'
+import { CoverImage } from './CoverImage.tsx'
 import { ExpandableText } from './ExpandableText.tsx'
+import { FavoriteButton } from './FavoriteButton.tsx'
 
 // Karte für einen Film oder eine Serie:
 // Poster, Titel, Herz (Favorit), Lesezeichen (Watchlist), Genre, Jahr, Bewertung und Beschreibung
@@ -18,16 +19,12 @@ function MovieActions({ movie }: { movie: Movie }) {
 
   return (
     <div className="-m-1.5 flex shrink-0">
-      <button
-        type="button"
+      <FavoriteButton
+        label={`${movie.title} als Favorit merken`}
+        active={isFavorite}
         disabled={loading}
-        aria-pressed={isFavorite}
-        aria-label={`${movie.title} als Favorit merken`}
-        onClick={() => void toggle(movie, 'favorite')}
-        className={`p-1.5 transition-colors enabled:hover:text-favorite ${isFavorite ? 'text-favorite' : 'text-muted-foreground'}`}
-      >
-        <Heart size={16} aria-hidden="true" className={isFavorite ? 'fill-current' : ''} />
-      </button>
+        onToggle={() => void toggle(movie, 'favorite')}
+      />
       <button
         type="button"
         disabled={loading}
@@ -43,25 +40,15 @@ function MovieActions({ movie }: { movie: Movie }) {
 }
 
 export function MovieCard({ movie }: { movie: Movie }) {
-  const [posterFailed, setPosterFailed] = useState(false)
-  const posterUrl = movie.posterPath && !posterFailed ? TMDB_POSTER_BASE + movie.posterPath : null
-  const Icon = movie.type === 'serie' ? Tv : Clapperboard
 
   return (
     <article className="flex min-h-46 gap-3 rounded-xl border border-border bg-card p-4">
-      <div className="flex h-[76px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-lg border border-area-movies/30 bg-area-movies/10">
-        {posterUrl ? (
-          <img
-            src={posterUrl}
-            alt=""
-            loading="lazy"
-            onError={() => setPosterFailed(true)}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <Icon size={20} aria-hidden="true" className="text-area-movies" />
-        )}
-      </div>
+      <CoverImage
+        src={movie.posterPath ? TMDB_POSTER_BASE + movie.posterPath : null}
+        icon={movie.type === 'serie' ? Tv : Clapperboard}
+        className="h-[76px] w-[54px] rounded-lg border border-area-movies/30 bg-area-movies/10"
+        iconClassName="text-area-movies"
+      />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">

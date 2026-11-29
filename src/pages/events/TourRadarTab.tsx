@@ -1,7 +1,8 @@
 import { Calendar, ExternalLink, Heart, Info, MapPin, MicVocal, Sparkles } from 'lucide-react'
-import { type ReactNode, useId, useState } from 'react'
+import { type ReactNode, useId } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { ArtistTour, SpotifyArtist, TourDate } from '../../../shared/media.ts'
+import { CoverImage } from '../../components/CoverImage.tsx'
 import { ListHeader } from '../../components/ListHeader.tsx'
 import { ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
 import { queryString } from '../../api/apiGet.ts'
@@ -59,7 +60,6 @@ type CardProps = {
 }
 
 function ArtistTourCard({ entry, dates }: CardProps) {
-  const [imageFailed, setImageFailed] = useState(false)
   const { artist, rank, favorite } = entry
   const note = (text: string) => (
     <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground italic">{text}</p>
@@ -68,19 +68,13 @@ function ArtistTourCard({ entry, dates }: CardProps) {
   return (
     <article className="overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex items-center gap-3 px-4 py-3">
-        <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-area-music/10">
-          {artist.imageUrl && !imageFailed ? (
-            <img
-              src={artist.imageUrl}
-              alt=""
-              loading="lazy"
-              onError={() => setImageFailed(true)}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <MicVocal size={18} aria-hidden="true" className="text-area-music" />
-          )}
-        </div>
+        <CoverImage
+          src={artist.imageUrl}
+          icon={MicVocal}
+          iconSize={18}
+          className="size-11 rounded-full bg-area-music/10"
+          iconClassName="text-area-music"
+        />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-sm font-semibold">{artist.name}</h3>
           <p className="text-xs text-muted-foreground">

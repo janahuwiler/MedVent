@@ -37,12 +37,9 @@ export function buildSeed(now = new Date()): SeedData {
     time: '20:00:00',
     city: 'Zürich',
     venue: 'Testhalle',
-    address: '',
     genre: 'Pop',
     ticketsAvailable: true,
     url: '',
-    imageUrl: null,
-    description: '',
   }
 
   return {

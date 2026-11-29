@@ -1,7 +1,7 @@
 // Gemeinsames Medienmodell: wird von Frontend (src/) und Functions (api/, lib/) gemeinsam verwendet
 //
 // Aufbau:
-//  1. Ein Typ pro Quelle (Movie, TmEvent, SpotifyTrack, SpotifyArtist, SpotifyAlbum) –
+//  1. Ein Typ pro Quelle (Movie, TmEvent, SpotifyArtist, SpotifyAlbum) –
 //     das Ergebnis des Mappings in lib/movies/tmdb.ts, lib/events/ticketmaster.ts, lib/music/spotify.ts
 //  2. Quellen und Bilder – Name der Datenquelle, Basis-URL der TMDB-Poster
 
@@ -45,15 +45,9 @@ export type TmEvent = {
   time: string | null
   city: string
   venue: string
-  /** Strasse, PLZ und Ort des Veranstaltungsorts, "" wenn unbekannt */
-  address: string
   genre: string
   ticketsAvailable: boolean
   url: string
-  /** Bild im Format 16:9, null wenn keines vorhanden */
-  imageUrl: string | null
-  /** Zusatzinformationen des Veranstalters, "" wenn keine */
-  description: string
 }
 
 /** Hauptkategorien, nach denen sich Events filtern lassen */
@@ -78,16 +72,6 @@ export type TourDate = {
 /** Kommende Konzerte eines Künstlers; null = Ticketmaster hat für ihn nicht geantwortet */
 export type ArtistTour = { artist: string; dates: TourDate[] | null }
 
-/** Song aus Spotify */
-export type SpotifyTrack = {
-  id: string
-  title: string
-  /** alle Künstler, mit ", " verbunden */
-  artist: string
-  durationMs: number
-  imageUrl: string | null
-}
-
 /** Künstler aus Spotify */
 export type SpotifyArtist = {
   id: string
@@ -111,9 +95,6 @@ export type SpotifyAlbum = {
   /** Link zum Album in Spotify, "" wenn unbekannt */
   url: string
 }
-
-/** Album mit Titelliste – nur in der Detailansicht */
-export type SpotifyAlbumDetail = SpotifyAlbum & { tracks: SpotifyTrack[] }
 
 // ---------------------------------------------------------------------------
 // 2. Quellen und Bilder
