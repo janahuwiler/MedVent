@@ -14,6 +14,7 @@ export type TmRawImage = { url: string; ratio?: string; width?: number }
 export type TmRawVenue = {
   name?: string
   city?: { name?: string }
+  country?: { countryCode?: string }
   postalCode?: string
   address?: { line1?: string }
 }
@@ -30,7 +31,7 @@ export type TmRawEvent = {
     status?: { code?: string }
   }
   classifications?: { genre?: { name?: string } }[]
-  _embedded?: { venues?: TmRawVenue[] }
+  _embedded?: { venues?: TmRawVenue[]; attractions?: { name?: string }[] }
 }
 
 /** Gewünschte Bildbreite: gross genug für Karten und Detailansicht, ohne unnötig viele Daten */
@@ -92,7 +93,7 @@ const SEGMENT_IDS: Record<EventCategory, string> = {
 type Page = { _embedded?: { events?: TmRawEvent[] } }
 
 /** Der API-Key wird nur serverseitig angehängt und erscheint nie in einer Antwort oder im Log. */
-function ticketmaster<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+export function ticketmaster<T>(path: string, params: Record<string, string> = {}): Promise<T> {
   const key = process.env.TICKETMASTER_API_KEY
   if (!key) throw new Error('TICKETMASTER_API_KEY fehlt (siehe .env.example).')
 

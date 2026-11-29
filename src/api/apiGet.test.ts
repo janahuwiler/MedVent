@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, apiGet, apiSend } from './apiGet.ts'
+import { ApiError, apiGet, apiSend, queryString } from './apiGet.ts'
 
 function stubFetch(status: number, body: unknown) {
   const fetchMock = vi.fn().mockResolvedValue(
@@ -8,6 +8,14 @@ function stubFetch(status: number, body: unknown) {
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
+
+describe('queryString', () => {
+  it('kodiert Leerzeichen als %20 und ein echtes Plus als %2B', () => {
+    expect(queryString([['artist', 'Dermot Kennedy'], ['artist', 'C+C Music Factory']])).toBe(
+      'artist=Dermot%20Kennedy&artist=C%2BC%20Music%20Factory',
+    )
+  })
+})
 
 describe('apiGet', () => {
   afterEach(() => vi.unstubAllGlobals())

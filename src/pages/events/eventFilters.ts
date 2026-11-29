@@ -1,4 +1,5 @@
 import { EVENT_CATEGORIES, type EventCategory } from '../../../shared/media.ts'
+import { queryString } from '../../api/apiGet.ts'
 
 // Filter der Veranstaltungen: Auswahlwerte, Lesen aus der Adresse und Abfrage für die API
 //
@@ -107,5 +108,5 @@ export function eventsApiPath(query: string, filters: EventFilters, today: Date)
   })) {
     if (value) params.set(name, value)
   }
-  return params.size > 0 ? `/api/ticketmaster?${params}` : '/api/ticketmaster'
+  return params.size > 0 ? `/api/ticketmaster?${queryString(params)}` : '/api/ticketmaster'
 }

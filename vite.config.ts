@@ -8,10 +8,13 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
     environment: 'jsdom',
+    setupFiles: ['src/testing/setup.ts'],
+    // Der erste Test einer Datei startet die App und braucht auf langsamen Rechnern länger als 5 s
+    testTimeout: 15_000,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}', 'shared/**/*.ts', 'lib/**/*.ts', 'api/**/*.ts'],
-      exclude: ['src/main.tsx', '**/*.test.{ts,tsx}', 'lib/testing/**'],
+      exclude: ['src/main.tsx', '**/*.test.{ts,tsx}', 'lib/testing/**', 'src/testing/**'],
       // NFA-10: mindestens 50 % Testabdeckung
       thresholds: {
         lines: 50,

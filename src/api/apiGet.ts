@@ -11,6 +11,15 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Query-String für /api/…: wie URLSearchParams, aber Leerzeichen als %20 statt +.
+ * Nicht jeder Server liest + als Leerzeichen (vercel dev reicht es unverändert weiter), %20 schon.
+ * Ein echtes + kodiert URLSearchParams als %2B, darum steht jedes verbleibende + für ein Leerzeichen.
+ */
+export function queryString(params: URLSearchParams | [string, string][]): string {
+  return new URLSearchParams(params).toString().replaceAll('+', '%20')
+}
+
 /** GET-Anfrage an /api/…; liefert das JSON der Antwort oder wirft einen ApiError. */
 export function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
   return request<T>(path, { signal })

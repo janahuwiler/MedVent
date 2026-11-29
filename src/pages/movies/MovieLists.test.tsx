@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Movie, TrackedMovie } from '../../../shared/media.ts'
 import { renderApp } from '../../testing/testHelpers.tsx'
@@ -41,7 +41,7 @@ const pressed = (name: string) => buttonNow(name).getAttribute('aria-pressed')
 
 /** Button, sobald die Listen geladen sind */
 const button = (name: string) =>
-  vi.waitFor(() => {
+  waitFor(() => {
     expect(buttonNow(name).disabled).toBe(false)
     return buttonNow(name)
   })
@@ -80,7 +80,7 @@ describe('Film-Favoriten und Watchlist', () => {
     const fetchMock = stubApi([{ movie: DUNE, isFavorite: true, isWatchlist: true }], [DUNE])
     renderApp('/filme')
     fireEvent.click(await button('Dune als Favorit merken'))
-    await vi.waitFor(() => expect(pressed('Dune als Favorit merken')).toBe('false'))
+    await waitFor(() => expect(pressed('Dune als Favorit merken')).toBe('false'))
     expect(pressed('Dune auf die Watchlist')).toBe('true')
     expect(saves(fetchMock)).toEqual([{ tmdbId: 10, type: 'film', list: 'favorite', active: false }])
   })

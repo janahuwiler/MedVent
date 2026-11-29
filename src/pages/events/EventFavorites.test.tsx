@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { TmEvent } from '../../../shared/media.ts'
 import { renderApp } from '../../testing/testHelpers.tsx'
@@ -41,7 +41,7 @@ const pressed = (title: string) => heartNow(title).getAttribute('aria-pressed')
 
 /** Herz, sobald die Favoriten geladen sind */
 const heart = (title: string) =>
-  vi.waitFor(() => {
+  waitFor(() => {
     const button = heartNow(title)
     expect(button.disabled).toBe(false)
     return button
@@ -86,7 +86,7 @@ describe('Event-Favoriten', () => {
       renderApp('/events')
       fireEvent.click(await heart('Bastille'))
       fireEvent.click(await heart('Muse'))
-      await vi.waitFor(() => expect([pressed('Bastille'), pressed('Muse')]).toEqual(['true', 'true']))
+      await waitFor(() => expect([pressed('Bastille'), pressed('Muse')]).toEqual(['true', 'true']))
 
       const bodies = fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST').map(([, init]) => init?.body)
       expect(bodies).toEqual(['{"tmEventId":"e1"}', '{"tmEventId":"e2"}'])
@@ -96,7 +96,7 @@ describe('Event-Favoriten', () => {
       const fetchMock = stubApi([BASTILLE], [BASTILLE])
       renderApp('/events')
       fireEvent.click(await heart('Bastille'))
-      await vi.waitFor(() => expect(pressed('Bastille')).toBe('false'))
+      await waitFor(() => expect(pressed('Bastille')).toBe('false'))
       expect(fetchMock).toHaveBeenLastCalledWith(
         '/api/event-favorites?tmEventId=e1',
         expect.objectContaining({ method: 'DELETE' }),
