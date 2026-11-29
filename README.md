@@ -97,11 +97,25 @@ $env:MONGODB_DB='medvent_prod'; npm run db:setup; Remove-Item Env:MONGODB_DB
 | `GET /api/artist-favorites` | Lieblingskünstler, alphabetisch → `{ "results": SpotifyArtist[] }` |
 | `POST /api/artist-favorites` | Künstler merken, Body `{ "spotifyArtistId": "<id>" }` → `SpotifyArtist`; der Server holt den Künstler bei Spotify und speichert eine Kopie |
 | `DELETE /api/artist-favorites?spotifyArtistId=<id>` | Künstler nicht mehr merken → `{ "spotifyArtistId": "<id>" }` |
+| `GET /api/tour-radar?artist=<Name>&artist=…` | Kommende Konzerte der Künstler selbst (ohne Tribute-Bands) weltweit, höchstens 20 Künstler → `{ "results": ArtistTour[] }` |
+| `GET /api/spotify-auth?action=login\|logout` | Spotify verbinden bzw. trennen; Spotify kehrt nach der Anmeldung an dieselbe Adresse zurück |
+| `GET /api/spotify-me` | Meistgehörte Künstler der verbundenen Person → `{ "connected": true, "artists": SpotifyArtist[] }` |
 | `GET /api/spotify?q=<Suchbegriff>` | Künstler und Alben suchen → `{ "artists": SpotifyArtist[], "albums": SpotifyAlbum[] }` |
 | `GET /api/spotify?list=new-releases` | Neue Alben der letzten zwei Wochen → `{ "results": SpotifyAlbum[] }` |
 | `GET /api/spotify?type=album&id=<id>` | Album mit Titelliste → `SpotifyAlbumDetail`, unbekannte ID → HTTP 404 |
 
 Antworten der externen Quellen werden 24 Stunden im Vercel-CDN zwischengespeichert. Ist eine Quelle gestört, antwortet der Endpunkt mit HTTP 502 und nennt die Quelle (`{ "error": …, "source": "tmdb" }`). Favoriten werden nie zwischengespeichert; ist die Datenbank gestört, antwortet der Endpunkt mit HTTP 503.
+
+## Spotify verbinden (Tour-Radar)
+
+Für die meistgehörten Künstler meldet sich jede Person einmal bei Spotify an. Der Server speichert die Verbindung in einem HttpOnly-Cookie, der Browser sieht das Spotify-Token nie. Einmalig im [Spotify-Dashboard](https://developer.spotify.com/dashboard) der App einrichten:
+
+1. **Redirect URIs** eintragen (exakt, ohne Schrägstrich am Ende):
+   - Production: `https://<produktive-domain>/api/spotify-auth`
+   - lokal: `http://127.0.0.1:3000/api/spotify-auth` – lokal deshalb über `http://127.0.0.1:3000` statt `localhost` öffnen, Spotify lässt `localhost` nicht zu
+2. **User Management:** jede Person mit ihrer Spotify-E-Mail-Adresse freischalten (im Entwicklungsmodus höchstens 5).
+
+Auf Preview-Deployments funktioniert die Anmeldung nicht, weil sich deren Adresse ändert.
 
 ## Tests und Qualität
 
