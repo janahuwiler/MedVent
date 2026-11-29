@@ -11,9 +11,11 @@ type ListHeaderProps = {
   boxClass: string
   /** ohne Angabe nicht sichtbar, z. B. solange geladen wird */
   count?: number
+  /** Text nach der Anzahl */
+  countLabel?: string
 }
 
-export function ListHeader({ title, hint, icon: Icon, colorClass, boxClass, count }: ListHeaderProps) {
+export function ListHeader({ title, hint, icon: Icon, colorClass, boxClass, count, countLabel = 'gespeichert' }: ListHeaderProps) {
   return (
     <div className={`mb-4 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 ${boxClass}`}>
       <div className="flex items-center gap-3">
@@ -23,7 +25,7 @@ export function ListHeader({ title, hint, icon: Icon, colorClass, boxClass, coun
           <p className="text-xs text-muted-foreground">{hint}</p>
         </div>
       </div>
-      {count !== undefined && <span className={`shrink-0 text-xs font-medium ${colorClass}`}>{count} gespeichert</span>}
+      {count !== undefined && <span className={`shrink-0 text-xs font-medium ${colorClass}`}>{count} {countLabel}</span>}
     </div>
   )
 }
