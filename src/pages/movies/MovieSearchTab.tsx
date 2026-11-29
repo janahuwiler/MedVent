@@ -1,7 +1,8 @@
-import { Clapperboard, Search, Tv } from 'lucide-react'
+import { Clapperboard, Tv } from 'lucide-react'
 import { useState } from 'react'
 import type { Movie } from '../../../shared/media.ts'
 import { MovieCard } from '../../components/MovieCard.tsx'
+import { SearchField } from '../../components/SearchField.tsx'
 import { EmptyState, ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
 import { useApi } from '../../hooks/useApi.ts'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.ts'
@@ -36,18 +37,13 @@ export function MovieSearchTab() {
   return (
     <>
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
-        <label className="flex flex-1 items-center gap-2 rounded-lg border border-border bg-muted px-3">
-          <Search size={14} aria-hidden="true" className="text-muted-foreground" />
-          <span className="sr-only">Film oder Serie suchen</span>
-          <input
-            type="search"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Film oder Serie suchen via TMDB…"
-            maxLength={100}
-            className="flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-muted-foreground"
-          />
-        </label>
+        <SearchField
+          label="Film oder Serie suchen"
+          placeholder="Film oder Serie suchen via TMDB…"
+          value={input}
+          onChange={setInput}
+          className="flex-1"
+        />
 
         <div role="group" aria-label="Art" className="flex overflow-hidden rounded-lg border border-border">
           {TYPE_FILTERS.map(({ value, label, icon: Icon }) => (
