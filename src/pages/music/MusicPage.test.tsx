@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SpotifyAlbum, SpotifyArtist } from '../../../shared/media.ts'
 import { pageHeading, renderApp } from '../../testing/testHelpers.tsx'
@@ -46,7 +46,7 @@ const search = (value: string) =>
 const heartNow = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name: `${name} merken` })
 /** Herz, sobald die Favoriten geladen sind */
 const heart = (name: string) =>
-  vi.waitFor(() => {
+  waitFor(() => {
     expect(heartNow(name).disabled).toBe(false)
     return heartNow(name)
   })

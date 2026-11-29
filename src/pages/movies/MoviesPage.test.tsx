@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Movie } from '../../../shared/media.ts'
 import { pageHeading, renderApp } from '../../testing/testHelpers.tsx'
@@ -68,7 +68,7 @@ describe('Bereich Filme & Serien', () => {
         target: { value: 'dune & co' },
       })
       expect(fetchMock).not.toHaveBeenCalledWith('/api/tmdb?q=dune%20%26%20co', expect.anything())
-      await vi.waitFor(() =>
+      await waitFor(() =>
         expect(fetchMock).toHaveBeenCalledWith('/api/tmdb?q=dune%20%26%20co', expect.anything()),
       )
       expect(screen.queryByText('Trending diese Woche:')).toBeNull()
