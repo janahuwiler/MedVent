@@ -1,30 +1,11 @@
-import { Disc3, Heart, MicVocal } from 'lucide-react'
-import { useState } from 'react'
+import { Disc3, MicVocal } from 'lucide-react'
 import type { SpotifyAlbum, SpotifyArtist } from '../../shared/media.ts'
 import { useArtistFavorites } from '../hooks/useArtistFavorites.ts'
+import { CoverImage } from './CoverImage.tsx'
+import { FavoriteButton } from './FavoriteButton.tsx'
 
 // Karten für Musik: Künstler mit Herz für Favoriten, Album mit Künstler und Jahr
 // Name bzw. Titel verlinkt auf Spotify.
-
-/** Bild oder, ohne Bild bzw. wenn es nicht lädt, das Icon (rund für Künstler, eckig für Alben) */
-function Cover({ src, round }: { src: string | null; round: boolean }) {
-  const [failed, setFailed] = useState(false)
-  const Icon = round ? MicVocal : Disc3
-
-  return (
-    <div
-      className={`flex size-14 shrink-0 items-center justify-center overflow-hidden bg-area-music/10 ${
-        round ? 'rounded-full' : 'rounded-lg'
-      }`}
-    >
-      {src && !failed ? (
-        <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover" />
-      ) : (
-        <Icon size={20} aria-hidden="true" className="text-area-music" />
-      )}
-    </div>
-  )
-}
 
 /** Name als Link zu Spotify; ohne Adresse nur Text */
 function Title({ text, url }: { text: string; url: string }) {
@@ -52,24 +33,24 @@ export function ArtistCard({ artist }: { artist: SpotifyArtist }) {
 
   return (
     <article className={CARD_CLASS}>
-      <Cover src={artist.imageUrl} round />
+      <CoverImage
+        src={artist.imageUrl}
+        icon={MicVocal}
+        className="size-14 rounded-full bg-area-music/10"
+        iconClassName="text-area-music"
+      />
       <div className="min-w-0 flex-1">
         <Title text={artist.name} url={artist.url} />
         <p className="mt-0.5 text-xs text-muted-foreground">Künstler</p>
       </div>
       {showHeart && (
-        <button
-          type="button"
+        <FavoriteButton
+          label={`${artist.name} merken`}
+          active={favorite}
           disabled={!artists}
-          aria-pressed={favorite}
-          aria-label={`${artist.name} merken`}
-          onClick={() => void toggle(artist.id)}
-          className={`-m-1.5 shrink-0 p-1.5 transition-colors enabled:hover:text-favorite ${
-            favorite ? 'text-favorite' : 'text-muted-foreground'
-          }`}
-        >
-          <Heart size={16} aria-hidden="true" className={favorite ? 'fill-current' : ''} />
-        </button>
+          onToggle={() => void toggle(artist.id)}
+          className="-m-1.5"
+        />
       )}
     </article>
   )
@@ -80,7 +61,12 @@ export function AlbumCard({ album }: { album: SpotifyAlbum }) {
 
   return (
     <article className={CARD_CLASS}>
-      <Cover src={album.imageUrl} round={false} />
+      <CoverImage
+        src={album.imageUrl}
+        icon={Disc3}
+        className="size-14 rounded-lg bg-area-music/10"
+        iconClassName="text-area-music"
+      />
       <div className="min-w-0 flex-1">
         <Title text={album.title} url={album.url} />
         <p className="mt-0.5 truncate text-xs text-muted-foreground">{[album.artist, year].filter(Boolean).join(' · ')}</p>
