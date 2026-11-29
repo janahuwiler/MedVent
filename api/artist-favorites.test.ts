@@ -65,7 +65,7 @@ describe('/api/artist-favorites', () => {
   })
 
   it('meldet eine gestörte Datenbank mit 503 ohne Details', async () => {
-    const failure = new Error('mongodb+srv://user:geheim@cluster')
+    const failure = Object.assign(new Error('mongodb+srv://user:geheim@cluster'), { name: 'MongoServerSelectionError' })
     vi.mocked(listFavorites).mockRejectedValue(failure)
     vi.mocked(addFavorite).mockRejectedValue(failure)
     vi.mocked(removeFavorite).mockRejectedValue(failure)

@@ -1,6 +1,6 @@
 import { addFavorite, listFavorites, removeFavorite } from '../lib/events/favorites.js'
 import { getEvent } from '../lib/events/ticketmaster.js'
-import { badRequest, dbErrorResponse, errorResponse, ok, SourceError } from '../lib/http.js'
+import { badRequest, errorResponse, ok } from '../lib/http.js'
 import { eventSchema, validate } from '../lib/validation.js'
 
 // Gemerkte Events (gemeinsam für alle)
@@ -16,7 +16,7 @@ export async function GET(): Promise<Response> {
   try {
     return ok({ results: await listFavorites() })
   } catch (err) {
-    return dbErrorResponse(err)
+    return errorResponse(err)
   }
 }
 
@@ -29,7 +29,7 @@ export async function POST(request: Request): Promise<Response> {
     await addFavorite(event)
     return ok(event)
   } catch (err) {
-    return err instanceof SourceError ? errorResponse(err) : dbErrorResponse(err)
+    return errorResponse(err)
   }
 }
 
@@ -42,6 +42,6 @@ export async function DELETE(request: Request): Promise<Response> {
     await removeFavorite(data.tmEventId)
     return ok(data)
   } catch (err) {
-    return dbErrorResponse(err)
+    return errorResponse(err)
   }
 }

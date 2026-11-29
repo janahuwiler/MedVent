@@ -46,6 +46,13 @@ describe('Antworten', () => {
     expect(errorResponse(new SourceError('tmdb', 404, 'tmdb: HTTP 404')).status).toBe(404)
   })
 
+  it('meldet eine gestörte Datenbank mit 503, ohne den Connection String preiszugeben', async () => {
+    const failure = Object.assign(new Error('mongodb+srv://user:geheim@cluster'), { name: 'MongoServerSelectionError' })
+    const res = errorResponse(failure)
+    expect(res.status).toBe(503)
+    expect(await res.json()).toEqual({ error: 'Datenbank nicht erreichbar' })
+  })
+
   it('gibt bei eigenen Fehlern keine Details preis', async () => {
     const res = errorResponse(new Error('TMDB_API_KEY fehlt'))
     expect(res.status).toBe(500)

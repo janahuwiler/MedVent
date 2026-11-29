@@ -1,4 +1,4 @@
-import { badRequest, dbErrorResponse, errorResponse, ok, SourceError } from '../lib/http.js'
+import { badRequest, errorResponse, ok } from '../lib/http.js'
 import { addFavorite, listFavorites, removeFavorite } from '../lib/music/favorites.js'
 import { getArtist } from '../lib/music/spotify.js'
 import { artistSchema, validate } from '../lib/validation.js'
@@ -15,7 +15,7 @@ export async function GET(): Promise<Response> {
   try {
     return ok({ results: await listFavorites() })
   } catch (err) {
-    return dbErrorResponse(err)
+    return errorResponse(err)
   }
 }
 
@@ -28,7 +28,7 @@ export async function POST(request: Request): Promise<Response> {
     await addFavorite(artist)
     return ok(artist)
   } catch (err) {
-    return err instanceof SourceError ? errorResponse(err) : dbErrorResponse(err)
+    return errorResponse(err)
   }
 }
 
@@ -41,6 +41,6 @@ export async function DELETE(request: Request): Promise<Response> {
     await removeFavorite(data.spotifyArtistId)
     return ok(data)
   } catch (err) {
-    return dbErrorResponse(err)
+    return errorResponse(err)
   }
 }

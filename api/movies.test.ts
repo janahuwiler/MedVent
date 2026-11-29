@@ -69,7 +69,7 @@ describe('/api/movies', () => {
   })
 
   it('meldet eine gestörte Datenbank mit 503 ohne Details', async () => {
-    const failure = new Error('mongodb+srv://user:geheim@cluster')
+    const failure = Object.assign(new Error('mongodb+srv://user:geheim@cluster'), { name: 'MongoServerSelectionError' })
     vi.mocked(listTracked).mockRejectedValue(failure)
     vi.mocked(addToList).mockRejectedValue(failure)
     for (const res of [await GET(), await put(input)]) {
