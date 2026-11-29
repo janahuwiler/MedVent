@@ -60,6 +60,24 @@ export type TmEvent = {
 export const EVENT_CATEGORIES = ['music', 'sports', 'arts'] as const
 export type EventCategory = (typeof EVENT_CATEGORIES)[number]
 
+/** Konzert eines Künstlers für den Tour-Radar (weltweit, darum mit Land) */
+export type TourDate = {
+  id: string
+  /** YYYY-MM-DD, "" wenn unbekannt */
+  date: string
+  /** HH:MM:SS, null wenn unbekannt */
+  time: string | null
+  city: string
+  /** Ländercode, z. B. CH, "" wenn unbekannt */
+  country: string
+  venue: string
+  ticketsAvailable: boolean
+  url: string
+}
+
+/** Kommende Konzerte eines Künstlers; null = Ticketmaster hat für ihn nicht geantwortet */
+export type ArtistTour = { artist: string; dates: TourDate[] | null }
+
 /** Song aus Spotify */
 export type SpotifyTrack = {
   id: string
