@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ApiError, apiGet } from '../api/apiGet.ts'
+import { apiGet } from '../api/apiGet.ts'
 
-// Lädt Daten von /api/… und liefert den aktuellen Zustand (Laden, Fehler, nicht gefunden, Daten)
+// Lädt Daten von /api/… und liefert den aktuellen Zustand (Laden, Fehler, Daten)
 //
 // Ändert sich die Adresse, wird die laufende Anfrage abgebrochen – so überschreibt eine
 // langsame alte Antwort nie die Daten der neuen Anfrage. Mit path = null wird nichts geladen.
@@ -10,7 +10,6 @@ export type ApiState<T> =
   | { status: 'idle' }
   | { status: 'loading' }
   | { status: 'success'; data: T }
-  | { status: 'not-found' }
   | { status: 'error'; error: string }
 
 /** Letzte abgeschlossene Anfrage, gemerkt mit ihrer Adresse */
@@ -27,11 +26,8 @@ export function useApi<T>(path: string | null): ApiState<T> {
       .then((data) => setFinished({ path, state: { status: 'success', data } }))
       .catch((err: unknown) => {
         if (controller.signal.aborted) return
-        const state: ApiState<T> =
-          err instanceof ApiError && err.status === 404
-            ? { status: 'not-found' }
-            : { status: 'error', error: err instanceof Error ? err.message : 'Laden fehlgeschlagen' }
-        setFinished({ path, state })
+        const error = err instanceof Error ? err.message : 'Laden fehlgeschlagen'
+        setFinished({ path, state: { status: 'error', error } })
       })
 
     return () => controller.abort()
