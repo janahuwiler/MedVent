@@ -47,17 +47,17 @@ npm run dev     # nur Frontend auf http://localhost:5173 – ohne Daten, /api l�
 vercel dev      # Frontend und Functions auf http://localhost:3000
 ```
 
-Für `vercel dev` braucht es die Vercel CLI (`npm install -g vercel`) und einmalig `vercel login` sowie `vercel link` (bestehendes Projekt wählen). Die Functions lesen dann die Werte aus `.env.local`. Zusätzlich wird jeder Pull Request auf einem eigenen Preview-Deployment getestet.
+Für `vercel dev` braucht es die Vercel CLI (`npm install -g vercel`) und einmalig `vercel login` sowie `vercel link` (bestehendes Projekt wählen). Die Functions lesen dann die Umgebungsvariablen der Vercel-Umgebung *Development*, nicht `.env.local`. Für die Spotify-Anmeldung die App über `http://127.0.0.1:3000` statt `localhost` öffnen. Zusätzlich wird jeder Pull Request auf einem eigenen Preview-Deployment getestet.
 
 ## Umgebungsvariablen
 
-`.env.example` nach `.env.local` kopieren und die Werte eintragen. `.env.local` wird nie eingecheckt.
+Die Functions erhalten ihre Werte aus den Umgebungsvariablen in Vercel (Production, Preview, Development). Für die DB-Skripte `.env.example` nach `.env.local` kopieren und die Werte eintragen. `.env.local` wird nie eingecheckt.
 
-| Variable | Definition
+| Variable | Definition |
 | --- | --- |
 | `MONGODB_URI` | Connection String, Benutzer `medvent_app` (nur `readWrite`) |
-| `MONGODB_DB` | Datenbankname - Production: `medvent_prod`, Preview: `medvent_test` |
-| `MONGODB_ADMIN_URI` | Connection String, Benutzer `medvent_admin` (`dbAdmin`), nur für `db:setup`/`db:seed` |
+| `MONGODB_DB` | Datenbankname – Production: `medvent_prod`, Preview und Development: `medvent_test` |
+| `MONGODB_ADMIN_URI` | Connection String, Benutzer `medvent_admin` (`dbAdmin`), nur für `db:setup`/`db:seed`, nur in `.env.local`, nie in Vercel |
 | `TMDB_API_KEY` | Zugang TMDB |
 | `TICKETMASTER_API_KEY` | Zugang Ticketmaster Discovery API |
 | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Zugang Spotify Web API |
@@ -83,7 +83,7 @@ $env:MONGODB_DB='medvent_prod'; npm run db:setup; Remove-Item Env:MONGODB_DB
 
 | Endpunkt | Beschreibung |
 | --- | --- |
-| `GET /api/health` | Prüft die DB-Verbindung → `{ "status": "ok", "database": "medvent_test" }`, sonst HTTP 503 |
+| `GET /api/health` | Prüft die DB-Verbindung → `{ "status": "ok", "database": "medvent_test", "ms": 42 }`, sonst HTTP 503 |
 | `GET /api/tmdb?q=<Suchbegriff>` | Filme und Serien suchen → `{ "results": Movie[] }` |
 | `GET /api/tmdb?list=trending\|now-playing` | Beliebt diese Woche bzw. aktuell im Kino (Schweiz) |
 | `GET /api/movies` | Film-Favoriten und Watchlist, zuletzt geänderte zuerst → `{ "results": TrackedMovie[] }` |
@@ -108,7 +108,7 @@ Antworten der externen Quellen werden 24 Stunden im Vercel-CDN zwischengespeiche
 Für die meistgehörten Künstler meldet sich jede Person einmal bei Spotify an. Der Server speichert die Verbindung in einem HttpOnly-Cookie, der Browser sieht das Spotify-Token nie. Einmalig im [Spotify-Dashboard](https://developer.spotify.com/dashboard) der App einrichten:
 
 1. **Redirect URIs** eintragen (exakt, ohne Schrägstrich am Ende):
-   - Production: `https://<produktive-domain>/api/spotify-auth`
+   - Production: `https://medvent.vercel.app/api/spotify-auth`
    - lokal: `http://127.0.0.1:3000/api/spotify-auth` – lokal deshalb über `http://127.0.0.1:3000` statt `localhost` öffnen, Spotify lässt `localhost` nicht zu
 2. **User Management:** jede Person mit ihrer Spotify-E-Mail-Adresse freischalten (im Entwicklungsmodus höchstens 5).
 
@@ -127,4 +127,4 @@ Die CI (GitHub Actions) führt bei jedem Pull Request auf `main` Lint, Tests mit
 
 ## Dokumentation
 
-Sämtliche technische Abschnitte wurden schriftlich in der Dokumentation festgehalten. Das beinhaltet unter anderem das Datenmodell (ERD), die Mapping-Regeln pro API sowie Informationen zur Datenbankanbindung. Es wurde bewusst entschieden im GitHub keine /docs Seite aufzubauen.
+Sämtliche technische Abschnitte sind in der schriftlichen Dokumentation der Diplomarbeit festgehalten. Es wurde bewusst entschieden, auf GitHub keinen Ordner `/docs` aufzubauen.
