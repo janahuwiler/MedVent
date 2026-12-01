@@ -26,7 +26,7 @@ describe('Indizes und Testdaten', () => {
   })
 
   it('verweist in Stimmen und Terminen nur auf vorhandene Mitglieder', () => {
-    const memberIds = new Set(seed.settings[0].members.map((m) => m.id))
+    const memberIds = new Set(seed.members.map((m) => m.id))
     for (const movie of seed.movies) for (const id of Object.keys(movie.votes)) expect(memberIds).toContain(id)
     for (const appt of seed.appointments) for (const id of appt.memberIds) expect(memberIds).toContain(id)
   })

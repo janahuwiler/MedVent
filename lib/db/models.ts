@@ -1,4 +1,5 @@
 import type { ObjectId } from 'mongodb'
+import type { Member } from '../../shared/auth.js'
 import type { Movie, SpotifyArtist, TmEvent } from '../../shared/media.js'
 
 // Dokumenttypen aller Collections – an einer Stelle statt verteilt in den Functions.
@@ -8,6 +9,7 @@ import type { Movie, SpotifyArtist, TmEvent } from '../../shared/media.js'
 
 export const COLLECTIONS = {
   settings: 'settings',
+  members: 'members',
   movies: 'movies',
   appointments: 'appointments',
   eventFavorites: 'eventFavorites',
@@ -22,20 +24,24 @@ export type CollectionName = keyof typeof COLLECTIONS
  */
 export const MEMBER_ID_PATTERN = '^[A-Za-z0-9_-]{1,64}$'
 
-export type Member = {
-  id: string // fest, ändert sich beim Umbenennen nicht
-  name: string
-}
-
 export type Vote = 'up' | 'down'
 
-/** settings – genau ein Dokument mit _id "app": Profil, Mitglieder, Benachrichtigungen */
+/** settings – genau ein Dokument mit _id "app": Profil und Benachrichtigungen */
 export type SettingsDoc = {
   _id: 'app'
   profile: { displayName: string; email: string; region: string }
-  members: Member[]
   notifications: { tour: boolean; kino: boolean; newData: boolean }
   updatedAt: Date
+}
+
+/** members – Familienmitglieder mit persönlichem PIN (Profilauswahl nach dem Gruppen-Passwort) */
+export type MemberDoc = Member & {
+  _id?: ObjectId
+  pinHash: string // scrypt, nie der PIN selbst (siehe lib/auth/secrets.ts)
+  email: string | null // für spätere Benachrichtigungen, noch ohne Eingabe in der App
+  failedPinAttempts: number
+  pinLockedUntil: Date | null // nach zu vielen falschen PINs gesperrt
+  createdAt: Date
 }
 
 /** movies – Favoriten, gemeinsame Watchlist und Abstimmung in einem Dokument pro TMDB-Titel */

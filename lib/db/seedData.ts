@@ -1,12 +1,26 @@
+import type { Member } from '../../shared/auth.js'
 import type { Movie, TmEvent } from '../../shared/media.js'
-import type { ActivityDoc, ArtistFavoriteDoc, AppointmentDoc, EventFavoriteDoc, Member, MovieDoc, SettingsDoc } from './models.js'
+import { hashPin } from '../auth/secrets.js'
+import type {
+  ActivityDoc,
+  ArtistFavoriteDoc,
+  AppointmentDoc,
+  EventFavoriteDoc,
+  MemberDoc,
+  MovieDoc,
+  SettingsDoc,
+} from './models.js'
 
 // Testdaten – keine echten Personendaten.
 // Werden nur in eine Test-Datenbank geschrieben (Sperre in scripts/db-setup.ts).
 // Die TMDB-IDs sind echt, damit sich die Kopien bei TMDB aktualisieren lassen.
+// Alle Testprofile haben den PIN 1234.
+
+export const SEED_PIN = '1234'
 
 export type SeedData = {
   settings: SettingsDoc[]
+  members: MemberDoc[]
   movies: MovieDoc[]
   appointments: AppointmentDoc[]
   eventFavorites: EventFavoriteDoc[]
@@ -47,11 +61,18 @@ export function buildSeed(now = new Date()): SeedData {
       {
         _id: 'app',
         profile: { displayName: 'Anna Test', email: 'anna@example.com', region: 'Schweiz' },
-        members: [anna, ben, clara],
         notifications: { tour: true, kino: true, newData: false },
         updatedAt: now,
       },
     ],
+    members: [anna, ben, clara].map((member) => ({
+      ...member,
+      pinHash: hashPin(SEED_PIN),
+      email: member === anna ? 'anna@example.com' : null,
+      failedPinAttempts: 0,
+      pinLockedUntil: null,
+      createdAt: now,
+    })),
     movies: [
       {
         tmdbId: insideOut.id,

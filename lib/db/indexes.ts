@@ -9,6 +9,11 @@ export type IndexDefinition = { key: IndexSpecification; options: CreateIndexesO
 export const INDEXES: Record<CollectionName, IndexDefinition[]> = {
   // nur ein Dokument mit _id "app" – der Standard-Index auf _id genügt
   settings: [],
+  // Profil über die feste ID finden;
+  members: [
+    { key: { id: 1 }, options: { unique: true, name: 'id_unique' } },
+    { key: { name: 1 }, options: { unique: true, name: 'name_unique', collation: { locale: 'de', strength: 2 } } },
+  ],
   // Upsert über tmdbId + type – eindeutig, damit gleichzeitige Klicks keine Duplikate erzeugen
   // (Film und Serie können bei TMDB dieselbe ID haben)
   movies: [{ key: { tmdbId: 1, type: 1 }, options: { unique: true, name: 'tmdbId_type_unique' } }],
