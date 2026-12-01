@@ -1,5 +1,7 @@
 import { z } from 'zod'
+import { PIN_PATTERN } from '../shared/auth.js'
 import { MOVIE_LISTS } from '../shared/media.js'
+import { MEMBER_ID_PATTERN } from './db/models.js'
 
 // Eingabeprüfung für Anfragen an die API mit Zod
 //
@@ -53,6 +55,42 @@ export const tourRadarSchema = z.object({
     .min(1, 'Mindestens ein Künstler erwartet')
     .max(20, 'Höchstens 20 Künstler erlaubt'),
 })
+
+// ---------------------------------------------------------------------------
+// Anmeldung und Mitglieder
+// ---------------------------------------------------------------------------
+
+const pin = (missing: string) => z.string(missing).regex(PIN_PATTERN, 'Der PIN besteht aus 4 Ziffern')
+
+/** Gruppen-Passwort (Länge begrenzt, damit niemand riesige Eingaben hashen lässt) */
+export const passwordSchema = z.object(
+  { password: z.string('Passwort fehlt').min(1, 'Passwort fehlt').max(200, 'Passwort zu lang') },
+  'Passwort fehlt',
+)
+
+/** Profil wählen: Mitglied und PIN */
+export const profileSchema = z.object(
+  {
+    memberId: z.string('Profil fehlt').regex(new RegExp(MEMBER_ID_PATTERN), 'Ungültiges Profil'),
+    pin: pin('PIN fehlt'),
+  },
+  'Profil fehlt',
+)
+
+/** Neues Mitglied */
+export const newMemberSchema = z.object(
+  {
+    name: z.string('Name fehlt').trim().min(1, 'Name fehlt').max(30, 'Name ist länger als 30 Zeichen'),
+    pin: pin('PIN fehlt'),
+  },
+  'Mitglied fehlt',
+)
+
+/** Eigenen PIN ändern */
+export const changePinSchema = z.object(
+  { currentPin: pin('Bisheriger PIN fehlt'), newPin: pin('Neuer PIN fehlt') },
+  'PIN fehlt',
+)
 
 type Validated<T> = { data: T; error?: undefined } | { data?: undefined; error: string }
 
