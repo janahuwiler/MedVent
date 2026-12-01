@@ -1,9 +1,9 @@
-import type { SessionInfo } from '../shared/auth.js'
-import { checkPin, getMember } from '../lib/auth/members.js'
-import { isAppPassword } from '../lib/auth/secrets.js'
-import { clearSessionCookie, readSession, sessionCookie } from '../lib/auth/token.js'
-import { badRequest, errorResponse } from '../lib/http.js'
-import { passwordSchema, profileSchema, validate } from '../lib/validation.js'
+import type { SessionInfo } from '../../shared/auth.js'
+import { checkPin, getMember } from '../auth/members.js'
+import { isAppPassword } from '../auth/secrets.js'
+import { clearSessionCookie, readSession, sessionCookie } from '../auth/token.js'
+import { badRequest, errorResponse } from '../http.js'
+import { passwordSchema, profileSchema, validate } from '../validation.js'
 
 // Anmeldung
 //

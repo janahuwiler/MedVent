@@ -1,5 +1,5 @@
-import { badRequest, errorResponse, ok, ONE_DAY } from '../lib/http.js'
-import { newReleases, searchMusic } from '../lib/music/spotify.js'
+import { badRequest, errorResponse, ok, ONE_DAY } from '../http.js'
+import { newReleases, searchMusic } from '../music/spotify.js'
 
 // Musik von Spotify
 //

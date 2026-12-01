@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { changePin, checkPin, countMembers, createMember, listMembers, removeMember } from '../lib/auth/members.js'
-import { createToken } from '../lib/auth/token.js'
+import { changePin, checkPin, countMembers, createMember, listMembers, removeMember } from '../auth/members.js'
+import { createToken } from '../auth/token.js'
 import { DELETE, GET, POST, PUT } from './members.js'
 
-vi.mock('../lib/auth/members.js', () => ({
+vi.mock('../auth/members.js', () => ({
   changePin: vi.fn(),
   checkPin: vi.fn(),
   countMembers: vi.fn(),

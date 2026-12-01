@@ -1,5 +1,5 @@
-import { cookieHeader, readCookie } from '../lib/cookies.js'
-import { authorizeUrl, exchangeCode, REFRESH_COOKIE } from '../lib/music/spotifyUser.js'
+import { cookieHeader, readCookie } from '../cookies.js'
+import { authorizeUrl, exchangeCode, REFRESH_COOKIE } from '../music/spotifyUser.js'
 
 // Spotify verbinden und trennen (pro Person, für den Tour-Radar)
 //

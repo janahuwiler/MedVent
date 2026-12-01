@@ -1,7 +1,7 @@
-import { changePin, checkPin, countMembers, createMember, listMembers, removeMember } from '../lib/auth/members.js'
-import { readSession } from '../lib/auth/token.js'
-import { badRequest, errorResponse, notFound, ok } from '../lib/http.js'
-import { changePinSchema, newMemberSchema, validate } from '../lib/validation.js'
+import { changePin, checkPin, countMembers, createMember, listMembers, removeMember } from '../auth/members.js'
+import { readSession } from '../auth/token.js'
+import { badRequest, errorResponse, notFound, ok } from '../http.js'
+import { changePinSchema, newMemberSchema, validate } from '../validation.js'
 
 // Familienmitglieder verwalten
 //

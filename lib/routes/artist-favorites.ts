@@ -1,7 +1,7 @@
-import { badRequest, errorResponse, ok } from '../lib/http.js'
-import { addFavorite, listFavorites, removeFavorite } from '../lib/music/favorites.js'
-import { getArtist } from '../lib/music/spotify.js'
-import { artistSchema, validate } from '../lib/validation.js'
+import { badRequest, errorResponse, ok } from '../http.js'
+import { addFavorite, listFavorites, removeFavorite } from '../music/favorites.js'
+import { getArtist } from '../music/spotify.js'
+import { artistSchema, validate } from '../validation.js'
 
 // Gemerkte Künstler (gemeinsam für alle)
 //

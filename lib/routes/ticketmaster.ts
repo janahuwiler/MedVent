@@ -1,6 +1,6 @@
-import { searchEvents } from '../lib/events/ticketmaster.js'
-import { badRequest, errorResponse, ok, ONE_DAY } from '../lib/http.js'
-import { EVENT_CATEGORIES } from '../shared/media.js'
+import { searchEvents } from '../events/ticketmaster.js'
+import { badRequest, errorResponse, ok, ONE_DAY } from '../http.js'
+import { EVENT_CATEGORIES } from '../../shared/media.js'
 
 // Events von Ticketmaster (Schweiz)
 //

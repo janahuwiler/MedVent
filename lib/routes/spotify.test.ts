@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { SourceError } from '../lib/http.js'
-import { newReleases, searchMusic } from '../lib/music/spotify.js'
+import { SourceError } from '../http.js'
+import { newReleases, searchMusic } from '../music/spotify.js'
 import { GET } from './spotify.js'
 
-vi.mock('../lib/music/spotify.js', () => ({
+vi.mock('../music/spotify.js', () => ({
   searchMusic: vi.fn(),
   newReleases: vi.fn(),
   getArtist: vi.fn(),
