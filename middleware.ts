@@ -21,8 +21,12 @@ function denied(error: string, status = 401): Response {
 }
 
 export default async function middleware(request: Request): Promise<Response> {
-  const name = routeName(new URL(request.url))
-  if (!name) return denied('Unbekannter Endpunkt', 404)
+  const url = new URL(request.url)
+  const name = routeName(url)
+  if (!name) {
+    console.warn('Middleware: unbekannter Endpunkt', url.pathname, [...url.searchParams.keys()])
+    return denied('Unbekannter Endpunkt', 404)
+  }
   if (PUBLIC_ROUTES.has(name)) return next()
 
   try {

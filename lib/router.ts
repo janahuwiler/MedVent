@@ -43,9 +43,13 @@ function error(message: string, status: number, headers: Record<string, string> 
 }
 
 export async function handleApi(request: Request): Promise<Response> {
-  const name = routeName(new URL(request.url))
+  const url = new URL(request.url)
+  const name = routeName(url)
   const route = name && Object.hasOwn(ROUTES, name) ? ROUTES[name] : undefined
-  if (!route) return error('Unbekannter Endpunkt', 404)
+  if (!route) {
+    console.warn('Unbekannter Endpunkt', url.pathname, [...url.searchParams.keys()])
+    return error('Unbekannter Endpunkt', 404)
+  }
 
   const handler = route[request.method as Method]
   if (!handler) {

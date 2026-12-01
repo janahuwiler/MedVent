@@ -25,8 +25,9 @@ export function routeName(url: URL): string | null {
     if (params.length !== 1) return null
     name = params[0]
   } else {
-    // ursprüngliche Adresse: ein zusätzliches ?route= könnte Router und Middleware uneinig machen
-    if (params.length > 0) return null
+    // ursprüngliche Adresse; Vercel hängt dort ?route=<name> an. Ein abweichender Name wäre
+    // eingeschleust und könnte Router und Middleware uneinig machen.
+    if (params.some((param) => param !== segment)) return null
     name = segment
   }
   return NAME_PATTERN.test(name) ? name : null

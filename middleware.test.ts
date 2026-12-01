@@ -18,6 +18,7 @@ describe('Middleware', () => {
     vi.stubEnv('SESSION_SECRET', 'test-secret')
     vi.stubEnv('APP_PASSWORD', 'familie')
     vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
   })
   afterEach(() => vi.unstubAllEnvs())
 
