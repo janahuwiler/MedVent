@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { addFavorite, listFavorites, removeFavorite } from '../lib/events/favorites.js'
-import { getEvent } from '../lib/events/ticketmaster.js'
-import { SourceError } from '../lib/http.js'
-import type { TmEvent } from '../shared/media.js'
+import { addFavorite, listFavorites, removeFavorite } from '../events/favorites.js'
+import { getEvent } from '../events/ticketmaster.js'
+import { SourceError } from '../http.js'
+import type { TmEvent } from '../../shared/media.js'
 import { DELETE, GET, POST } from './event-favorites.js'
 
-vi.mock('../lib/events/favorites.js', () => ({ addFavorite: vi.fn(), listFavorites: vi.fn(), removeFavorite: vi.fn() }))
-vi.mock('../lib/events/ticketmaster.js', () => ({ getEvent: vi.fn() }))
+vi.mock('../events/favorites.js', () => ({ addFavorite: vi.fn(), listFavorites: vi.fn(), removeFavorite: vi.fn() }))
+vi.mock('../events/ticketmaster.js', () => ({ getEvent: vi.fn() }))
 
 const URL_BASE = 'https://medvent.test/api/event-favorites'
 const post = (body: string) => POST(new Request(URL_BASE, { method: 'POST', body }))

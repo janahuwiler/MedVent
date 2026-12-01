@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { tourDates } from '../lib/events/tour.js'
-import { SourceError } from '../lib/http.js'
-import type { TourDate } from '../shared/media.js'
+import { tourDates } from '../events/tour.js'
+import { SourceError } from '../http.js'
+import type { TourDate } from '../../shared/media.js'
 import { GET, RETRY_DELAY_MS } from './tour-radar.js'
 
-vi.mock('../lib/events/tour.js', () => ({ tourDates: vi.fn() }))
+vi.mock('../events/tour.js', () => ({ tourDates: vi.fn() }))
 
 const call = (query: string) => GET(new Request(`https://medvent.test/api/tour-radar${query}`))
 const date = { id: 'e1', date: '2026-12-07', venue: 'Hallenstadion' } as TourDate

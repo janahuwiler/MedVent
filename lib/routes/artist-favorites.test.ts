@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { SourceError } from '../lib/http.js'
-import { addFavorite, listFavorites, removeFavorite } from '../lib/music/favorites.js'
-import { getArtist } from '../lib/music/spotify.js'
-import type { SpotifyArtist } from '../shared/media.js'
+import { SourceError } from '../http.js'
+import { addFavorite, listFavorites, removeFavorite } from '../music/favorites.js'
+import { getArtist } from '../music/spotify.js'
+import type { SpotifyArtist } from '../../shared/media.js'
 import { DELETE, GET, POST } from './artist-favorites.js'
 
-vi.mock('../lib/music/favorites.js', () => ({ addFavorite: vi.fn(), listFavorites: vi.fn(), removeFavorite: vi.fn() }))
-vi.mock('../lib/music/spotify.js', () => ({ getArtist: vi.fn() }))
+vi.mock('../music/favorites.js', () => ({ addFavorite: vi.fn(), listFavorites: vi.fn(), removeFavorite: vi.fn() }))
+vi.mock('../music/spotify.js', () => ({ getArtist: vi.fn() }))
 
 const ID = '4gzpq5DPGxSnKTe4SA8HAU'
 const URL_BASE = 'https://medvent.test/api/artist-favorites'

@@ -26,8 +26,12 @@ src/            Frontend (React)
     music/      Musik
   testing/      Hilfsfunktionen für Tests
   utils/        Formatierung (z. B. Datum)
-api/            Vercel Functions – jede Datei ist ein Endpunkt unter /api
+api/            Einzige Vercel Function [route].ts – nimmt alle Anfragen an /api an
+middleware.ts   Prüft die Anmeldung für alle Anfragen an /api
 lib/            Code für die Functions (u. a. HTTP-Hilfen, Eingabeprüfung)
+  router.ts     Verteilt /api/<name> auf lib/routes/<name>.ts
+  routes/       Endpunkte – jede Datei ist ein Endpunkt unter /api
+  auth/         Anmeldung: Sitzungs-Cookie, Gruppen-Passwort, PIN, Mitglieder
   db/           DB-Verbindung, Datenmodell, Schema, Indizes, Testdaten
   movies/       TMDB: API aufrufen und Antwort ins eigene Modell übersetzen
   events/       Ticketmaster: API aufrufen und Antwort ins eigene Modell übersetzen
@@ -61,6 +65,8 @@ Die Functions erhalten ihre Werte aus den Umgebungsvariablen in Vercel (Producti
 | `TMDB_API_KEY` | Zugang TMDB |
 | `TICKETMASTER_API_KEY` | Zugang Ticketmaster Discovery API |
 | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Zugang Spotify Web API |
+| `APP_PASSWORD` | Gemeinsames Gruppen-Passwort der Familie (erster Schritt der Anmeldung) |
+| `SESSION_SECRET` | Zufälliger, langer Schlüssel zum Signieren der Sitzungs-Cookies |
 
 Nach einer Änderung der Variablen in Vercel muss neu deployt werden.
 
@@ -73,17 +79,42 @@ npm run db:setup   # Collections, Validierung und Indizes anlegen bzw. aktualisi
 npm run db:seed    # zusätzlich Testdaten einspielen – nur in eine Datenbank mit "test" im Namen
 ```
 
+Die Testdaten enthalten die Profile Anna, Ben und Clara, alle mit dem PIN `1234`.
+
 Produktionsdatenbank einrichten (PowerShell, ohne Testdaten):
 
 ```powershell
 $env:MONGODB_DB='medvent_prod'; npm run db:setup; Remove-Item Env:MONGODB_DB
 ```
 
+## Anmeldung
+
+MedVent verwendet ein zweistufiges Login:
+
+1. **Zugang:** Beim ersten Öffnen das gemeinsame Gruppen-Passwort (`APP_PASSWORD`) eingeben.
+2. **Profil:** «Wer bist du?» wählen und den persönlichen 4-stelligen PIN eingeben. Die PINs liegen nur als scrypt-Hash in der Datenbank. Nach 5 falschen PINs ist das Profil 15 Minuten gesperrt.
+
+Die Sitzung steht in einem signierten HttpOnly-Cookie (`medvent_session`, 180 Tage gültig). Wird `APP_PASSWORD` oder `SESSION_SECRET` geändert, müssen sich alle neu anmelden.
+
+Die Middleware ([middleware.ts](middleware.ts)) prüft jede Anfrage an `/api` noch vor dem CDN-Cache. Frei sind nur `/api/health` und `/api/session`. Für `/api/members` reicht das Gruppen-Passwort, alle übrigen Endpunkte verlangen zusätzlich ein gewähltes Profil.
+
+Gibt es noch kein Mitglied, legt die erste Person ihr Profil direkt nach dem Gruppen-Passwort an. Weitere Mitglieder werden unter «Einstellungen» hinzugefügt.
+
 ## API
+
+Der Hobby-Plan von Vercel erlaubt höchstens 12 Functions pro Deployment, die Middleware zählt mit. Deshalb laufen alle Endpunkte in einer einzigen Function: Vercel leitet `/api/<name>` an `api/[route].ts` weiter, und [lib/router.ts](lib/router.ts) ruft `lib/routes/<name>.ts` auf. Ein neuer Endpunkt ist eine neue Datei in `lib/routes/` und ein Eintrag in `ROUTES`. Die Adressen bleiben gleich.
 
 | Endpunkt | Beschreibung |
 | --- | --- |
 | `GET /api/health` | Prüft die DB-Verbindung → `{ "status": "ok", "database": "medvent_test", "ms": 42 }`, sonst HTTP 503 |
+| `GET /api/session` | Stand der Anmeldung → `{ "access": true, "member": Member \| null }` |
+| `POST /api/session` | Gruppen-Passwort, Body `{ "password": "…" }` → Zugang; falsch → HTTP 401 |
+| `PUT /api/session` | Profil wählen, Body `{ "memberId": "…", "pin": "1234" }`; falscher PIN → HTTP 401, gesperrt → HTTP 429 |
+| `DELETE /api/session[?scope=all]` | Profil wechseln (Zugang bleibt) bzw. ganz abmelden |
+| `GET /api/members` | Mitglieder für «Wer bist du?» → `{ "results": Member[] }` |
+| `POST /api/members` | Mitglied hinzufügen, Body `{ "name": "…", "pin": "1234" }` → `Member`; Name vergeben → HTTP 409 |
+| `PUT /api/members` | Eigenen PIN ändern, Body `{ "currentPin": "…", "newPin": "…" }` |
+| `DELETE /api/members?id=<id>` | Mitglied entfernen (nicht das eigene Profil) → `{ "id": "<id>" }` |
 | `GET /api/tmdb?q=<Suchbegriff>` | Filme und Serien suchen → `{ "results": Movie[] }` |
 | `GET /api/tmdb?list=trending\|now-playing` | Beliebt diese Woche bzw. aktuell im Kino (Schweiz) |
 | `GET /api/movies` | Film-Favoriten und Watchlist, zuletzt geänderte zuerst → `{ "results": TrackedMovie[] }` |

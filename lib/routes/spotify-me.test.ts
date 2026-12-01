@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { SourceError } from '../lib/http.js'
-import { refreshTokens, topArtists } from '../lib/music/spotifyUser.js'
-import type { SpotifyArtist } from '../shared/media.js'
+import { SourceError } from '../http.js'
+import { refreshTokens, topArtists } from '../music/spotifyUser.js'
+import type { SpotifyArtist } from '../../shared/media.js'
 import { GET } from './spotify-me.js'
 
-vi.mock('../lib/music/spotifyUser.js', () => ({
+vi.mock('../music/spotifyUser.js', () => ({
   REFRESH_COOKIE: 'spotify_refresh',
   refreshTokens: vi.fn(),
   topArtists: vi.fn(),

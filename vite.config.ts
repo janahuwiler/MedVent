@@ -13,7 +13,7 @@ export default defineConfig({
     testTimeout: 15_000,
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.{ts,tsx}', 'shared/**/*.ts', 'lib/**/*.ts', 'api/**/*.ts'],
+      include: ['src/**/*.{ts,tsx}', 'shared/**/*.ts', 'lib/**/*.ts', 'api/**/*.ts', 'middleware.ts'],
       exclude: ['src/main.tsx', '**/*.test.{ts,tsx}', 'lib/testing/**', 'src/testing/**'],
       // NFA-10: mindestens 50 % Testabdeckung
       thresholds: {

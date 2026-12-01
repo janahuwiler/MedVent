@@ -13,9 +13,17 @@ const examples: Record<CollectionName, Record<string, unknown>> = {
   settings: {
     _id: 'app',
     profile: { displayName: 'Anna', email: 'anna@example.com', region: 'Schweiz' },
-    members: [{ id: 'm1', name: 'Anna' }],
     notifications: { tour: true, kino: true, newData: false },
     updatedAt: now,
+  },
+  members: {
+    id: 'm1',
+    name: 'Anna',
+    pinHash: 'scrypt$c2FsdA$aGFzaA',
+    email: null,
+    failedPinAttempts: 0,
+    pinLockedUntil: null,
+    createdAt: now,
   },
   movies: {
     tmdbId: 693134,
@@ -91,6 +99,11 @@ describe('Schema-Validierung', () => {
     const { type: _omit, ...movie } = examples.movies
     expect(validate('movies', movie)).toContain('$.type: fehlt')
     expect(validate('movies', { ...examples.movies, type: 'buch' })).not.toEqual([])
+  })
+
+  it('nimmt beim Mitglied nur einen PIN-Hash an, nie den PIN selbst', () => {
+    expect(validate('members', { ...examples.members, pinHash: '1234' }).join()).toMatch(/pinHash: Muster/)
+    expect(validate('members', { ...examples.members, id: 'a.b' }).join()).toMatch(/id: Muster/)
   })
 
   it('weist einen unbekannten Aktivitätstyp ab', () => {

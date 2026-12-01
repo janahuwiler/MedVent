@@ -17,21 +17,12 @@ const schema = (required: string[], properties: Document): Document => ({
 })
 
 export const VALIDATORS: Record<CollectionName, Document> = {
-  settings: schema(['_id', 'profile', 'members', 'notifications', 'updatedAt'], {
+  settings: schema(['_id', 'profile', 'notifications', 'updatedAt'], {
     _id: { enum: ['app'] },
     profile: {
       bsonType: 'object',
       required: ['displayName', 'email', 'region'],
       properties: { displayName: str, email: str, region: str },
-    },
-    members: {
-      bsonType: 'array',
-      // Eindeutige IDs lassen sich hier nicht prüfen (uniqueItems vergleicht nur ganze Objekte)
-      items: {
-        bsonType: 'object',
-        required: ['id', 'name'],
-        properties: { id: memberId, name: nonEmpty },
-      },
     },
     notifications: {
       bsonType: 'object',
@@ -39,6 +30,16 @@ export const VALIDATORS: Record<CollectionName, Document> = {
       properties: { tour: bool, kino: bool, newData: bool },
     },
     updatedAt: date,
+  }),
+  members: schema(['id', 'name', 'pinHash', 'email', 'failedPinAttempts', 'pinLockedUntil', 'createdAt'], {
+    id: memberId,
+    name: { bsonType: 'string', minLength: 1, maxLength: 30 },
+    // nur ein scrypt-Hash, nie ein PIN im Klartext
+    pinHash: { bsonType: 'string', pattern: '^scrypt\\$' },
+    email: { bsonType: ['string', 'null'] },
+    failedPinAttempts: { bsonType: 'int', minimum: 0 },
+    pinLockedUntil: { bsonType: ['date', 'null'] },
+    createdAt: date,
   }),
   movies: schema(['tmdbId', 'type', 'movie', 'isFavorite', 'isWatchlist', 'votes', 'updatedAt'], {
     tmdbId: num,

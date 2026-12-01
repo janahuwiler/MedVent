@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { SourceError } from '../lib/http.js'
-import { getMovie } from '../lib/movies/tmdb.js'
-import { addToList, listTracked, removeFromList } from '../lib/movies/tracked.js'
-import type { Movie } from '../shared/media.js'
+import { SourceError } from '../http.js'
+import { getMovie } from '../movies/tmdb.js'
+import { addToList, listTracked, removeFromList } from '../movies/tracked.js'
+import type { Movie } from '../../shared/media.js'
 import { GET, PUT } from './movies.js'
 
-vi.mock('../lib/movies/tmdb.js', () => ({ getMovie: vi.fn() }))
-vi.mock('../lib/movies/tracked.js', () => ({ addToList: vi.fn(), listTracked: vi.fn(), removeFromList: vi.fn() }))
+vi.mock('../movies/tmdb.js', () => ({ getMovie: vi.fn() }))
+vi.mock('../movies/tracked.js', () => ({ addToList: vi.fn(), listTracked: vi.fn(), removeFromList: vi.fn() }))
 
 const put = (body: unknown) =>
   PUT(new Request('https://medvent.test/api/movies', { method: 'PUT', body: JSON.stringify(body) }))

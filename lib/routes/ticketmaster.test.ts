@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { searchEvents } from '../lib/events/ticketmaster.js'
-import { SourceError } from '../lib/http.js'
+import { searchEvents } from '../events/ticketmaster.js'
+import { SourceError } from '../http.js'
 import { GET } from './ticketmaster.js'
 
-vi.mock('../lib/events/ticketmaster.js', () => ({
+vi.mock('../events/ticketmaster.js', () => ({
   searchEvents: vi.fn(),
 }))
 

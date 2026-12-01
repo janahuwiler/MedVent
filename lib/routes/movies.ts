@@ -1,7 +1,7 @@
-import { badRequest, errorResponse, notFound, ok } from '../lib/http.js'
-import { getMovie } from '../lib/movies/tmdb.js'
-import { addToList, listTracked, removeFromList } from '../lib/movies/tracked.js'
-import { movieListSchema, validate } from '../lib/validation.js'
+import { badRequest, errorResponse, notFound, ok } from '../http.js'
+import { getMovie } from '../movies/tmdb.js'
+import { addToList, listTracked, removeFromList } from '../movies/tracked.js'
+import { movieListSchema, validate } from '../validation.js'
 
 // Favoriten und Watchlist für Filme und Serien (gemeinsam für alle)
 //

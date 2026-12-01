@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { exchangeCode } from '../lib/music/spotifyUser.js'
+import { exchangeCode } from '../music/spotifyUser.js'
 import { GET } from './spotify-auth.js'
 
-vi.mock('../lib/music/spotifyUser.js', () => ({
+vi.mock('../music/spotifyUser.js', () => ({
   REFRESH_COOKIE: 'spotify_refresh',
   authorizeUrl: (redirectUri: string, state: string) => `https://accounts.spotify.com/authorize?r=${redirectUri}&s=${state}`,
   exchangeCode: vi.fn(),

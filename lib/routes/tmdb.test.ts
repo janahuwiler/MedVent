@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { nowPlaying, searchMovies, trending } from '../lib/movies/tmdb.js'
-import { SourceError } from '../lib/http.js'
+import { nowPlaying, searchMovies, trending } from '../movies/tmdb.js'
+import { SourceError } from '../http.js'
 import { GET } from './tmdb.js'
 
-vi.mock('../lib/movies/tmdb.js', () => ({
+vi.mock('../movies/tmdb.js', () => ({
   searchMovies: vi.fn(),
   trending: vi.fn(),
   nowPlaying: vi.fn(),

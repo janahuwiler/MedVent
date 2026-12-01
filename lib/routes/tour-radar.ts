@@ -1,7 +1,7 @@
-import { tourDates } from '../lib/events/tour.js'
-import { badRequest, ok, ONE_DAY, SourceError } from '../lib/http.js'
-import { tourRadarSchema, validate } from '../lib/validation.js'
-import type { ArtistTour } from '../shared/media.js'
+import { tourDates } from '../events/tour.js'
+import { badRequest, ok, ONE_DAY, SourceError } from '../http.js'
+import { tourRadarSchema, validate } from '../validation.js'
+import type { ArtistTour } from '../../shared/media.js'
 
 // Tour-Radar: kommende Konzerte mehrerer Künstler
 //

@@ -2,14 +2,10 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
+import { SessionContext } from './hooks/useSession.ts'
+import { renderApp, testSession } from './testing/testHelpers.tsx'
 
-function renderAt(path: string) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  )
-}
+const renderAt = (path: string) => renderApp(path)
 
 const desktopNav = () => screen.getByRole('navigation', { name: 'Hauptnavigation' })
 const heading = () => screen.getByRole('heading', { level: 1 })
@@ -52,5 +48,21 @@ describe('Grundlayout und Navigation', () => {
     expect(heading().textContent).toBe('Seite nicht gefunden')
     fireEvent.click(screen.getByRole('link', { name: 'Zum Dashboard' }))
     expect(heading().textContent).toBe('Dashboard')
+  })
+
+  it('zeigt das angemeldete Profil und wechselt auf Klick zu «Wer bist du?»', () => {
+    const session = testSession()
+    render(
+      <SessionContext value={session}>
+        <MemoryRouter>
+          <App />
+        </MemoryRouter>
+      </SessionContext>,
+    )
+    // Seitenleiste (Desktop) und Kopfzeile (Smartphone)
+    const buttons = screen.getAllByRole('button', { name: /Anna.*Profil wechseln/ })
+    expect(buttons).toHaveLength(2)
+    fireEvent.click(buttons[0])
+    expect(session.switchProfile).toHaveBeenCalled()
   })
 })

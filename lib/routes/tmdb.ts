@@ -1,5 +1,5 @@
-import { nowPlaying, searchMovies, trending } from '../lib/movies/tmdb.js'
-import { badRequest, errorResponse, ok, ONE_DAY } from '../lib/http.js'
+import { nowPlaying, searchMovies, trending } from '../movies/tmdb.js'
+import { badRequest, errorResponse, ok, ONE_DAY } from '../http.js'
 
 // Filme und Serien von TMDB
 //

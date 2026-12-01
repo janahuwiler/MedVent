@@ -1,6 +1,6 @@
-import { cookieHeader, readCookie } from '../lib/cookies.js'
-import { SourceError } from '../lib/http.js'
-import { REFRESH_COOKIE, refreshTokens, topArtists } from '../lib/music/spotifyUser.js'
+import { cookieHeader, readCookie } from '../cookies.js'
+import { SourceError } from '../http.js'
+import { REFRESH_COOKIE, refreshTokens, topArtists } from '../music/spotifyUser.js'
 
 // Meistgehörte Künstler der verbundenen Person
 //

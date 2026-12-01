@@ -14,6 +14,7 @@
     "db:seed": "tsx --env-file=.env.local scripts/db-setup.ts --seed"
   },
   "dependencies": {
+    "@vercel/functions": "^3.12.0",
     "lucide-react": "^1.77.0",
     "mongodb": "^7.8.0",
     "react": "^19.3.1",
