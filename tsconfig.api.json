@@ -18,5 +18,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["api", "lib", "shared", "scripts"]
+  "include": ["api", "lib", "shared", "scripts", "middleware.ts"]
 }
