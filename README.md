@@ -26,9 +26,11 @@ src/            Frontend (React)
     music/      Musik
   testing/      Hilfsfunktionen für Tests
   utils/        Formatierung (z. B. Datum)
-api/            Vercel Functions – jede Datei ist ein Endpunkt unter /api
+api/            Einzige Vercel Function [route].ts – nimmt alle Anfragen an /api an
 middleware.ts   Prüft die Anmeldung für alle Anfragen an /api
 lib/            Code für die Functions (u. a. HTTP-Hilfen, Eingabeprüfung)
+  router.ts     Verteilt /api/<name> auf lib/routes/<name>.ts
+  routes/       Endpunkte – jede Datei ist ein Endpunkt unter /api
   auth/         Anmeldung: Sitzungs-Cookie, Gruppen-Passwort, PIN, Mitglieder
   db/           DB-Verbindung, Datenmodell, Schema, Indizes, Testdaten
   movies/       TMDB: API aufrufen und Antwort ins eigene Modell übersetzen
@@ -99,6 +101,8 @@ Die Middleware ([middleware.ts](middleware.ts)) prüft jede Anfrage an `/api` no
 Gibt es noch kein Mitglied, legt die erste Person ihr Profil direkt nach dem Gruppen-Passwort an. Weitere Mitglieder werden unter «Einstellungen» hinzugefügt.
 
 ## API
+
+Der Hobby-Plan von Vercel erlaubt höchstens 12 Functions pro Deployment, die Middleware zählt mit. Deshalb laufen alle Endpunkte in einer einzigen Function: Vercel leitet `/api/<name>` an `api/[route].ts` weiter, und [lib/router.ts](lib/router.ts) ruft `lib/routes/<name>.ts` auf. Ein neuer Endpunkt ist eine neue Datei in `lib/routes/` und ein Eintrag in `ROUTES`. Die Adressen bleiben gleich.
 
 | Endpunkt | Beschreibung |
 | --- | --- |
