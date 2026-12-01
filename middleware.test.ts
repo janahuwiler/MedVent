@@ -46,6 +46,21 @@ describe('Middleware', () => {
     }
   })
 
+  it('prüft die intern weitergeleitete Adresse gleich wie die ursprüngliche', async () => {
+    expect(passed(await call('/api/[route]?route=session'))).toBe(true)
+    expect((await call('/api/%5Broute%5D?route=movies')).status).toBe(401)
+    expect((await call('/api/[route]?route=members', null)).status).not.toBe(401)
+  })
+
+  it('weist eingeschleuste oder ungültige Endpunkt-Namen ab', async () => {
+    // sonst würde z. B. die freie Anmeldung zu geschützten Daten weitergeleitet
+    for (const path of ['/api/session?route=movies', '/api/[route]?route=session&route=movies', '/api/a/b', '/api/']) {
+      const res = await call(path)
+      expect(res.status).toBe(404)
+      expect(passed(res)).toBe(false)
+    }
+  })
+
   it('weist ein gefälschtes Cookie ab', async () => {
     const res = await middleware(
       new Request('https://medvent.test/api/movies', { headers: { cookie: 'medvent_session=abc.def' } }),
