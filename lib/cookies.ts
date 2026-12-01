@@ -1,4 +1,4 @@
-// Cookies lesen und setzen (für die Spotify-Verbindung)
+// Cookies lesen und setzen (Sitzung, Spotify-Verbindung)
 
 /** Wert eines Cookies aus der Anfrage, null wenn nicht vorhanden */
 export function readCookie(request: Request, name: string): string | null {
