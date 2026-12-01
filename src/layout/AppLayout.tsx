@@ -1,4 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
+import { MemberAvatar } from '../components/MemberAvatar.tsx'
+import { useSession } from '../hooks/useSession.ts'
 import { NAV_ITEMS, NAV_SETTINGS, type NavItem } from './navigation.ts'
 
 // Grundlayout: Seitenleiste ab Tablet-Breite, auf dem Smartphone eine Leiste am unteren Rand
@@ -38,6 +40,24 @@ function BottomLink({ item }: { item: NavItem }) {
   )
 }
 
+/** Angemeldetes Profil mit Wechsel zurück zu «Wer bist du?» */
+function ProfileSwitch({ compact = false }: { compact?: boolean }) {
+  const { member, switchProfile } = useSession()
+  return (
+    <button
+      type="button"
+      onClick={() => void switchProfile()}
+      className="flex items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-muted-foreground hover:text-foreground"
+    >
+      <MemberAvatar member={member} />
+      <span className={compact ? 'sr-only' : 'flex flex-col'}>
+        <span className="text-foreground">{member.name}</span>
+        <span className="text-xs">Profil wechseln</span>
+      </span>
+    </button>
+  )
+}
+
 export function AppLayout() {
   return (
     <div className="flex min-h-dvh">
@@ -47,16 +67,18 @@ export function AppLayout() {
           {NAV_ITEMS.map((item) => (
             <SidebarLink key={item.path} item={item} />
           ))}
-          <div className="mt-auto border-t border-border pt-3">
+          <div className="mt-auto flex flex-col gap-1 border-t border-border pt-3">
             <SidebarLink item={NAV_SETTINGS} />
+            <ProfileSwitch />
           </div>
         </nav>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Auf dem Smartphone fehlt die Seitenleiste – der Name steht dann oben */}
-        <header className="sticky top-0 z-10 border-b border-border bg-background/90 px-4 py-3 backdrop-blur md:hidden">
+        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background/90 py-1 pl-4 backdrop-blur md:hidden">
           <span className="font-bold text-primary">MedVent</span>
+          <ProfileSwitch compact />
         </header>
         <main className="flex-1 px-4 pt-6 pb-24 md:px-8 md:pt-8 md:pb-8">
           <Outlet />
