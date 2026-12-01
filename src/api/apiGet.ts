@@ -34,10 +34,18 @@ export function apiSend<T>(method: 'POST' | 'PUT' | 'DELETE', path: string, body
   })
 }
 
+/**
+ * Wird ausgelöst, wenn die API eine Anfrage mangels Anmeldung ablehnt (HTTP 401), z. B. weil die
+ * Sitzung abgelaufen ist. Die Anmeldung (SessionGate) lädt dann den Stand neu und zeigt das Login.
+ * Nicht bei /api/session selbst: Dort bedeutet 401 «falsches Passwort oder falscher PIN».
+ */
+export const UNAUTHORIZED_EVENT = 'medvent:unauthorized'
+
 async function request<T>(path: string, init: RequestInit): Promise<T> {
   const res = await fetch(path, init)
   const body: unknown = await res.json().catch(() => null)
 
+  if (res.status === 401 && !path.startsWith('/api/session')) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
   if (!res.ok) {
     const message =
       body && typeof body === 'object' && 'error' in body && typeof body.error === 'string'
