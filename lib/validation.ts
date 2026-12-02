@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { PIN_PATTERN } from '../shared/auth.js'
-import { MOVIE_LISTS } from '../shared/media.js'
+import { MOVIE_LISTS, VOTES } from '../shared/media.js'
 import { MEMBER_ID_PATTERN } from './db/models.js'
 
 // Eingabeprüfung für Anfragen an die API mit Zod
@@ -21,6 +21,11 @@ export const movieSchema = z.object(
 export const movieListSchema = movieSchema.extend({
   list: z.enum(MOVIE_LISTS, 'Liste muss favorite oder watchlist sein'),
   active: z.boolean('active muss true oder false sein'),
+})
+
+/** Stimme auf der Watchlist: up, down oder null (Stimme zurücknehmen) */
+export const movieVoteSchema = movieSchema.extend({
+  vote: z.enum(VOTES, 'Stimme muss up, down oder null sein').nullable(),
 })
 
 /**

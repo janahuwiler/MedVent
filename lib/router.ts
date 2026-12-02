@@ -3,6 +3,7 @@ import * as artistFavorites from './routes/artist-favorites.js'
 import * as eventFavorites from './routes/event-favorites.js'
 import * as health from './routes/health.js'
 import * as members from './routes/members.js'
+import * as movieVotes from './routes/movie-votes.js'
 import * as movies from './routes/movies.js'
 import * as session from './routes/session.js'
 import * as spotify from './routes/spotify.js'
@@ -28,6 +29,7 @@ export const ROUTES: Record<string, Route> = {
   'event-favorites': eventFavorites,
   health,
   members,
+  'movie-votes': movieVotes,
   movies,
   session,
   spotify,

@@ -1,6 +1,6 @@
 import type { ObjectId } from 'mongodb'
 import type { Member } from '../../shared/auth.js'
-import type { Movie, SpotifyArtist, TmEvent } from '../../shared/media.js'
+import type { Movie, SpotifyArtist, TmEvent, Vote } from '../../shared/media.js'
 
 // Dokumenttypen aller Collections – an einer Stelle statt verteilt in den Functions.
 // Datenbank: MONGODB_DB (siehe db.ts). Validierung in der DB: schema.ts. Eingabeprüfung: ../validation.ts.
@@ -24,7 +24,7 @@ export type CollectionName = keyof typeof COLLECTIONS
  */
 export const MEMBER_ID_PATTERN = '^[A-Za-z0-9_-]{1,64}$'
 
-export type Vote = 'up' | 'down'
+export type { Vote }
 
 /** settings – genau ein Dokument mit _id "app": Profil und Benachrichtigungen */
 export type SettingsDoc = {

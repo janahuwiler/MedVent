@@ -28,11 +28,17 @@ export type Movie = {
 export const MOVIE_LISTS = ['favorite', 'watchlist'] as const
 export type MovieList = (typeof MOVIE_LISTS)[number]
 
+/** Stimme auf der Watchlist: dafür oder dagegen */
+export const VOTES = ['up', 'down'] as const
+export type Vote = (typeof VOTES)[number]
+
 /** Gespeicherter Film (Kopie) mit seinen Listen */
 export type TrackedMovie = {
   movie: Movie
   isFavorite: boolean
   isWatchlist: boolean
+  /** Stimmen auf der Watchlist; Schlüssel = Member.id, null = keine Stimme */
+  votes: Record<string, Vote | null>
 }
 
 /** Event aus Ticketmaster */
