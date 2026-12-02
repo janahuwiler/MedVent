@@ -100,7 +100,7 @@ describe('Film-Favoriten und Watchlist', () => {
 
     // ohne Warten: nichts wird nachgeladen; zuletzt gemerkte zuerst
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      'Gemeinsame Film-Favoriten',
+      'Deine Film-Favoriten',
       'Dune',
       'Alien',
     ])

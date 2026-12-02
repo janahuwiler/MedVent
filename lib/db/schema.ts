@@ -41,7 +41,7 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     pinLockedUntil: { bsonType: ['date', 'null'] },
     createdAt: date,
   }),
-  movies: schema(['tmdbId', 'type', 'movie', 'isFavorite', 'isWatchlist', 'votes', 'updatedAt'], {
+  movies: schema(['tmdbId', 'type', 'movie', 'favoriteOf', 'isWatchlist', 'votes', 'updatedAt'], {
     tmdbId: num,
     type: { enum: ['film', 'serie'] },
     // Kopie des Films (Movie)
@@ -58,7 +58,8 @@ export const VALIDATORS: Record<CollectionName, Document> = {
         overview: str,
       },
     },
-    isFavorite: bool,
+    // ohne Doppelte: die App ergänzt nur mit $addToSet
+    favoriteOf: { bsonType: 'array', items: memberId },
     isWatchlist: bool,
     // Schlüssel nur gültige Mitglieds-IDs, Wert nur up, down oder null
     votes: {
@@ -76,7 +77,8 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     time: { bsonType: 'string', pattern: '^\\d{2}:\\d{2}$' },
     memberIds: { bsonType: 'array', items: memberId },
   }),
-  eventFavorites: schema(['tmEventId', 'event', 'addedAt'], {
+  eventFavorites: schema(['memberId', 'tmEventId', 'event', 'addedAt'], {
+    memberId,
     tmEventId: nonEmpty,
     // Kopie des Events (TmEvent)
     event: {
@@ -94,7 +96,8 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     },
     addedAt: date,
   }),
-  artistFavorites: schema(['spotifyArtistId', 'artist', 'addedAt'], {
+  artistFavorites: schema(['memberId', 'spotifyArtistId', 'artist', 'addedAt'], {
+    memberId,
     spotifyArtistId: nonEmpty,
     // Kopie des Künstlers (SpotifyArtist)
     artist: {

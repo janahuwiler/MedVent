@@ -26,7 +26,7 @@ export function MovieFavoritesTab() {
   return (
     <>
       <ListHeader
-        title="Gemeinsame Film-Favoriten"
+        title="Deine Film-Favoriten"
         hint="Manuell über Suche gespeichert"
         icon={Heart}
         colorClass="text-favorite"

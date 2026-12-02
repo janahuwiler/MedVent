@@ -44,7 +44,7 @@ export type MemberDoc = Member & {
   createdAt: Date
 }
 
-/** movies – Favoriten, gemeinsame Watchlist und Abstimmung in einem Dokument pro TMDB-Titel */
+/** movies – persönliche Favoriten, gemeinsame Watchlist und Abstimmung in einem Dokument pro TMDB-Titel */
 export type MovieDoc = {
   _id?: ObjectId
   tmdbId: number
@@ -52,8 +52,8 @@ export type MovieDoc = {
   // (Index tmdbId_type_unique).
   type: Movie['type']
   movie: Movie // Kopie vom Zeitpunkt des Merkens
-  isFavorite: boolean
-  isWatchlist: boolean
+  favoriteOf: string[] // Member.id aller, die den Titel als Favorit gemerkt haben
+  isWatchlist: boolean // gemeinsam für alle
   votes: Record<string, Vote | null> // Schlüssel = Member.id
   updatedAt: Date
 }
@@ -69,18 +69,20 @@ export type AppointmentDoc = {
   memberIds: string[] // Member.id der Teilnehmenden
 }
 
-/** eventFavorites – gemerkte Ticketmaster-Events */
+/** eventFavorites – gemerkte Ticketmaster-Events, pro Mitglied */
 export type EventFavoriteDoc = {
   _id?: ObjectId
-  tmEventId: string // eindeutig (Index tmEventId_unique)
+  memberId: string // Member.id
+  tmEventId: string // pro Mitglied eindeutig (Index memberId_tmEventId_unique)
   event: TmEvent // Kopie vom Zeitpunkt des Merkens
   addedAt: Date
 }
 
-/** artistFavorites – gemerkte Spotify-Künstler, Grundlage für den Tour-Radar */
+/** artistFavorites – gemerkte Spotify-Künstler pro Mitglied, Grundlage für den Tour-Radar */
 export type ArtistFavoriteDoc = {
   _id?: ObjectId
-  spotifyArtistId: string // eindeutig (Index spotifyArtistId_unique)
+  memberId: string // Member.id
+  spotifyArtistId: string // pro Mitglied eindeutig (Index memberId_spotifyArtistId_unique)
   artist: SpotifyArtist // Kopie vom Zeitpunkt des Merkens
   addedAt: Date
 }

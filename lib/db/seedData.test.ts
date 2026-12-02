@@ -25,9 +25,10 @@ describe('Indizes und Testdaten', () => {
     for (const doc of seed[name]) expect(checkJsonSchema(VALIDATORS[name].$jsonSchema, doc)).toEqual([])
   })
 
-  it('verweist in Stimmen und Terminen nur auf vorhandene Mitglieder', () => {
+  it('verweist in Stimmen, Favoriten und Terminen nur auf vorhandene Mitglieder', () => {
     const memberIds = new Set(seed.members.map((m) => m.id))
-    for (const movie of seed.movies) for (const id of Object.keys(movie.votes)) expect(memberIds).toContain(id)
+    for (const movie of seed.movies) for (const id of [...Object.keys(movie.votes), ...movie.favoriteOf]) expect(memberIds).toContain(id)
+    for (const fav of [...seed.eventFavorites, ...seed.artistFavorites]) expect(memberIds).toContain(fav.memberId)
     for (const appt of seed.appointments) for (const id of appt.memberIds) expect(memberIds).toContain(id)
   })
 })

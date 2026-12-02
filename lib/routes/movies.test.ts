@@ -2,10 +2,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SourceError } from '../http.js'
 import { getMovie } from '../movies/tmdb.js'
+import { currentMemberId } from '../auth/currentMember.js'
 import { addToList, listTracked, removeFromList } from '../movies/tracked.js'
 import type { Movie } from '../../shared/media.js'
 import { GET, PUT } from './movies.js'
 
+vi.mock('../auth/currentMember.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../auth/currentMember.js')>()),
+  currentMemberId: vi.fn(),
+}))
 vi.mock('../movies/tmdb.js', () => ({ getMovie: vi.fn() }))
 vi.mock('../movies/tracked.js', () => ({ addToList: vi.fn(), listTracked: vi.fn(), removeFromList: vi.fn() }))
 
@@ -17,6 +22,7 @@ const input = { tmdbId: 10, type: 'film', list: 'favorite', active: true }
 describe('/api/movies', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    vi.mocked(currentMemberId).mockResolvedValue('m-anna')
     vi.mocked(getMovie).mockResolvedValue(movie)
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
@@ -24,7 +30,7 @@ describe('/api/movies', () => {
   it('liefert die gemerkten Filme ohne TMDB und speichert die Antwort nicht im CDN', async () => {
     const tracked = { movie, isFavorite: true, isWatchlist: false }
     vi.mocked(listTracked).mockResolvedValue([tracked])
-    const res = await GET()
+    const res = await GET(new Request('https://medvent.test/api/movies'))
     expect(await res.json()).toEqual({ results: [tracked] })
     expect(res.headers.get('Cache-Control')).toBe('no-store')
     expect(getMovie).not.toHaveBeenCalled()
@@ -34,13 +40,13 @@ describe('/api/movies', () => {
     const res = await put({ ...input, list, title: 'Gefälscht' })
     expect(await res.json()).toEqual({ movie })
     expect(getMovie).toHaveBeenCalledWith('film', 10)
-    expect(addToList).toHaveBeenCalledWith(movie, list)
+    expect(addToList).toHaveBeenCalledWith(movie, list, 'm-anna')
   })
 
   it('nimmt einen Film von der Liste, auch ohne TMDB', async () => {
     const res = await put({ ...input, type: 'serie', list: 'watchlist', active: false })
     expect(await res.json()).toEqual({ movie: null })
-    expect(removeFromList).toHaveBeenCalledWith(10, 'serie', 'watchlist')
+    expect(removeFromList).toHaveBeenCalledWith(10, 'serie', 'watchlist', 'm-anna')
     expect(getMovie).not.toHaveBeenCalled()
   })
 
@@ -68,11 +74,20 @@ describe('/api/movies', () => {
     expect(addToList).not.toHaveBeenCalled()
   })
 
+  it('verlangt ein gewähltes Profil', async () => {
+    vi.mocked(currentMemberId).mockResolvedValue(null)
+    for (const res of [await GET(new Request('https://medvent.test/api/movies')), await put(input)]) {
+      expect(res.status).toBe(401)
+    }
+    expect(listTracked).not.toHaveBeenCalled()
+    expect(addToList).not.toHaveBeenCalled()
+  })
+
   it('meldet eine gestörte Datenbank mit 503 ohne Details', async () => {
     const failure = Object.assign(new Error('mongodb+srv://user:geheim@cluster'), { name: 'MongoServerSelectionError' })
     vi.mocked(listTracked).mockRejectedValue(failure)
     vi.mocked(addToList).mockRejectedValue(failure)
-    for (const res of [await GET(), await put(input)]) {
+    for (const res of [await GET(new Request('https://medvent.test/api/movies')), await put(input)]) {
       expect(res.status).toBe(503)
       expect(await res.json()).toEqual({ error: 'Datenbank nicht erreichbar' })
     }
