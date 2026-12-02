@@ -1,9 +1,10 @@
+import { currentMemberId, profileRequired } from '../auth/currentMember.js'
 import { badRequest, errorResponse, ok } from '../http.js'
 import { addFavorite, listFavorites, removeFavorite } from '../music/favorites.js'
 import { getArtist } from '../music/spotify.js'
 import { artistSchema, validate } from '../validation.js'
 
-// Gemerkte Künstler (gemeinsam für alle)
+// Gemerkte Künstler des gewählten Profils
 //
 //   GET    /api/artist-favorites                                  → { results: SpotifyArtist[] }, alphabetisch
 //   POST   /api/artist-favorites   { "spotifyArtistId": "<id>" }  merken → SpotifyArtist
@@ -11,9 +12,11 @@ import { artistSchema, validate } from '../validation.js'
 //
 // Beim Merken holt der Server den Künstler selbst bei Spotify und speichert eine Kopie.
 
-export async function GET(): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   try {
-    return ok({ results: await listFavorites() })
+    const memberId = await currentMemberId(request)
+    if (!memberId) return profileRequired()
+    return ok({ results: await listFavorites(memberId) })
   } catch (err) {
     return errorResponse(err)
   }
@@ -24,8 +27,10 @@ export async function POST(request: Request): Promise<Response> {
   if (error !== undefined) return badRequest(error)
 
   try {
+    const memberId = await currentMemberId(request)
+    if (!memberId) return profileRequired()
     const artist = await getArtist(data.spotifyArtistId)
-    await addFavorite(artist)
+    await addFavorite(memberId, artist)
     return ok(artist)
   } catch (err) {
     return errorResponse(err)
@@ -38,7 +43,9 @@ export async function DELETE(request: Request): Promise<Response> {
   if (error !== undefined) return badRequest(error)
 
   try {
-    await removeFavorite(data.spotifyArtistId)
+    const memberId = await currentMemberId(request)
+    if (!memberId) return profileRequired()
+    await removeFavorite(memberId, data.spotifyArtistId)
     return ok(data)
   } catch (err) {
     return errorResponse(err)

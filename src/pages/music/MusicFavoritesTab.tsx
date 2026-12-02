@@ -13,7 +13,7 @@ export function MusicFavoritesTab() {
   return (
     <>
       <ListHeader
-        title="Gemeinsame Lieblingskünstler"
+        title="Deine Lieblingskünstler"
         hint="Manuell über Suche gespeichert"
         icon={Heart}
         colorClass="text-favorite"
