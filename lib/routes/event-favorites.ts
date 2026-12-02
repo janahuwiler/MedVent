@@ -1,9 +1,10 @@
+import { currentMemberId, profileRequired } from '../auth/currentMember.js'
 import { addFavorite, listFavorites, removeFavorite } from '../events/favorites.js'
 import { getEvent } from '../events/ticketmaster.js'
 import { badRequest, errorResponse, ok } from '../http.js'
 import { eventSchema, validate } from '../validation.js'
 
-// Gemerkte Events (gemeinsam für alle)
+// Gemerkte Events des gewählten Profils
 //
 //   GET    /api/event-favorites                             → { results: TmEvent[] }, nach Datum
 //   POST   /api/event-favorites   { "tmEventId": "<id>" }   merken → TmEvent
@@ -12,9 +13,11 @@ import { eventSchema, validate } from '../validation.js'
 // Beim Merken holt der Server das Event selbst bei Ticketmaster und speichert eine Kopie.
 // So gelangen keine ungeprüften Daten aus dem Browser in die Datenbank.
 
-export async function GET(): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   try {
-    return ok({ results: await listFavorites() })
+    const memberId = await currentMemberId(request)
+    if (!memberId) return profileRequired()
+    return ok({ results: await listFavorites(memberId) })
   } catch (err) {
     return errorResponse(err)
   }
@@ -25,8 +28,10 @@ export async function POST(request: Request): Promise<Response> {
   if (error !== undefined) return badRequest(error)
 
   try {
+    const memberId = await currentMemberId(request)
+    if (!memberId) return profileRequired()
     const event = await getEvent(data.tmEventId)
-    await addFavorite(event)
+    await addFavorite(memberId, event)
     return ok(event)
   } catch (err) {
     return errorResponse(err)
@@ -39,7 +44,9 @@ export async function DELETE(request: Request): Promise<Response> {
   if (error !== undefined) return badRequest(error)
 
   try {
-    await removeFavorite(data.tmEventId)
+    const memberId = await currentMemberId(request)
+    if (!memberId) return profileRequired()
+    await removeFavorite(memberId, data.tmEventId)
     return ok(data)
   } catch (err) {
     return errorResponse(err)

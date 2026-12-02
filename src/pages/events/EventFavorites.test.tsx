@@ -125,7 +125,7 @@ describe('Event-Favoriten', () => {
 
     // ohne Warten: nichts wird nachgeladen; nach Datum sortiert
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      'Gemeinsame Event-Favoriten',
+      'Deine Event-Favoriten',
       'Bastille',
       'Muse',
     ])

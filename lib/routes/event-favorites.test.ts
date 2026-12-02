@@ -1,11 +1,16 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { currentMemberId } from '../auth/currentMember.js'
 import { addFavorite, listFavorites, removeFavorite } from '../events/favorites.js'
 import { getEvent } from '../events/ticketmaster.js'
 import { SourceError } from '../http.js'
 import type { TmEvent } from '../../shared/media.js'
 import { DELETE, GET, POST } from './event-favorites.js'
 
+vi.mock('../auth/currentMember.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../auth/currentMember.js')>()),
+  currentMemberId: vi.fn(),
+}))
 vi.mock('../events/favorites.js', () => ({ addFavorite: vi.fn(), listFavorites: vi.fn(), removeFavorite: vi.fn() }))
 vi.mock('../events/ticketmaster.js', () => ({ getEvent: vi.fn() }))
 
@@ -17,13 +22,14 @@ const event = { id: 'e1', title: 'Konzert' } as TmEvent
 describe('/api/event-favorites', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    vi.mocked(currentMemberId).mockResolvedValue('m-anna')
     vi.mocked(listFavorites).mockResolvedValue([event])
     vi.mocked(getEvent).mockResolvedValue(event)
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
   it('liefert die gemerkten Events ohne Ticketmaster und speichert die Antwort nicht im CDN', async () => {
-    const res = await GET()
+    const res = await GET(new Request(URL_BASE))
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ results: [event] })
     expect(res.headers.get('Cache-Control')).toBe('no-store')
@@ -35,13 +41,13 @@ describe('/api/event-favorites', () => {
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual(event)
     expect(getEvent).toHaveBeenCalledWith('e1')
-    expect(addFavorite).toHaveBeenCalledWith(event)
+    expect(addFavorite).toHaveBeenCalledWith('m-anna', event)
   })
 
   it('entfernt ein Event', async () => {
     const res = await del('?tmEventId=e1')
     expect(await res.json()).toEqual({ tmEventId: 'e1' })
-    expect(removeFavorite).toHaveBeenCalledWith('e1')
+    expect(removeFavorite).toHaveBeenCalledWith('m-anna', 'e1')
   })
 
   it.each(['kein json', 'null', '{}', '{"tmEventId":{"$ne":""}}', '{"tmEventId":"../x"}'])(
@@ -66,12 +72,22 @@ describe('/api/event-favorites', () => {
     expect(addFavorite).not.toHaveBeenCalled()
   })
 
+  it('verlangt ein gewähltes Profil', async () => {
+    vi.mocked(currentMemberId).mockResolvedValue(null)
+    for (const res of [await GET(new Request(URL_BASE)), await post('{"tmEventId":"e1"}'), await del('?tmEventId=e1')]) {
+      expect(res.status).toBe(401)
+    }
+    expect(listFavorites).not.toHaveBeenCalled()
+    expect(addFavorite).not.toHaveBeenCalled()
+    expect(removeFavorite).not.toHaveBeenCalled()
+  })
+
   it('meldet eine gestörte Datenbank mit 503 ohne Details', async () => {
     const failure = Object.assign(new Error('mongodb+srv://user:geheim@cluster'), { name: 'MongoServerSelectionError' })
     vi.mocked(listFavorites).mockRejectedValue(failure)
     vi.mocked(addFavorite).mockRejectedValue(failure)
     vi.mocked(removeFavorite).mockRejectedValue(failure)
-    for (const res of [await GET(), await post('{"tmEventId":"e1"}'), await del('?tmEventId=e1')]) {
+    for (const res of [await GET(new Request(URL_BASE)), await post('{"tmEventId":"e1"}'), await del('?tmEventId=e1')]) {
       expect(res.status).toBe(503)
       expect(await res.json()).toEqual({ error: 'Datenbank nicht erreichbar' })
     }

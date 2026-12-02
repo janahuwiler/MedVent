@@ -12,7 +12,7 @@ export function EventFavoritesTab() {
   return (
     <>
       <ListHeader
-        title="Gemeinsame Event-Favoriten"
+        title="Deine Event-Favoriten"
         hint="Manuell über Suche gespeichert"
         icon={Heart}
         colorClass="text-favorite"

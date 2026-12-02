@@ -18,25 +18,25 @@ describe('Event-Favoriten', () => {
     vi.mocked(connectDb).mockResolvedValue(db as unknown as Db)
   })
 
-  it('liefert die gespeicherten Events, nach Datum sortiert', async () => {
+  it('liefert nur die eigenen gespeicherten Events, nach Datum sortiert', async () => {
     cursor.toArray.mockResolvedValue([{ tmEventId: 'e1', event }])
-    expect(await listFavorites()).toEqual([event])
+    expect(await listFavorites('m-anna')).toEqual([event])
     expect(db.collection).toHaveBeenCalledWith('eventFavorites')
-    expect(collection.find).toHaveBeenCalledWith({ event: { $exists: true } })
+    expect(collection.find).toHaveBeenCalledWith({ memberId: 'm-anna', event: { $exists: true } })
     expect(cursor.sort).toHaveBeenCalledWith({ 'event.date': 1 })
   })
 
-  it('speichert eine Kopie des Events', async () => {
-    await addFavorite(event)
+  it('speichert für das Mitglied eine Kopie des Events', async () => {
+    await addFavorite('m-anna', event)
     expect(collection.updateOne).toHaveBeenCalledWith(
-      { tmEventId: 'e1' },
+      { memberId: 'm-anna', tmEventId: 'e1' },
       { $set: { event, addedAt: expect.any(Date) } },
       { upsert: true },
     )
   })
 
-  it('entfernt ein Event', async () => {
-    await removeFavorite('e1')
-    expect(collection.deleteOne).toHaveBeenCalledWith({ tmEventId: 'e1' })
+  it('entfernt nur das eigene Event', async () => {
+    await removeFavorite('m-anna', 'e1')
+    expect(collection.deleteOne).toHaveBeenCalledWith({ memberId: 'm-anna', tmEventId: 'e1' })
   })
 })
