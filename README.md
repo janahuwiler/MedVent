@@ -77,7 +77,6 @@ Collections, Validierungsregeln und Indizes werden per Skript angelegt. Die Skri
 ```bash
 npm run db:setup   # Collections, Validierung und Indizes anlegen bzw. aktualisieren
 npm run db:seed    # zusätzlich Testdaten einspielen – nur in eine Datenbank mit "test" im Namen
-npm run db:setup -- --owner <Name>   # einmalig: bisherige Favoriten (vor «Favoriten pro Profil») diesem Profil zuordnen
 ```
 
 Die Testdaten enthalten die Profile Anna, Ben und Clara, alle mit dem PIN `1234`.

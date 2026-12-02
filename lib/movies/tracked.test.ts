@@ -22,11 +22,9 @@ describe('Favoriten und Watchlist', () => {
     cursor.toArray.mockResolvedValue([
       { tmdbId: 10, movie, favoriteOf: ['m-anna', 'm-ben'], isWatchlist: false, votes: { m1: 'up' } },
       { tmdbId: 11, movie, favoriteOf: ['m-ben'], isWatchlist: true, votes: {} },
-      { tmdbId: 12, movie, isFavorite: true, isWatchlist: true, votes: {} }, // noch nicht umgestellt
     ])
     expect(await listTracked('m-anna')).toEqual([
       { movie, isFavorite: true, isWatchlist: false },
-      { movie, isFavorite: false, isWatchlist: true },
       { movie, isFavorite: false, isWatchlist: true },
     ])
     expect(db.collection).toHaveBeenCalledWith('movies')

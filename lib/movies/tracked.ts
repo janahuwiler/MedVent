@@ -22,8 +22,7 @@ export async function listTracked(memberId: string): Promise<TrackedMovie[]> {
     .toArray()
   return docs.map(({ movie, favoriteOf, isWatchlist }) => ({
     movie,
-    // ?? []: Einträge vor der Umstellung (npm run db:setup) haben noch kein favoriteOf
-    isFavorite: (favoriteOf ?? []).includes(memberId),
+    isFavorite: favoriteOf.includes(memberId),
     isWatchlist,
   }))
 }
