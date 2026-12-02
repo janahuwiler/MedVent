@@ -100,7 +100,7 @@ Die Middleware ([middleware.ts](middleware.ts)) prüft jede Anfrage an `/api` no
 
 Gibt es noch kein Mitglied, legt die erste Person ihr Profil direkt nach dem Gruppen-Passwort an. Weitere Mitglieder werden unter «Einstellungen» hinzugefügt.
 
-Persönlich pro Profil sind die Favoriten (Filme, Events, Künstler) und die Spotify-Verbindung. Gemeinsam für alle sind die Watchlist mit Abstimmung und die Kinotermine.
+Persönlich pro Profil sind die Favoriten (Filme, Events, Künstler) und die Spotify-Verbindung. Gemeinsam für alle sind die Watchlist mit Abstimmung und die Kinotermine. Auf der Watchlist sieht jede Person alle Stimmen, abstimmen kann sie nur für sich selbst.
 
 ## API
 
@@ -121,6 +121,7 @@ Der Hobby-Plan von Vercel erlaubt höchstens 12 Functions pro Deployment, die Mi
 | `GET /api/tmdb?list=trending\|now-playing` | Beliebt diese Woche bzw. aktuell im Kino (Schweiz) |
 | `GET /api/movies` | Eigene Film-Favoriten und gemeinsame Watchlist, zuletzt geänderte zuerst → `{ "results": TrackedMovie[] }` |
 | `PUT /api/movies` | Film auf eine Liste setzen oder von ihr nehmen (Favoriten nur für das eigene Profil), Body `{ "tmdbId": 10, "type": "film\|serie", "list": "favorite\|watchlist", "active": true }` → `{ "movie": Movie }`, beim Entfernen `null`; der Server holt den Film bei TMDB und speichert eine Kopie |
+| `PUT /api/movie-votes` | Eigene Stimme zu einem Titel der Watchlist, Body `{ "tmdbId": 10, "type": "film\|serie", "vote": "up\|down\|null" }` → `{ "vote": … }`; `null` nimmt die Stimme zurück, nicht auf der Watchlist → HTTP 404 |
 | `GET /api/ticketmaster?q=&city=&from=&to=&category=` | Events in der Schweiz suchen, alle Angaben optional (Datum `JJJJ-MM-TT`, `category` = `music`, `sports` oder `arts`), ohne Angaben die nächsten Events → `{ "results": TmEvent[] }` |
 | `GET /api/event-favorites` | Eigene gemerkte Events, nach Datum → `{ "results": TmEvent[] }` |
 | `POST /api/event-favorites` | Event merken, Body `{ "tmEventId": "<id>" }` → `TmEvent`; der Server holt das Event bei Ticketmaster und speichert eine Kopie |
