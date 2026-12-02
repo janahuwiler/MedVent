@@ -28,7 +28,7 @@ describe('/api/movies', () => {
   })
 
   it('liefert die gemerkten Filme ohne TMDB und speichert die Antwort nicht im CDN', async () => {
-    const tracked = { movie, isFavorite: true, isWatchlist: false }
+    const tracked = { movie, isFavorite: true, isWatchlist: false, votes: {} }
     vi.mocked(listTracked).mockResolvedValue([tracked])
     const res = await GET(new Request('https://medvent.test/api/movies'))
     expect(await res.json()).toEqual({ results: [tracked] })

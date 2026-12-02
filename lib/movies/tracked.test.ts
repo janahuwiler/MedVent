@@ -24,8 +24,8 @@ describe('Favoriten und Watchlist', () => {
       { tmdbId: 11, movie, favoriteOf: ['m-ben'], isWatchlist: true, votes: {} },
     ])
     expect(await listTracked('m-anna')).toEqual([
-      { movie, isFavorite: true, isWatchlist: false },
-      { movie, isFavorite: false, isWatchlist: true },
+      { movie, isFavorite: true, isWatchlist: false, votes: { m1: 'up' } },
+      { movie, isFavorite: false, isWatchlist: true, votes: {} },
     ])
     expect(db.collection).toHaveBeenCalledWith('movies')
     expect(collection.find).toHaveBeenCalledWith({
@@ -68,11 +68,11 @@ describe('Favoriten und Watchlist', () => {
     )
   })
 
-  it('nimmt einen Film von der gemeinsamen Watchlist', async () => {
+  it('nimmt einen Film von der gemeinsamen Watchlist und setzt die Stimmen zurück', async () => {
     await removeFromList(10, 'serie', 'watchlist', 'm-anna')
     expect(collection.updateOne).toHaveBeenCalledWith(
       { tmdbId: 10, type: 'serie' },
-      { $set: { isWatchlist: false, updatedAt: expect.any(Date) } },
+      { $set: { isWatchlist: false, votes: {}, updatedAt: expect.any(Date) } },
     )
   })
 })

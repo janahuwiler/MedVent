@@ -17,7 +17,7 @@ const DUNE: Movie = {
 const SHOGUN: Movie = { ...DUNE, title: 'Shōgun', type: 'serie' }
 const ALIEN: Movie = { ...DUNE, id: 20, title: 'Alien' }
 
-const favorite = (movie: Movie): TrackedMovie => ({ movie, isFavorite: true, isWatchlist: false })
+const favorite = (movie: Movie): TrackedMovie => ({ movie, isFavorite: true, isWatchlist: false, votes: {} })
 
 /** Antwortet wie die Functions: gespeicherte Filme aus der Datenbank, Suchtreffer von TMDB */
 function stubApi(tracked: TrackedMovie[], found: Movie[], { saveStatus = 200, loadStatus = 200 } = {}) {
@@ -77,7 +77,7 @@ describe('Film-Favoriten und Watchlist', () => {
   })
 
   it('nimmt einen Film von einer Liste und lässt ihn auf der anderen', async () => {
-    const fetchMock = stubApi([{ movie: DUNE, isFavorite: true, isWatchlist: true }], [DUNE])
+    const fetchMock = stubApi([{ movie: DUNE, isFavorite: true, isWatchlist: true, votes: {} }], [DUNE])
     renderApp('/filme')
     fireEvent.click(await button('Dune als Favorit merken'))
     await waitFor(() => expect(pressed('Dune als Favorit merken')).toBe('false'))
@@ -117,7 +117,7 @@ describe('Film-Favoriten und Watchlist', () => {
   })
 
   it('zeigt im Register Watchlist nur Filme der Watchlist', async () => {
-    stubApi([favorite(DUNE), { movie: ALIEN, isFavorite: false, isWatchlist: true }], [])
+    stubApi([favorite(DUNE), { movie: ALIEN, isFavorite: false, isWatchlist: true, votes: {} }], [])
     renderApp('/filme/watchlist')
     expect(await screen.findByRole('heading', { name: 'Alien' })).toBeDefined()
     expect(screen.queryByRole('heading', { name: 'Dune' })).toBeNull()

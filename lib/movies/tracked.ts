@@ -1,11 +1,11 @@
-import type { Movie, MovieList, TrackedMovie } from '../../shared/media.js'
+import type { Movie, MovieList, TrackedMovie, Vote } from '../../shared/media.js'
 import { connectDb } from '../db/db.js'
-import { COLLECTIONS, type MovieDoc } from '../db/models.js'
+import { COLLECTIONS, MEMBER_ID_PATTERN, type MovieDoc } from '../db/models.js'
 
 // Favoriten und Watchlist in der Datenbank
 //
 //   Favoriten   persönlich: favoriteOf enthält die IDs aller Mitglieder, die den Titel gemerkt haben
-//   Watchlist   gemeinsam für alle (Grundlage für die Abstimmung)
+//   Watchlist   gemeinsam für alle, mit einer Stimme pro Mitglied (votes)
 //
 // Gespeichert wird eine Kopie des Films, damit die Anzeige ohne TMDB auskommt.
 
@@ -20,10 +20,11 @@ export async function listTracked(memberId: string): Promise<TrackedMovie[]> {
     .find({ movie: { $exists: true }, $or: [{ favoriteOf: memberId }, { isWatchlist: true }] })
     .sort({ updatedAt: -1 })
     .toArray()
-  return docs.map(({ movie, favoriteOf, isWatchlist }) => ({
+  return docs.map(({ movie, favoriteOf, isWatchlist, votes }) => ({
     movie,
     isFavorite: favoriteOf.includes(memberId),
     isWatchlist,
+    votes: votes ?? {},
   }))
 }
 
@@ -50,6 +51,22 @@ export async function removeFromList(tmdbId: number, type: Movie['type'], list: 
   const update =
     list === 'favorite'
       ? { $pull: { favoriteOf: memberId }, $set: { updatedAt } }
-      : { $set: { isWatchlist: false, updatedAt } }
+      : // wer den Titel später wieder auf die Watchlist setzt, stimmt neu ab
+        { $set: { isWatchlist: false, votes: {}, updatedAt } }
   await (await collection()).updateOne({ tmdbId, type }, update)
+}
+
+/**
+ * Stimme eines Mitglieds für einen Titel auf der Watchlist setzen; null nimmt sie zurück.
+ * Liefert false, wenn der Titel nicht auf der Watchlist steht.
+ */
+export async function setVote(tmdbId: number, type: Movie['type'], memberId: string, vote: Vote | null): Promise<boolean> {
+  // memberId wird Teil des Feldnamens (votes.<id>): Punkt oder $ dürfen nie vorkommen
+  if (!new RegExp(MEMBER_ID_PATTERN).test(memberId)) throw new Error('Ungültige Mitglieds-ID')
+  // updatedAt bleibt: eine Stimme soll die Reihenfolge der Watchlist nicht ändern
+  const { matchedCount } = await (await collection()).updateOne(
+    { tmdbId, type, isWatchlist: true },
+    { $set: { [`votes.${memberId}`]: vote } },
+  )
+  return matchedCount > 0
 }
