@@ -48,7 +48,7 @@ describe('Bereich Filme & Serien', () => {
     fireEvent.click(within(tabs()).getByRole('link', { name: 'Watchlist' }))
     expect(within(tabs()).getByRole('link', { name: 'Watchlist' }).getAttribute('aria-current')).toBe('page')
     expect(within(tabs()).getByRole('link', { name: 'Suche' }).getAttribute('aria-current')).toBeNull()
-    expect(screen.getByText(/noch schauen wollen/)).toBeDefined()
+    expect(screen.getByText(/Jedes Mitglied kann abstimmen/)).toBeDefined()
   })
 
   describe('Register Suche', () => {

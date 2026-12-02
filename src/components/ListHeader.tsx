@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 // Kopf einer gespeicherten Liste (Favoriten, Watchlist): Icon, Titel, Hinweis und Anzahl
 
@@ -13,9 +14,20 @@ type ListHeaderProps = {
   count?: number
   /** Text nach der Anzahl */
   countLabel?: string
+  /** Inhalt rechts statt der Anzahl, z. B. die Mitglieder */
+  aside?: ReactNode
 }
 
-export function ListHeader({ title, hint, icon: Icon, colorClass, boxClass, count, countLabel = 'gespeichert' }: ListHeaderProps) {
+export function ListHeader({
+  title,
+  hint,
+  icon: Icon,
+  colorClass,
+  boxClass,
+  count,
+  countLabel = 'gespeichert',
+  aside,
+}: ListHeaderProps) {
   return (
     <div className={`mb-4 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 ${boxClass}`}>
       <div className="flex items-center gap-3">
@@ -25,7 +37,8 @@ export function ListHeader({ title, hint, icon: Icon, colorClass, boxClass, coun
           <p className="text-xs text-muted-foreground">{hint}</p>
         </div>
       </div>
-      {count !== undefined && <span className={`shrink-0 text-xs font-medium ${colorClass}`}>{count} {countLabel}</span>}
+      {aside ??
+        (count !== undefined && <span className={`shrink-0 text-xs font-medium ${colorClass}`}>{count} {countLabel}</span>)}
     </div>
   )
 }

@@ -1,11 +1,11 @@
-import { BookmarkPlus, Heart } from 'lucide-react'
+import { Heart } from 'lucide-react'
 import type { Movie } from '../../../shared/media.ts'
 import { ListHeader } from '../../components/ListHeader.tsx'
 import { MovieCard } from '../../components/MovieCard.tsx'
 import { EmptyState, LoadingLine } from '../../components/StatusMessage.tsx'
 import { useTrackedMovies } from '../../hooks/useTrackedMovies.ts'
 
-// Register «Favoriten» und «Watchlist» im Bereich Filme: gespeicherte Filme und Serien aus der Datenbank
+// Register «Favoriten» im Bereich Filme: eigene Favoriten aus der Datenbank
 
 function MovieGrid({ movies, emptyText }: { movies: Movie[]; emptyText: string }) {
   if (movies.length === 0) return <EmptyState>{emptyText}</EmptyState>
@@ -36,30 +36,6 @@ export function MovieFavoritesTab() {
       {!favorites && !error && <LoadingLine>Lade Favoriten…</LoadingLine>}
       {favorites && (
         <MovieGrid movies={favorites} emptyText="Noch keine Favoriten. Klicke auf das Herz in der Suche." />
-      )}
-    </>
-  )
-}
-
-export function WatchlistTab() {
-  const { watchlist, error } = useTrackedMovies()
-
-  return (
-    <>
-      <ListHeader
-        title="Familien-Watchlist"
-        hint="Filme und Serien, die wir noch schauen wollen"
-        icon={BookmarkPlus}
-        colorClass="text-area-movies"
-        boxClass="border-area-movies/20 bg-area-movies/10"
-        count={watchlist?.length}
-      />
-      {!watchlist && !error && <LoadingLine>Lade Watchlist…</LoadingLine>}
-      {watchlist && (
-        <MovieGrid
-          movies={watchlist}
-          emptyText="Noch nichts auf der Watchlist. Klicke auf das Lesezeichen in der Suche."
-        />
       )}
     </>
   )
