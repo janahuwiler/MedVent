@@ -1,7 +1,8 @@
+import { currentMemberId, profileRequired } from '../auth/currentMember.js'
 import { cookieHeader, readCookie } from '../cookies.js'
-import { authorizeUrl, exchangeCode, REFRESH_COOKIE } from '../music/spotifyUser.js'
+import { authorizeUrl, exchangeCode, refreshCookie } from '../music/spotifyUser.js'
 
-// Spotify verbinden und trennen (pro Person, für den Tour-Radar)
+// Spotify verbinden und trennen (pro Profil, für den Tour-Radar)
 //
 //   GET /api/spotify-auth?action=login    → weiter zur Anmeldung bei Spotify
 //   GET /api/spotify-auth?code=…&state=…  Rückkehr von Spotify → Verbindung speichern
@@ -25,6 +26,9 @@ function redirect(location: string, cookies: string[] = []): Response {
 }
 
 export async function GET(request: Request): Promise<Response> {
+  const memberId = await currentMemberId(request)
+  if (!memberId) return profileRequired()
+  const cookie = refreshCookie(memberId)
   const params = new URL(request.url).searchParams
   const back = (result?: string, cookies: string[] = []) =>
     redirect(result ? `${RADAR_PATH}?spotify=${result}` : RADAR_PATH, cookies)
@@ -36,7 +40,7 @@ export async function GET(request: Request): Promise<Response> {
     ])
   }
 
-  if (params.get('action') === 'logout') return back(undefined, [cookieHeader(request, REFRESH_COOKIE, '', 0)])
+  if (params.get('action') === 'logout') return back(undefined, [cookieHeader(request, cookie, '', 0)])
 
   // Rückkehr von Spotify
   const clearState = cookieHeader(request, STATE_COOKIE, '', 0)
@@ -46,7 +50,7 @@ export async function GET(request: Request): Promise<Response> {
 
   try {
     const { refreshToken } = await exchangeCode(code, redirectUri(request))
-    return back(undefined, [clearState, cookieHeader(request, REFRESH_COOKIE, refreshToken, ONE_YEAR)])
+    return back(undefined, [clearState, cookieHeader(request, cookie, refreshToken, ONE_YEAR)])
   } catch (err) {
     console.error(err)
     return back('fehler', [clearState])

@@ -5,15 +5,15 @@ import { normalizeArtist, type RawArtist } from './spotify.js'
 // Spotify im Namen einer Person: Anmeldung (Authorization Code Flow) und Top-Künstler
 //
 // Der Server tauscht den Code mit dem Client Secret gegen Tokens. Der Browser sieht die Tokens nie,
-// das Refresh-Token liegt in einem HttpOnly-Cookie (siehe api/spotify-auth.ts).
+// das Refresh-Token liegt in einem HttpOnly-Cookie (siehe lib/routes/spotify-auth.ts).
 
 const AUTHORIZE_URL = 'https://accounts.spotify.com/authorize'
 const TOKEN_URL = 'https://accounts.spotify.com/api/token'
 const BASE_URL = 'https://api.spotify.com/v1'
 /** nur Lesezugriff auf die meistgehörten Künstler */
 const SCOPE = 'user-top-read'
-/** Cookie mit dem Refresh-Token der verbundenen Person */
-export const REFRESH_COOKIE = 'spotify_refresh'
+/** Cookie mit dem Refresh-Token – eines pro Profil, damit sich Profile auf demselben Gerät nicht vermischen */
+export const refreshCookie = (memberId: string) => `spotify_refresh_${memberId}`
 /** Höchstens so viele Top-Künstler fliessen in den Tour-Radar */
 export const TOP_ARTIST_COUNT = 10
 
