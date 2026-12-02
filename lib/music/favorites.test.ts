@@ -18,24 +18,25 @@ describe('Künstler-Favoriten', () => {
     vi.mocked(connectDb).mockResolvedValue(db as unknown as Db)
   })
 
-  it('liefert die gespeicherten Künstler alphabetisch', async () => {
+  it('liefert nur die eigenen gespeicherten Künstler alphabetisch', async () => {
     cursor.toArray.mockResolvedValue([{ spotifyArtistId: 'a1', artist }])
-    expect(await listFavorites()).toEqual([artist])
+    expect(await listFavorites('m-anna')).toEqual([artist])
     expect(db.collection).toHaveBeenCalledWith('artistFavorites')
+    expect(collection.find).toHaveBeenCalledWith({ memberId: 'm-anna' })
     expect(cursor.sort).toHaveBeenCalledWith({ 'artist.name': 1 })
   })
 
-  it('speichert eine Kopie des Künstlers', async () => {
-    await addFavorite(artist)
+  it('speichert für das Mitglied eine Kopie des Künstlers', async () => {
+    await addFavorite('m-anna', artist)
     expect(collection.updateOne).toHaveBeenCalledWith(
-      { spotifyArtistId: 'a1' },
+      { memberId: 'm-anna', spotifyArtistId: 'a1' },
       { $set: { artist, addedAt: expect.any(Date) } },
       { upsert: true },
     )
   })
 
-  it('entfernt einen Künstler', async () => {
-    await removeFavorite('a1')
-    expect(collection.deleteOne).toHaveBeenCalledWith({ spotifyArtistId: 'a1' })
+  it('entfernt nur den eigenen Künstler', async () => {
+    await removeFavorite('m-anna', 'a1')
+    expect(collection.deleteOne).toHaveBeenCalledWith({ memberId: 'm-anna', spotifyArtistId: 'a1' })
   })
 })

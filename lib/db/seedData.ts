@@ -78,7 +78,7 @@ export function buildSeed(now = new Date()): SeedData {
         tmdbId: insideOut.id,
         type: insideOut.type,
         movie: insideOut,
-        isFavorite: true,
+        favoriteOf: [anna.id, clara.id],
         isWatchlist: true,
         votes: { [anna.id]: 'up', [ben.id]: 'up', [clara.id]: null },
         updatedAt: now,
@@ -87,7 +87,7 @@ export function buildSeed(now = new Date()): SeedData {
         tmdbId: dune.id,
         type: dune.type,
         movie: dune,
-        isFavorite: false,
+        favoriteOf: [],
         isWatchlist: true,
         votes: { [anna.id]: 'down', [ben.id]: 'up' },
         updatedAt: now,
@@ -103,9 +103,13 @@ export function buildSeed(now = new Date()): SeedData {
         memberIds: [anna.id, ben.id],
       },
     ],
-    eventFavorites: [{ tmEventId: concert.id, event: concert, addedAt: now }],
+    eventFavorites: [
+      { memberId: anna.id, tmEventId: concert.id, event: concert, addedAt: now },
+      { memberId: ben.id, tmEventId: concert.id, event: concert, addedAt: now },
+    ],
     artistFavorites: [
       {
+        memberId: anna.id,
         spotifyArtistId: '4gzpq5DPGxSnKTe4SA8HAU',
         artist: {
           id: '4gzpq5DPGxSnKTe4SA8HAU',

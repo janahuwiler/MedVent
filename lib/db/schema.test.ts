@@ -38,7 +38,7 @@ const examples: Record<CollectionName, Record<string, unknown>> = {
       overview: '',
       posterPath: null,
     },
-    isFavorite: true,
+    favoriteOf: ['m1'],
     isWatchlist: false,
     votes: { m1: 'up', m2: null },
     updatedAt: now,
@@ -52,6 +52,7 @@ const examples: Record<CollectionName, Record<string, unknown>> = {
     memberIds: ['m1'],
   },
   eventFavorites: {
+    memberId: 'm1',
     tmEventId: 'e1',
     event: {
       id: 'e1',
@@ -65,6 +66,7 @@ const examples: Record<CollectionName, Record<string, unknown>> = {
     addedAt: now,
   },
   artistFavorites: {
+    memberId: 'm1',
     spotifyArtistId: '4gzpq5DPGxSnKTe4SA8HAU',
     artist: { id: '4gzpq5DPGxSnKTe4SA8HAU', name: 'Coldplay', imageUrl: null, url: '' },
     addedAt: now,
@@ -93,6 +95,13 @@ describe('Schema-Validierung', () => {
   it('weist ein fehlendes Pflichtfeld ab', () => {
     const { tmEventId: _omit, ...fav } = examples.eventFavorites
     expect(validate('eventFavorites', fav)).toContain('$.tmEventId: fehlt')
+  })
+
+  it('ordnet Favoriten immer einem gültigen Mitglied zu', () => {
+    const { memberId: _omit, ...artist } = examples.artistFavorites
+    expect(validate('artistFavorites', artist)).toContain('$.memberId: fehlt')
+    expect(validate('eventFavorites', { ...examples.eventFavorites, memberId: 'a.b' }).join()).toMatch(/memberId: Muster/)
+    expect(validate('movies', { ...examples.movies, favoriteOf: ['a.b'] }).join()).toMatch(/favoriteOf\[0\]: Muster/)
   })
 
   it('verlangt beim Film den Typ film oder serie', () => {

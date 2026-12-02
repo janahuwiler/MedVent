@@ -1,19 +1,22 @@
+import { currentMemberId, profileRequired } from '../auth/currentMember.js'
 import { badRequest, errorResponse, notFound, ok } from '../http.js'
 import { getMovie } from '../movies/tmdb.js'
 import { addToList, listTracked, removeFromList } from '../movies/tracked.js'
 import { movieListSchema, validate } from '../validation.js'
 
-// Favoriten und Watchlist für Filme und Serien (gemeinsam für alle)
+// Favoriten (persönlich) und Watchlist (gemeinsam) für Filme und Serien
 //
-//   GET /api/movies   → { results: TrackedMovie[] }, zuletzt geänderte zuerst
+//   GET /api/movies   → { results: TrackedMovie[] }, eigene Favoriten und gemeinsame Watchlist, zuletzt geänderte zuerst
 //   PUT /api/movies   { "tmdbId": 10, "type": "film|serie", "list": "favorite|watchlist", "active": true|false }
 //                     auf die Liste setzen → { movie: Movie }, von der Liste nehmen → { movie: null }
 //
 // Beim Merken holt der Server den Film selbst bei TMDB und speichert eine Kopie.
 
-export async function GET(): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   try {
-    return ok({ results: await listTracked() })
+    const memberId = await currentMemberId(request)
+    if (!memberId) return profileRequired()
+    return ok({ results: await listTracked(memberId) })
   } catch (err) {
     return errorResponse(err)
   }
@@ -25,13 +28,15 @@ export async function PUT(request: Request): Promise<Response> {
   const { tmdbId, type, list, active } = data
 
   try {
+    const memberId = await currentMemberId(request)
+    if (!memberId) return profileRequired()
     if (!active) {
-      await removeFromList(tmdbId, type, list)
+      await removeFromList(tmdbId, type, list, memberId)
       return ok({ movie: null })
     }
     const movie = await getMovie(type, tmdbId)
     if (!movie) return notFound()
-    await addToList(movie, list)
+    await addToList(movie, list, memberId)
     return ok({ movie })
   } catch (err) {
     return errorResponse(err)

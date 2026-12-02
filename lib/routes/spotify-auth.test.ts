@@ -1,10 +1,15 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { currentMemberId } from '../auth/currentMember.js'
 import { exchangeCode } from '../music/spotifyUser.js'
 import { GET } from './spotify-auth.js'
 
+vi.mock('../auth/currentMember.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../auth/currentMember.js')>()),
+  currentMemberId: vi.fn(),
+}))
 vi.mock('../music/spotifyUser.js', () => ({
-  REFRESH_COOKIE: 'spotify_refresh',
+  refreshCookie: (memberId: string) => `spotify_refresh_${memberId}`,
   authorizeUrl: (redirectUri: string, state: string) => `https://accounts.spotify.com/authorize?r=${redirectUri}&s=${state}`,
   exchangeCode: vi.fn(),
 }))
@@ -16,6 +21,7 @@ const cookies = (res: Response) => res.headers.getSetCookie()
 describe('GET /api/spotify-auth', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    vi.mocked(currentMemberId).mockResolvedValue('m-anna')
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
@@ -33,7 +39,7 @@ describe('GET /api/spotify-auth', () => {
     const res = await call('?code=c1&state=s1', 'spotify_state=s1')
     expect(exchangeCode).toHaveBeenCalledWith('c1', 'https://medvent.test/api/spotify-auth')
     expect(res.headers.get('Location')).toBe('/events/tour-radar')
-    expect(cookies(res)).toContain('spotify_refresh=r1; Path=/api; HttpOnly; SameSite=Lax; Max-Age=31536000; Secure')
+    expect(cookies(res)).toContain('spotify_refresh_m-anna=r1; Path=/api; HttpOnly; SameSite=Lax; Max-Age=31536000; Secure')
     expect(cookies(res)).toContainEqual(expect.stringMatching(/^spotify_state=; .*Max-Age=0/))
   })
 
@@ -46,7 +52,7 @@ describe('GET /api/spotify-auth', () => {
     const res = await call(query, cookie)
     expect(res.headers.get('Location')).toBe('/events/tour-radar?spotify=fehler')
     expect(exchangeCode).not.toHaveBeenCalled()
-    expect(cookies(res).some((c) => c.startsWith('spotify_refresh='))).toBe(false)
+    expect(cookies(res).some((c) => c.startsWith('spotify_refresh_m-anna='))).toBe(false)
   })
 
   it('meldet einen Fehler, wenn Spotify den Code ablehnt', async () => {
@@ -55,9 +61,14 @@ describe('GET /api/spotify-auth', () => {
     expect(res.headers.get('Location')).toBe('/events/tour-radar?spotify=fehler')
   })
 
+  it('verlangt ein gewähltes Profil', async () => {
+    vi.mocked(currentMemberId).mockResolvedValue(null)
+    expect((await call('?action=login')).status).toBe(401)
+  })
+
   it('trennt die Verbindung', async () => {
-    const res = await call('?action=logout', 'spotify_refresh=r1')
+    const res = await call('?action=logout', 'spotify_refresh_m-anna=r1')
     expect(res.headers.get('Location')).toBe('/events/tour-radar')
-    expect(cookies(res)).toEqual([expect.stringMatching(/^spotify_refresh=; .*Max-Age=0/)])
+    expect(cookies(res)).toEqual([expect.stringMatching(/^spotify_refresh_m-anna=; .*Max-Age=0/)])
   })
 })

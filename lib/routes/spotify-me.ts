@@ -1,8 +1,9 @@
+import { currentMemberId, profileRequired } from '../auth/currentMember.js'
 import { cookieHeader, readCookie } from '../cookies.js'
 import { SourceError } from '../http.js'
-import { REFRESH_COOKIE, refreshTokens, topArtists } from '../music/spotifyUser.js'
+import { refreshCookie, refreshTokens, topArtists } from '../music/spotifyUser.js'
 
-// Meistgehörte Künstler der verbundenen Person
+// Meistgehörte Künstler des gewählten Profils (eigene Spotify-Verbindung)
 //
 //   GET /api/spotify-me → { connected: false }
 //                       | { connected: true, artists: SpotifyArtist[] }   Rang = Reihenfolge
@@ -19,7 +20,10 @@ function json(body: unknown, cookie?: string): Response {
 }
 
 export async function GET(request: Request): Promise<Response> {
-  const refreshToken = readCookie(request, REFRESH_COOKIE)
+  const memberId = await currentMemberId(request)
+  if (!memberId) return profileRequired()
+  const cookie = refreshCookie(memberId)
+  const refreshToken = readCookie(request, cookie)
   if (!refreshToken) return json({ connected: false })
 
   try {
@@ -28,12 +32,12 @@ export async function GET(request: Request): Promise<Response> {
     // Spotify kann ein neues Refresh-Token ausgeben: dann das Cookie erneuern
     const renewed =
       tokens.refreshToken !== refreshToken
-        ? cookieHeader(request, REFRESH_COOKIE, tokens.refreshToken, ONE_YEAR)
+        ? cookieHeader(request, cookie, tokens.refreshToken, ONE_YEAR)
         : undefined
     return json({ connected: true, artists }, renewed)
   } catch (err) {
     console.error(err)
-    const forget = cookieHeader(request, REFRESH_COOKIE, '', 0)
+    const forget = cookieHeader(request, cookie, '', 0)
     if (err instanceof SourceError && err.status === 403) {
       return json({ connected: false, error: 'Dieses Spotify-Konto ist für MedVent nicht freigeschaltet.' }, forget)
     }

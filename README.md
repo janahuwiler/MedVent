@@ -77,6 +77,7 @@ Collections, Validierungsregeln und Indizes werden per Skript angelegt. Die Skri
 ```bash
 npm run db:setup   # Collections, Validierung und Indizes anlegen bzw. aktualisieren
 npm run db:seed    # zusätzlich Testdaten einspielen – nur in eine Datenbank mit "test" im Namen
+npm run db:setup -- --owner <Name>   # einmalig: bisherige Favoriten (vor «Favoriten pro Profil») diesem Profil zuordnen
 ```
 
 Die Testdaten enthalten die Profile Anna, Ben und Clara, alle mit dem PIN `1234`.
@@ -100,6 +101,8 @@ Die Middleware ([middleware.ts](middleware.ts)) prüft jede Anfrage an `/api` no
 
 Gibt es noch kein Mitglied, legt die erste Person ihr Profil direkt nach dem Gruppen-Passwort an. Weitere Mitglieder werden unter «Einstellungen» hinzugefügt.
 
+Persönlich pro Profil sind die Favoriten (Filme, Events, Künstler) und die Spotify-Verbindung. Gemeinsam für alle sind die Watchlist mit Abstimmung und die Kinotermine.
+
 ## API
 
 Der Hobby-Plan von Vercel erlaubt höchstens 12 Functions pro Deployment, die Middleware zählt mit. Deshalb laufen alle Endpunkte in einer einzigen Function: Vercel leitet `/api/<name>` an `api/[route].ts` weiter, und [lib/router.ts](lib/router.ts) ruft `lib/routes/<name>.ts` auf. Ein neuer Endpunkt ist eine neue Datei in `lib/routes/` und ein Eintrag in `ROUTES`. Die Adressen bleiben gleich.
@@ -117,18 +120,18 @@ Der Hobby-Plan von Vercel erlaubt höchstens 12 Functions pro Deployment, die Mi
 | `DELETE /api/members?id=<id>` | Mitglied entfernen (nicht das eigene Profil) → `{ "id": "<id>" }` |
 | `GET /api/tmdb?q=<Suchbegriff>` | Filme und Serien suchen → `{ "results": Movie[] }` |
 | `GET /api/tmdb?list=trending\|now-playing` | Beliebt diese Woche bzw. aktuell im Kino (Schweiz) |
-| `GET /api/movies` | Film-Favoriten und Watchlist, zuletzt geänderte zuerst → `{ "results": TrackedMovie[] }` |
-| `PUT /api/movies` | Film auf eine Liste setzen oder von ihr nehmen, Body `{ "tmdbId": 10, "type": "film\|serie", "list": "favorite\|watchlist", "active": true }` → `{ "movie": Movie }`, beim Entfernen `null`; der Server holt den Film bei TMDB und speichert eine Kopie |
+| `GET /api/movies` | Eigene Film-Favoriten und gemeinsame Watchlist, zuletzt geänderte zuerst → `{ "results": TrackedMovie[] }` |
+| `PUT /api/movies` | Film auf eine Liste setzen oder von ihr nehmen (Favoriten nur für das eigene Profil), Body `{ "tmdbId": 10, "type": "film\|serie", "list": "favorite\|watchlist", "active": true }` → `{ "movie": Movie }`, beim Entfernen `null`; der Server holt den Film bei TMDB und speichert eine Kopie |
 | `GET /api/ticketmaster?q=&city=&from=&to=&category=` | Events in der Schweiz suchen, alle Angaben optional (Datum `JJJJ-MM-TT`, `category` = `music`, `sports` oder `arts`), ohne Angaben die nächsten Events → `{ "results": TmEvent[] }` |
-| `GET /api/event-favorites` | Gemerkte Events, nach Datum → `{ "results": TmEvent[] }` |
+| `GET /api/event-favorites` | Eigene gemerkte Events, nach Datum → `{ "results": TmEvent[] }` |
 | `POST /api/event-favorites` | Event merken, Body `{ "tmEventId": "<id>" }` → `TmEvent`; der Server holt das Event bei Ticketmaster und speichert eine Kopie |
 | `DELETE /api/event-favorites?tmEventId=<id>` | Event nicht mehr merken → `{ "tmEventId": "<id>" }` |
-| `GET /api/artist-favorites` | Lieblingskünstler, alphabetisch → `{ "results": SpotifyArtist[] }` |
+| `GET /api/artist-favorites` | Eigene Lieblingskünstler, alphabetisch → `{ "results": SpotifyArtist[] }` |
 | `POST /api/artist-favorites` | Künstler merken, Body `{ "spotifyArtistId": "<id>" }` → `SpotifyArtist`; der Server holt den Künstler bei Spotify und speichert eine Kopie |
 | `DELETE /api/artist-favorites?spotifyArtistId=<id>` | Künstler nicht mehr merken → `{ "spotifyArtistId": "<id>" }` |
 | `GET /api/tour-radar?artist=<Name>&artist=…` | Kommende Konzerte der Künstler selbst (ohne Tribute-Bands) weltweit, höchstens 20 Künstler → `{ "results": ArtistTour[] }` |
-| `GET /api/spotify-auth?action=login\|logout` | Spotify verbinden bzw. trennen; Spotify kehrt nach der Anmeldung an dieselbe Adresse zurück |
-| `GET /api/spotify-me` | Meistgehörte Künstler der verbundenen Person → `{ "connected": true, "artists": SpotifyArtist[] }` |
+| `GET /api/spotify-auth?action=login\|logout` | Spotify für das eigene Profil verbinden bzw. trennen; Spotify kehrt nach der Anmeldung an dieselbe Adresse zurück |
+| `GET /api/spotify-me` | Meistgehörte Künstler des eigenen Profils → `{ "connected": true, "artists": SpotifyArtist[] }` |
 | `GET /api/spotify?q=<Suchbegriff>` | Künstler und Alben suchen → `{ "artists": SpotifyArtist[], "albums": SpotifyAlbum[] }` |
 | `GET /api/spotify?list=new-releases` | Neue Alben der letzten zwei Wochen → `{ "results": SpotifyAlbum[] }` |
 
@@ -136,7 +139,7 @@ Antworten der externen Quellen werden 24 Stunden im Vercel-CDN zwischengespeiche
 
 ## Spotify verbinden (Tour-Radar)
 
-Für die meistgehörten Künstler meldet sich jede Person einmal bei Spotify an. Der Server speichert die Verbindung in einem HttpOnly-Cookie, der Browser sieht das Spotify-Token nie. Einmalig im [Spotify-Dashboard](https://developer.spotify.com/dashboard) der App einrichten:
+Für die meistgehörten Künstler verbindet jedes Profil einmal pro Gerät sein Spotify-Konto. Der Server speichert die Verbindung in einem HttpOnly-Cookie pro Profil (`spotify_refresh_<id>`), der Browser sieht das Spotify-Token nie. Einmalig im [Spotify-Dashboard](https://developer.spotify.com/dashboard) der App einrichten:
 
 1. **Redirect URIs** eintragen (exakt, ohne Schrägstrich am Ende):
    - Production: `https://medvent.vercel.app/api/spotify-auth`
