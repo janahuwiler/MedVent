@@ -4,7 +4,7 @@ import { type Movie, TMDB_POSTER_BASE, type Vote } from '../../../shared/media.t
 import { CoverImage } from '../../components/CoverImage.tsx'
 import { ListHeader } from '../../components/ListHeader.tsx'
 import { EmptyState, LoadingLine } from '../../components/StatusMessage.tsx'
-import { useApi } from '../../hooks/useApi.ts'
+import { useMembers } from '../../hooks/useMembers.ts'
 import { useSession } from '../../hooks/useSession.ts'
 import { useTrackedMovies } from '../../hooks/useTrackedMovies.ts'
 
@@ -108,12 +108,8 @@ function WatchlistItem({ movie, members }: { movie: Movie; members: Member[] }) 
 }
 
 export function WatchlistTab() {
-  const { member: me } = useSession()
   const { watchlist, error } = useTrackedMovies()
-  const membersState = useApi<{ results: Member[] }>('/api/members')
-  const loaded = membersState.status === 'success' ? membersState.data.results : []
-  // das eigene Profil immer, auch wenn die Mitglieder nicht laden
-  const members = loaded.some((m) => m.id === me.id) ? loaded : [me, ...loaded]
+  const members = useMembers()
 
   return (
     <>
