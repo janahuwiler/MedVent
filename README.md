@@ -122,6 +122,9 @@ Der Hobby-Plan von Vercel erlaubt höchstens 12 Functions pro Deployment, die Mi
 | `GET /api/movies` | Eigene Film-Favoriten und gemeinsame Watchlist, zuletzt geänderte zuerst → `{ "results": TrackedMovie[] }` |
 | `PUT /api/movies` | Film auf eine Liste setzen oder von ihr nehmen (Favoriten nur für das eigene Profil), Body `{ "tmdbId": 10, "type": "film\|serie", "list": "favorite\|watchlist", "active": true }` → `{ "movie": Movie }`, beim Entfernen `null`; der Server holt den Film bei TMDB und speichert eine Kopie |
 | `PUT /api/movie-votes` | Eigene Stimme zu einem Titel der Watchlist, Body `{ "tmdbId": 10, "type": "film\|serie", "vote": "up\|down\|null" }` → `{ "vote": … }`; `null` nimmt die Stimme zurück, nicht auf der Watchlist → HTTP 404 |
+| `GET /api/appointments` | Geplante Kinobesuche ab heute, der nächste zuerst → `{ "results": Appointment[] }` |
+| `POST /api/appointments` | Kinobesuch planen, Body `{ "tmdbId": 10, "cinema": "…", "date": "JJJJ-MM-TT", "time": "HH:MM", "memberIds": ["…"] }` → `Appointment`; der Server holt den Filmtitel bei TMDB, Datum in der Vergangenheit oder unbekanntes Mitglied → HTTP 400 |
+| `DELETE /api/appointments?id=<id>` | Kinobesuch löschen → `{ "id": "<id>" }` |
 | `GET /api/ticketmaster?q=&city=&from=&to=&category=` | Events in der Schweiz suchen, alle Angaben optional (Datum `JJJJ-MM-TT`, `category` = `music`, `sports` oder `arts`), ohne Angaben die nächsten Events → `{ "results": TmEvent[] }` |
 | `GET /api/event-favorites` | Eigene gemerkte Events, nach Datum → `{ "results": TmEvent[] }` |
 | `POST /api/event-favorites` | Event merken, Body `{ "tmEventId": "<id>" }` → `TmEvent`; der Server holt das Event bei Ticketmaster und speichert eine Kopie |
