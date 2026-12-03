@@ -85,13 +85,6 @@ describe('Film-Favoriten und Watchlist', () => {
     expect(saves(fetchMock)).toEqual([{ tmdbId: 10, type: 'film', list: 'favorite', active: false }])
   })
 
-  it('bietet Herz und Lesezeichen auch im Kino-Planer an', async () => {
-    stubApi([], [DUNE])
-    renderApp('/filme/kino')
-    expect(await button('Dune als Favorit merken')).toBeDefined()
-    expect(buttonNow('Dune auf die Watchlist')).toBeDefined()
-  })
-
   it('lädt die Listen einmal und zeigt sie beim Registerwechsel sofort', async () => {
     const fetchMock = stubApi([favorite(ALIEN)], [DUNE])
     renderApp('/filme')

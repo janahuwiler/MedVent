@@ -98,15 +98,22 @@ describe('Bereich Filme & Serien', () => {
     it('zeigt die Fehlermeldung, wenn TMDB nicht erreichbar ist', async () => {
       stubFetch(502, { error: 'Datenquelle nicht erreichbar', source: 'tmdb' })
       renderApp('/filme')
-      expect((await screen.findByRole('alert')).textContent).toContain('Datenquelle nicht erreichbar')
+      const alerts = await screen.findAllByRole('alert')
+      expect(alerts.some((alert) => alert.textContent?.includes('Datenquelle nicht erreichbar'))).toBe(true)
     })
   })
 
-  it('zeigt im Kino-Planer die aktuellen Kinofilme', async () => {
-    const fetchMock = stubFetch(200, { results: [DUNE] })
+  it('zeigt im Kino-Planer die geplanten Besuche und die aktuellen Kinofilme', async () => {
+    const visit = { id: 'a1', movieId: 20, movieTitle: 'Alien', cinema: 'Kino', date: '2099-01-01', time: '20:00', memberIds: ['m-anna'] }
+    const fetchMock = vi.fn(async (path: string) =>
+      Response.json({ results: path === '/api/appointments' ? [visit] : path.startsWith('/api/tmdb') ? [DUNE] : [] }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
     renderApp('/filme/kino')
     expect(screen.getByRole('heading', { name: 'Jetzt im Kino' })).toBeDefined()
     expect(await screen.findByRole('heading', { name: 'Dune' })).toBeDefined()
+    expect(screen.getByRole('heading', { name: 'Alien' })).toBeDefined()
+    expect(screen.getByText('Kino · 01.01.2099 · 20:00 Uhr')).toBeDefined()
     expect(fetchMock).toHaveBeenCalledWith('/api/tmdb?list=now-playing', expect.anything())
   })
 })

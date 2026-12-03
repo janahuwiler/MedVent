@@ -28,6 +28,24 @@ export const movieVoteSchema = movieSchema.extend({
   vote: z.enum(VOTES, 'Stimme muss up, down oder null sein').nullable(),
 })
 
+/** Kinobesuch planen; den Titel holt der Server selbst bei TMDB */
+export const appointmentSchema = z.object(
+  {
+    tmdbId: z.int('Ungültige Film-ID').positive('Ungültige Film-ID'),
+    cinema: z.string('Kino fehlt').trim().min(1, 'Kino fehlt').max(60, 'Kino ist länger als 60 Zeichen'),
+    date: z.iso.date('Datum muss JJJJ-MM-TT sein'),
+    time: z.string('Uhrzeit fehlt').regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Uhrzeit muss HH:MM sein'),
+    memberIds: z
+      .array(z.string().regex(new RegExp(MEMBER_ID_PATTERN), 'Ungültiges Mitglied'), 'Teilnehmende fehlen')
+      .min(1, 'Mindestens eine Person muss mitkommen')
+      .max(20, 'Höchstens 20 Teilnehmende'),
+  },
+  'Termin fehlt',
+)
+
+/** ID eines Kinobesuchs (ObjectId von MongoDB) */
+export const appointmentIdSchema = z.object({ id: z.string('ID fehlt').regex(/^[a-f\d]{24}$/, 'Ungültige ID') })
+
 /**
  * Event: nur der Verweis auf Ticketmaster. Das Muster verhindert, dass über die ID
  * ein anderer Pfad der Ticketmaster-API aufgerufen wird.

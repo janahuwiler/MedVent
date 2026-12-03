@@ -41,6 +41,21 @@ export type TrackedMovie = {
   votes: Record<string, Vote | null>
 }
 
+/** Geplanter Kinobesuch */
+export type Appointment = {
+  id: string
+  /** TMDB-ID des Films */
+  movieId: number
+  movieTitle: string
+  cinema: string
+  /** YYYY-MM-DD */
+  date: string
+  /** HH:MM */
+  time: string
+  /** Member.id der Teilnehmenden */
+  memberIds: string[]
+}
+
 /** Event aus Ticketmaster */
 export type TmEvent = {
   id: string
