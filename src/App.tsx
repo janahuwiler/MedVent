@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router'
 import { AppLayout } from './layout/AppLayout.tsx'
-import { DashboardPage } from './pages/DashboardPage.tsx'
+import { DashboardPage } from './pages/dashboard/DashboardPage.tsx'
 import { EventFavoritesTab } from './pages/events/EventFavoritesTab.tsx'
 import { EventSearchTab } from './pages/events/EventSearchTab.tsx'
 import { EventsPage } from './pages/events/EventsPage.tsx'
