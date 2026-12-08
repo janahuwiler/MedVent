@@ -11,7 +11,7 @@ import { movieListSchema, validate } from '../validation.js'
 //   PUT /api/movies   { "tmdbId": 10, "type": "film|serie", "list": "favorite|watchlist", "active": true|false }
 //                     auf die Liste setzen → { movie: Movie }, von der Liste nehmen → { movie: null }
 //
-// Beim Merken holt der Server den Film selbst bei TMDB und speichert eine Kopie.
+// Beim Speichern holt der Server den Film selbst bei TMDB und speichert eine Kopie.
 
 export async function GET(request: Request): Promise<Response> {
   try {
@@ -38,7 +38,7 @@ export async function PUT(request: Request): Promise<Response> {
     const movie = await getMovie(type, tmdbId)
     if (!movie) return notFound()
     await addToList(movie, list, memberId)
-    if (list === 'favorite') await logActivity(memberId, 'movie_favorite', `hat ${movie.title} zu den Favoriten hinzugefügt`)
+    if (list === 'favorite') await logActivity(memberId, 'movie_favorite', `hat ${movie.title} als Favorit gespeichert`)
     else await logActivity(memberId, 'movie_watchlist', `hat ${movie.title} auf die Watchlist gesetzt`)
     return ok({ movie })
   } catch (err) {

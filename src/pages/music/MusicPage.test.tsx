@@ -43,7 +43,7 @@ function stubApi({ favorites = [], found = { artists: [], albums: [] } }: Option
 const tabs = () => screen.getByRole('navigation', { name: 'Register Musik' })
 const search = (value: string) =>
   fireEvent.change(screen.getByRole('searchbox', { name: 'Künstler oder Album suchen' }), { target: { value } })
-const heartNow = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name: `${name} merken` })
+const heartNow = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name: `${name} als Favorit speichern` })
 /** Herz, sobald die Favoriten geladen sind */
 const heart = (name: string) =>
   waitFor(() => {
@@ -113,7 +113,7 @@ describe('Bereich Musik', () => {
   })
 
   describe('Künstler-Favoriten', () => {
-    it('merkt einen Künstler, schickt nur die ID und zählt am Register mit', async () => {
+    it('speichert einen Künstler, schickt nur die ID und zählt am Register mit', async () => {
       const fetchMock = stubApi({ found: { artists: [COLDPLAY], albums: [] } })
       renderApp('/musik')
       search('coldplay')

@@ -125,14 +125,14 @@ Der Hobby-Plan von Vercel erlaubt höchstens 12 Functions pro Deployment, die Mi
 | `GET /api/appointments` | Geplante Kinobesuche ab heute, der nächste zuerst → `{ "results": Appointment[] }` |
 | `POST /api/appointments` | Kinobesuch planen, Body `{ "tmdbId": 10, "cinema": "…", "date": "JJJJ-MM-TT", "time": "HH:MM", "memberIds": ["…"] }` → `Appointment`; der Server holt den Filmtitel bei TMDB, Datum in der Vergangenheit oder unbekanntes Mitglied → HTTP 400 |
 | `DELETE /api/appointments?id=<id>` | Kinobesuch löschen → `{ "id": "<id>" }` |
-| `GET /api/activities` | Letzte Aktivitäten fürs Dashboard, die neueste zuerst → `{ "results": Activity[] }`; Watchlist, Stimmen und Kinobesuche sehen alle, gemerkte Favoriten nur die Person selbst |
+| `GET /api/activities` | Letzte Aktivitäten fürs Dashboard, die neueste zuerst → `{ "results": Activity[] }`; Watchlist, Stimmen und Kinobesuche sehen alle, gespeicherte Favoriten nur die Person selbst |
 | `GET /api/ticketmaster?q=&city=&from=&to=&category=` | Events in der Schweiz suchen, alle Angaben optional (Datum `JJJJ-MM-TT`, `category` = `music`, `sports` oder `arts`), ohne Angaben die nächsten Events → `{ "results": TmEvent[] }` |
-| `GET /api/event-favorites` | Eigene gemerkte Events, nach Datum → `{ "results": TmEvent[] }` |
-| `POST /api/event-favorites` | Event merken, Body `{ "tmEventId": "<id>" }` → `TmEvent`; der Server holt das Event bei Ticketmaster und speichert eine Kopie |
-| `DELETE /api/event-favorites?tmEventId=<id>` | Event nicht mehr merken → `{ "tmEventId": "<id>" }` |
+| `GET /api/event-favorites` | Eigene gespeicherte Events, nach Datum → `{ "results": TmEvent[] }` |
+| `POST /api/event-favorites` | Event als Favorit speichern, Body `{ "tmEventId": "<id>" }` → `TmEvent`; der Server holt das Event bei Ticketmaster und speichert eine Kopie |
+| `DELETE /api/event-favorites?tmEventId=<id>` | Event als Favorit entfernen → `{ "tmEventId": "<id>" }` |
 | `GET /api/artist-favorites` | Eigene Lieblingskünstler, alphabetisch → `{ "results": SpotifyArtist[] }` |
-| `POST /api/artist-favorites` | Künstler merken, Body `{ "spotifyArtistId": "<id>" }` → `SpotifyArtist`; der Server holt den Künstler bei Spotify und speichert eine Kopie |
-| `DELETE /api/artist-favorites?spotifyArtistId=<id>` | Künstler nicht mehr merken → `{ "spotifyArtistId": "<id>" }` |
+| `POST /api/artist-favorites` | Künstler als Favorit speichern, Body `{ "spotifyArtistId": "<id>" }` → `SpotifyArtist`; der Server holt den Künstler bei Spotify und speichert eine Kopie |
+| `DELETE /api/artist-favorites?spotifyArtistId=<id>` | Künstler als Favorit entfernen → `{ "spotifyArtistId": "<id>" }` |
 | `GET /api/tour-radar?artist=<Name>&artist=…` | Kommende Konzerte der Künstler selbst (ohne Tribute-Bands) weltweit, höchstens 20 Künstler → `{ "results": ArtistTour[] }` |
 | `GET /api/spotify-auth?action=login\|logout` | Spotify für das eigene Profil verbinden bzw. trennen; Spotify kehrt nach der Anmeldung an dieselbe Adresse zurück |
 | `GET /api/spotify-me` | Meistgehörte Künstler des eigenen Profils → `{ "connected": true, "artists": SpotifyArtist[] }` |

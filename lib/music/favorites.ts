@@ -9,13 +9,13 @@ async function collection() {
   return (await connectDb()).collection<ArtistFavoriteDoc>(COLLECTIONS.artistFavorites)
 }
 
-/** Gemerkte Künstler des Mitglieds, alphabetisch */
+/** Gespeicherte Künstler des Mitglieds */
 export async function listFavorites(memberId: string): Promise<SpotifyArtist[]> {
   const docs = await (await collection()).find({ memberId }).sort({ 'artist.name': 1 }).toArray()
   return docs.map((doc) => doc.artist)
 }
 
-/** Künstler merken; ist er bereits gemerkt, wird die Kopie aktualisiert. */
+/** Künstler speichern */
 export async function addFavorite(memberId: string, artist: SpotifyArtist): Promise<void> {
   await (await collection()).updateOne(
     { memberId, spotifyArtistId: artist.id },
@@ -24,7 +24,7 @@ export async function addFavorite(memberId: string, artist: SpotifyArtist): Prom
   )
 }
 
-/** Künstler nicht mehr merken; ohne Wirkung, wenn er nicht gemerkt ist. */
+/** Künstler nicht mehr speichern */
 export async function removeFavorite(memberId: string, spotifyArtistId: string): Promise<void> {
   await (await collection()).deleteOne({ memberId, spotifyArtistId })
 }

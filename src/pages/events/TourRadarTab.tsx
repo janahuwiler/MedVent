@@ -223,7 +223,7 @@ export function TourRadarTab() {
                 'Alle Lieblingskünstler stehen bereits links.'
               ) : (
                 <>
-                  Noch keine Lieblingskünstler. Merke sie dir im Bereich{' '}
+                  Noch keine Lieblingskünstler. Speichere sie im Bereich{' '}
                   <Link to="/musik" className="text-primary hover:underline">
                     Musik
                   </Link>{' '}

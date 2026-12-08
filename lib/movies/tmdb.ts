@@ -133,7 +133,7 @@ export async function nowPlaying(): Promise<Movie[]> {
   return toMovies(page.results.map((item) => ({ ...item, media_type: 'movie' as const })))
 }
 
-/** Einzelner Film oder Serie, z. B. zum Merken – null, wenn TMDB keinen Titel liefert. */
+/** Einzelner Film oder Serie, z. B. zum Speichern als Favorit – null, wenn TMDB keinen Titel liefert. */
 export async function getMovie(type: Movie['type'], id: number): Promise<Movie | null> {
   const raw = await tmdb<TmdbRawDetail>(type === 'serie' ? `/tv/${id}` : `/movie/${id}`)
   return normalizeDetail(raw, type)

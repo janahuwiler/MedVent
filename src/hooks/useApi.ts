@@ -12,7 +12,7 @@ export type ApiState<T> =
   | { status: 'success'; data: T }
   | { status: 'error'; error: string }
 
-/** Letzte abgeschlossene Anfrage, gemerkt mit ihrer Adresse */
+/** Letzte abgeschlossene Anfrage, als Favorit gespeichert mit ihrer Adresse */
 type Finished<T> = { path: string; state: ApiState<T> }
 
 export function useApi<T>(path: string | null): ApiState<T> {

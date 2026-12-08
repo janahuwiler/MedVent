@@ -9,14 +9,14 @@ async function collection() {
   return (await connectDb()).collection<EventFavoriteDoc>(COLLECTIONS.eventFavorites)
 }
 
-/** Gemerkte Events des Mitglieds, nach Datum sortiert */
+/** Gespeicherte Events des Mitglieds, nach Datum sortiert */
 export async function listFavorites(memberId: string): Promise<TmEvent[]> {
   // Ältere Einträge ohne Kopie werden ausgelassen
   const docs = await (await collection()).find({ memberId, event: { $exists: true } }).sort({ 'event.date': 1 }).toArray()
   return docs.map((doc) => doc.event)
 }
 
-/** Event merken; ist es bereits gemerkt, wird die Kopie aktualisiert. */
+/** Event als Favorit hinzufügen */
 export async function addFavorite(memberId: string, event: TmEvent): Promise<void> {
   await (await collection()).updateOne(
     { memberId, tmEventId: event.id },
@@ -25,7 +25,7 @@ export async function addFavorite(memberId: string, event: TmEvent): Promise<voi
   )
 }
 
-/** Event nicht mehr merken; ohne Wirkung, wenn es nicht gemerkt ist. */
+/** Event nicht mehr speichern */
 export async function removeFavorite(memberId: string, tmEventId: string): Promise<void> {
   await (await collection()).deleteOne({ memberId, tmEventId })
 }

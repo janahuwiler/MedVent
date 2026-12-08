@@ -143,7 +143,7 @@ export function DashboardPage() {
   const meState = useApi<SpotifyMe>('/api/spotify-me')
   const releasesState = useApi<{ results: SpotifyAlbum[] }>('/api/spotify?list=new-releases')
 
-  // Events: eigene gemerkte Events, nächste Events in der Schweiz und Konzerte der Top-Künstler
+  // Events: eigene gespeicherte Events, nächste Events in der Schweiz und Konzerte der Top-Künstler
   const myEventsState = useApi<{ results: TmEvent[] }>('/api/event-favorites')
   const eventsState = useApi<{ results: TmEvent[] }>('/api/ticketmaster')
 
@@ -174,7 +174,7 @@ export function DashboardPage() {
     tours?.flatMap(({ artist, dates }) => (dates && dates.length > 0 ? [{ artist, date: dates[0] }] : [])) ?? []
   const tourLoading = topArtists !== null && topArtists.length > 0 && tourState.status === 'loading'
 
-  // gemerkte Events, die noch kommen (nach Datum sortiert); ohne Datum zählen sie mit
+  // Als Favorit gespeicherte Events, die noch kommen (nach Datum sortiert); ohne Datum zählen sie mit
   const myEvents = results(myEventsState)?.filter((e) => !e.date || e.date >= todayIso) ?? null
   const nextMyEvent = myEvents?.find((e) => e.date) ?? myEvents?.[0]
 
@@ -214,7 +214,7 @@ export function DashboardPage() {
                 ? `${nextMyEvent.title} · ${formatEventDate(nextMyEvent.date, null)}`
                 : myEventsState.status === 'loading'
                   ? 'Lädt…'
-                  : 'Keine Events gemerkt'
+                  : 'Keine Events gespeichert'
             }
             icon={Heart}
             tone="favorite"

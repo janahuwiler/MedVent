@@ -4,7 +4,7 @@ import { COLLECTIONS, MEMBER_ID_PATTERN, type MovieDoc } from '../db/models.js'
 
 // Favoriten und Watchlist in der Datenbank
 //
-//   Favoriten   persönlich: favoriteOf enthält die IDs aller Mitglieder, die den Titel gemerkt haben
+//   Favoriten   persönlich: favoriteOf enthält die IDs aller Mitglieder, die den Titel gespeichert haben
 //   Watchlist   gemeinsam für alle, mit einer Stimme pro Mitglied (votes)
 //
 // Gespeichert wird eine Kopie des Films, damit die Anzeige ohne TMDB auskommt.

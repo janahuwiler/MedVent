@@ -30,14 +30,14 @@ describe('/api/artist-favorites', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
-  it('liefert die gemerkten Künstler ohne Spotify und speichert die Antwort nicht im CDN', async () => {
+  it('liefert die gespeicherten Künstler ohne Spotify und speichert die Antwort nicht im CDN', async () => {
     const res = await GET(new Request(URL_BASE))
     expect(await res.json()).toEqual({ results: [artist] })
     expect(res.headers.get('Cache-Control')).toBe('no-store')
     expect(getArtist).not.toHaveBeenCalled()
   })
 
-  it('merkt einen Künstler mit den Daten von Spotify, nicht mit jenen aus dem Browser', async () => {
+  it('speichert einen Künstler mit den Daten von Spotify, nicht mit jenen aus dem Browser', async () => {
     const res = await post(JSON.stringify({ spotifyArtistId: ID, name: 'Gefälscht' }))
     expect(await res.json()).toEqual(artist)
     expect(getArtist).toHaveBeenCalledWith(ID)
@@ -51,7 +51,7 @@ describe('/api/artist-favorites', () => {
   })
 
   it.each(['kein json', 'null', '{}', '{"spotifyArtistId":"zu-kurz"}', '{"spotifyArtistId":{"$ne":""}}'])(
-    'lehnt ungültige Eingaben beim Merken ab (%s)',
+    'lehnt ungültige Eingaben beim Speichern ab (%s)',
     async (body) => {
       expect((await post(body)).status).toBe(400)
       expect(getArtist).not.toHaveBeenCalled()
@@ -63,7 +63,7 @@ describe('/api/artist-favorites', () => {
     expect(removeFavorite).not.toHaveBeenCalled()
   })
 
-  it('merkt nichts, wenn Spotify den Künstler nicht kennt oder gestört ist', async () => {
+  it('speichert nichts, wenn Spotify den Künstler nicht kennt oder gestört ist', async () => {
     vi.mocked(getArtist).mockRejectedValue(new SourceError('spotify', 404, 'HTTP 404'))
     expect((await post(JSON.stringify({ spotifyArtistId: ID }))).status).toBe(404)
     vi.mocked(getArtist).mockRejectedValue(new SourceError('spotify', 500, 'HTTP 500'))

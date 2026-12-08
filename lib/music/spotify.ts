@@ -134,7 +134,7 @@ export async function newReleases(): Promise<SpotifyAlbum[]> {
   return (res.albums?.items ?? []).map(normalizeAlbum)
 }
 
-/** Einzelner Künstler, z. B. zum Merken als Favorit */
+/** Einzelner Künstler, z. B. zum Speichern als Favorit */
 export async function getArtist(id: string): Promise<SpotifyArtist> {
   return normalizeArtist(await spotify<RawArtist>(`/artists/${encodeURIComponent(id)}`))
 }

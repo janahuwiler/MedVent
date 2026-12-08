@@ -123,7 +123,7 @@ export function buildSeed(now = new Date()): SeedData {
     activities: [
       { type: 'movie_watchlist', memberId: anna.id, text: `hat ${dune.title} auf die Watchlist gesetzt`, createdAt: now },
       { type: 'movie_vote', memberId: ben.id, text: `hat für ${dune.title} gestimmt`, createdAt: now },
-      { type: 'event_favorite', memberId: anna.id, text: `hat ${concert.title} gemerkt`, createdAt: now },
+      { type: 'event_favorite', memberId: anna.id, text: `hat ${concert.title} als Favorit gespeichert`, createdAt: now },
     ],
   }
 }

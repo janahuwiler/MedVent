@@ -32,7 +32,7 @@ export function EventCard({
           <h2 className="text-sm leading-snug font-semibold">{event.title}</h2>
           {onToggleFavorite && (
             <FavoriteButton
-              label={`${event.title} merken`}
+              label={`${event.title} als Favorit speichern`}
               active={isFavorite}
               disabled={favoriteDisabled}
               onToggle={onToggleFavorite}

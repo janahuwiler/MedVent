@@ -45,7 +45,7 @@ export function ArtistCard({ artist }: { artist: SpotifyArtist }) {
       </div>
       {showHeart && (
         <FavoriteButton
-          label={`${artist.name} merken`}
+          label={`${artist.name} als Favorit speichern`}
           active={favorite}
           disabled={!artists}
           onToggle={() => void toggle(artist.id)}
