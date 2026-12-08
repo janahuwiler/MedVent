@@ -80,7 +80,7 @@ function NextVisit({ appointment, members }: { appointment: Appointment | null |
       </p>
       <ul aria-label="Wer kommt mit" className="mt-2 flex flex-wrap gap-1">
         {names.map((name) => (
-          <li key={name} className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-400">
+          <li key={name} className="rounded-full bg-success/15 px-2 py-0.5 text-xs text-success">
             {name}
           </li>
         ))}
@@ -108,11 +108,11 @@ function WatchlistTop({ top, memberCount }: { top: Ranked | null | undefined; me
         <p className="truncate text-base font-bold">{movie.title}</p>
         <p className="text-sm text-muted-foreground">{[movie.genre, movie.year !== '–' && movie.year].filter(Boolean).join(' · ')}</p>
         <p className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-          <span className="flex items-center gap-1 text-emerald-400">
+          <span className="flex items-center gap-1 text-success">
             <ThumbsUp size={11} aria-hidden="true" /> {ups} von {memberCount} dafür
           </span>
           {allUp && (
-            <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 font-medium text-emerald-400">
+            <span className="flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 font-medium text-success">
               <CheckCheck size={10} aria-hidden="true" /> Alle dafür!
             </span>
           )}
