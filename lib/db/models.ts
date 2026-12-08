@@ -6,7 +6,6 @@ import { ACTIVITY_TYPES, type ActivityType, type Movie, type SpotifyArtist, type
 // Datenbank: MONGODB_DB (siehe db.ts). Validierung in der DB: schema.ts. Eingabeprüfung: ../validation.ts.
 
 export const COLLECTIONS = {
-  settings: 'settings',
   members: 'members',
   movies: 'movies',
   appointments: 'appointments',
@@ -23,14 +22,6 @@ export type CollectionName = keyof typeof COLLECTIONS
 export const MEMBER_ID_PATTERN = '^[A-Za-z0-9_-]{1,64}$'
 
 export type { Vote }
-
-/** settings – genau ein Dokument mit _id "app": Profil und Benachrichtigungen */
-export type SettingsDoc = {
-  _id: 'app'
-  profile: { displayName: string; email: string; region: string }
-  notifications: { tour: boolean; kino: boolean; newData: boolean }
-  updatedAt: Date
-}
 
 /** members – Familienmitglieder mit persönlichem PIN (Profilauswahl nach dem Gruppen-Passwort) */
 export type MemberDoc = Member & {

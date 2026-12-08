@@ -17,20 +17,6 @@ const schema = (required: string[], properties: Document): Document => ({
 })
 
 export const VALIDATORS: Record<CollectionName, Document> = {
-  settings: schema(['_id', 'profile', 'notifications', 'updatedAt'], {
-    _id: { enum: ['app'] },
-    profile: {
-      bsonType: 'object',
-      required: ['displayName', 'email', 'region'],
-      properties: { displayName: str, email: str, region: str },
-    },
-    notifications: {
-      bsonType: 'object',
-      required: ['tour', 'kino', 'newData'],
-      properties: { tour: bool, kino: bool, newData: bool },
-    },
-    updatedAt: date,
-  }),
   members: schema(['id', 'name', 'pinHash', 'email', 'failedPinAttempts', 'pinLockedUntil', 'createdAt'], {
     id: memberId,
     name: { bsonType: 'string', minLength: 1, maxLength: 30 },
