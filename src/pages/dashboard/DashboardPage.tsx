@@ -7,7 +7,6 @@ import {
   Flame,
   Heart,
   LayoutDashboard,
-  MicVocal,
   Sparkles,
   ThumbsUp,
   Ticket,
