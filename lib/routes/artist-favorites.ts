@@ -5,13 +5,13 @@ import { logActivity } from '../activities/activities.js'
 import { getArtist } from '../music/spotify.js'
 import { artistSchema, validate } from '../validation.js'
 
-// Gemerkte Künstler des gewählten Profils
+// Gespeicherte Künstler des gewählten Profils
 //
 //   GET    /api/artist-favorites                                  → { results: SpotifyArtist[] }, alphabetisch
-//   POST   /api/artist-favorites   { "spotifyArtistId": "<id>" }  merken → SpotifyArtist
-//   DELETE /api/artist-favorites?spotifyArtistId=<id>             nicht mehr merken → { spotifyArtistId }
+//   POST   /api/artist-favorites   { "spotifyArtistId": "<id>" }  als Favorit speichern → SpotifyArtist
+//   DELETE /api/artist-favorites?spotifyArtistId=<id>             als Favorit entfernen → { spotifyArtistId }
 //
-// Beim Merken holt der Server den Künstler selbst bei Spotify und speichert eine Kopie.
+// Beim Speichern holt der Server den Künstler selbst bei Spotify und speichert eine Kopie.
 
 export async function GET(request: Request): Promise<Response> {
   try {
@@ -32,7 +32,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!memberId) return profileRequired()
     const artist = await getArtist(data.spotifyArtistId)
     await addFavorite(memberId, artist)
-    await logActivity(memberId, 'artist_favorite', `hat ${artist.name} zu den Lieblingskünstlern hinzugefügt`)
+    await logActivity(memberId, 'artist_favorite', `hat ${artist.name} als Favorit gespeichert`)
     return ok(artist)
   } catch (err) {
     return errorResponse(err)

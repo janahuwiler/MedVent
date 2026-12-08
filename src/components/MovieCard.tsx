@@ -20,7 +20,7 @@ function MovieActions({ movie }: { movie: Movie }) {
   return (
     <div className="-m-1.5 flex shrink-0">
       <FavoriteButton
-        label={`${movie.title} als Favorit merken`}
+        label={`${movie.title} als Favorit speichern`}
         active={isFavorite}
         disabled={loading}
         onToggle={() => void toggle(movie, 'favorite')}
@@ -52,7 +52,7 @@ export function MovieCard({ movie }: { movie: Movie }) {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="line-clamp-2 text-sm leading-snug font-semibold" title={movie.title}>
+          <h2 className="line-clamp-2 text-sm leading-snug font-semibold">
             {movie.title}
           </h2>
           <MovieActions movie={movie} />

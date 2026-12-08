@@ -1,9 +1,9 @@
 import { Heart } from 'lucide-react'
 
-// Herz zum Merken und Entfernen eines Favoriten – gleich auf allen Karten
+// Herz zum Speichern und Entfernen eines Favoriten – gleich auf allen Karten
 
 type FavoriteButtonProps = {
-  /** vorgelesener Name, z. B. «Bastille merken» */
+  /** vorgelesener Name, z. B. «Bastille als Favorit speichern» */
   label: string
   active: boolean
   /** z. B. solange die Favoriten laden */

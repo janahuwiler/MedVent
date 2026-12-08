@@ -4,7 +4,7 @@ import { ArtistCard, MUSIC_GRID_CLASS } from '../../components/MusicCard.tsx'
 import { EmptyState, LoadingLine } from '../../components/StatusMessage.tsx'
 import { useArtistFavorites } from '../../hooks/useArtistFavorites.ts'
 
-// Register «Favoriten» im Bereich Musik: gemerkte Künstler aus der Datenbank, alphabetisch
+// Register «Favoriten» im Bereich Musik: als Favorit gespeicherte Künstler aus der Datenbank, alphabetisch
 // Grundlage für den Tour-Radar bei den Events
 
 export function MusicFavoritesTab() {

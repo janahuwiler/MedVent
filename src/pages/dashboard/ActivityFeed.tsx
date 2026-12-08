@@ -12,8 +12,8 @@ import { Panel, PanelNote } from './DashboardParts.tsx'
 const STYLE: Record<ActivityType, { icon: LucideIcon; className: string }> = {
   movie_favorite: { icon: Heart, className: 'bg-favorite/15 text-favorite' },
   movie_watchlist: { icon: BookmarkPlus, className: 'bg-area-movies/15 text-area-movies' },
-  movie_vote: { icon: ThumbsUp, className: 'bg-emerald-500/15 text-emerald-400' },
-  appointment_created: { icon: Ticket, className: 'bg-emerald-500/15 text-emerald-400' },
+  movie_vote: { icon: ThumbsUp, className: 'bg-success/15 text-success' },
+  appointment_created: { icon: Ticket, className: 'bg-success/15 text-success' },
   event_favorite: { icon: CalendarHeart, className: 'bg-area-events/15 text-area-events' },
   artist_favorite: { icon: MicVocal, className: 'bg-area-music/15 text-area-music' },
 }

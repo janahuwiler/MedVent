@@ -102,7 +102,7 @@ export async function searchEvents({ keyword, city, from, to, category }: EventS
   return (page._embedded?.events ?? []).map(normalizeEvent) // ohne Treffer fehlt _embedded ganz
 }
 
-/** Einzelnes Event, z. B. zum Merken als Favorit */
+/** Einzelnes Event, z. B. zum Speichern als Favorit */
 export async function getEvent(id: string): Promise<TmEvent> {
   return normalizeEvent(await ticketmaster<TmRawEvent>(`/events/${encodeURIComponent(id)}.json`))
 }

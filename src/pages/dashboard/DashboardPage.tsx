@@ -80,7 +80,7 @@ function NextVisit({ appointment, members }: { appointment: Appointment | null |
       </p>
       <ul aria-label="Wer kommt mit" className="mt-2 flex flex-wrap gap-1">
         {names.map((name) => (
-          <li key={name} className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-400">
+          <li key={name} className="rounded-full bg-success/15 px-2 py-0.5 text-xs text-success">
             {name}
           </li>
         ))}
@@ -108,11 +108,11 @@ function WatchlistTop({ top, memberCount }: { top: Ranked | null | undefined; me
         <p className="truncate text-base font-bold">{movie.title}</p>
         <p className="text-sm text-muted-foreground">{[movie.genre, movie.year !== '–' && movie.year].filter(Boolean).join(' · ')}</p>
         <p className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-          <span className="flex items-center gap-1 text-emerald-400">
+          <span className="flex items-center gap-1 text-success">
             <ThumbsUp size={11} aria-hidden="true" /> {ups} von {memberCount} dafür
           </span>
           {allUp && (
-            <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 font-medium text-emerald-400">
+            <span className="flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 font-medium text-success">
               <CheckCheck size={10} aria-hidden="true" /> Alle dafür!
             </span>
           )}
@@ -143,7 +143,7 @@ export function DashboardPage() {
   const meState = useApi<SpotifyMe>('/api/spotify-me')
   const releasesState = useApi<{ results: SpotifyAlbum[] }>('/api/spotify?list=new-releases')
 
-  // Events: eigene gemerkte Events, nächste Events in der Schweiz und Konzerte der Top-Künstler
+  // Events: eigene gespeicherte Events, nächste Events in der Schweiz und Konzerte der Top-Künstler
   const myEventsState = useApi<{ results: TmEvent[] }>('/api/event-favorites')
   const eventsState = useApi<{ results: TmEvent[] }>('/api/ticketmaster')
 
@@ -174,7 +174,7 @@ export function DashboardPage() {
     tours?.flatMap(({ artist, dates }) => (dates && dates.length > 0 ? [{ artist, date: dates[0] }] : [])) ?? []
   const tourLoading = topArtists !== null && topArtists.length > 0 && tourState.status === 'loading'
 
-  // gemerkte Events, die noch kommen (nach Datum sortiert); ohne Datum zählen sie mit
+  // Als Favorit gespeicherte Events, die noch kommen (nach Datum sortiert); ohne Datum zählen sie mit
   const myEvents = results(myEventsState)?.filter((e) => !e.date || e.date >= todayIso) ?? null
   const nextMyEvent = myEvents?.find((e) => e.date) ?? myEvents?.[0]
 
@@ -214,7 +214,7 @@ export function DashboardPage() {
                 ? `${nextMyEvent.title} · ${formatEventDate(nextMyEvent.date, null)}`
                 : myEventsState.status === 'loading'
                   ? 'Lädt…'
-                  : 'Keine Events gemerkt'
+                  : 'Keine Events gespeichert'
             }
             icon={Heart}
             tone="favorite"

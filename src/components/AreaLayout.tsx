@@ -48,7 +48,6 @@ export function AreaLayout({ title, subtitle, icon: Icon, colorClass, borderClas
               key={path}
               to={path}
               end
-              title={label}
               className={({ isActive }) =>
                 `flex flex-1 items-center justify-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors sm:flex-none sm:shrink-0 ${
                   isActive ? `${borderClass} text-foreground` : 'border-transparent text-muted-foreground hover:text-foreground'

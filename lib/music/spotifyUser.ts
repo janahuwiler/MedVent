@@ -65,7 +65,7 @@ export function refreshTokens(refreshToken: string): Promise<UserTokens> {
 
 /**
  * Meistgehörte Künstler: zuerst die letzten vier Wochen, ergänzt um die letzten sechs Monate.
- * So zählen auch Künstler, die man zurzeit oft hört, ohne sie bewusst als Favorit zu merken.
+ * So zählen auch Künstler, die man zurzeit oft hört, ohne sie bewusst als Favorit zu speichern.
  */
 export async function topArtists(accessToken: string): Promise<SpotifyArtist[]> {
   const load = async (timeRange: 'short_term' | 'medium_term') => {

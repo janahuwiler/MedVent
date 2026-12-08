@@ -10,12 +10,6 @@ const now = new Date()
 
 // Je ein gültiges Beispiel pro Collection
 const examples: Record<CollectionName, Record<string, unknown>> = {
-  settings: {
-    _id: 'app',
-    profile: { displayName: 'Anna', email: 'anna@example.com', region: 'Schweiz' },
-    notifications: { tour: true, kino: true, newData: false },
-    updatedAt: now,
-  },
   members: {
     id: 'm1',
     name: 'Anna',

@@ -34,7 +34,7 @@ function DateRow({ date }: { date: TourDate }) {
       </span>
       <span className="flex min-w-0 flex-1 items-center gap-1.5">
         <MapPin size={12} aria-hidden="true" className="shrink-0" />
-        <span className="truncate" title={place}>
+        <span className="truncate">
           {place}
         </span>
       </span>
@@ -223,7 +223,7 @@ export function TourRadarTab() {
                 'Alle Lieblingskünstler stehen bereits links.'
               ) : (
                 <>
-                  Noch keine Lieblingskünstler. Merke sie dir im Bereich{' '}
+                  Noch keine Lieblingskünstler. Speichere sie im Bereich{' '}
                   <Link to="/musik" className="text-primary hover:underline">
                     Musik
                   </Link>{' '}

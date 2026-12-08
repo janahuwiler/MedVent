@@ -25,7 +25,7 @@ describe('GET /api/spotify-auth', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
-  it('leitet zur Anmeldung bei Spotify weiter und merkt sich den Zufallswert', async () => {
+  it('leitet zur Anmeldung bei Spotify weiter und speichert den Zufallswert', async () => {
     const res = await call('?action=login')
     expect(res.status).toBe(302)
     const location = res.headers.get('Location') ?? ''

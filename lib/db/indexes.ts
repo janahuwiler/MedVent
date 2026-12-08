@@ -7,8 +7,6 @@ import type { CollectionName } from './models.js'
 export type IndexDefinition = { key: IndexSpecification; options: CreateIndexesOptions & { name: string } }
 
 export const INDEXES: Record<CollectionName, IndexDefinition[]> = {
-  // nur ein Dokument mit _id "app" – der Standard-Index auf _id genügt
-  settings: [],
   // Profil über die feste ID finden;
   members: [
     { key: { id: 1 }, options: { unique: true, name: 'id_unique' } },

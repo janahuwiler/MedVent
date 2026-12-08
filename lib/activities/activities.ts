@@ -4,13 +4,13 @@ import { type ActivityDoc, COLLECTIONS } from '../db/models.js'
 
 // Verlauf fürs Dashboard
 //
-// Gemeinsames (Watchlist, Stimmen, Kinobesuche) sehen alle, gemerkte Favoriten nur die Person selbst.
+// Gemeinsames (Watchlist, Stimmen, Kinobesuche) sehen alle, gespeicherte Favoriten nur die Person selbst.
 
 /** Aktivitäten, die alle Mitglieder sehen */
-export const SHARED_TYPES: ActivityType[] = ['movie_watchlist', 'movie_vote', 'appointment_created']
+const SHARED_TYPES: ActivityType[] = ['movie_watchlist', 'movie_vote', 'appointment_created']
 
 /** so viele Einträge zeigt das Dashboard */
-export const RECENT_LIMIT = 8
+const RECENT_LIMIT = 8
 
 async function collection() {
   return (await connectDb()).collection<ActivityDoc>(COLLECTIONS.activities)

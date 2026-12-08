@@ -28,7 +28,7 @@ describe('/api/movies', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
-  it('liefert die gemerkten Filme ohne TMDB und speichert die Antwort nicht im CDN', async () => {
+  it('liefert die gespeicherten Filme ohne TMDB und speichert die Antwort nicht im CDN', async () => {
     const tracked = { movie, isFavorite: true, isWatchlist: false, votes: {} }
     vi.mocked(listTracked).mockResolvedValue([tracked])
     const res = await GET(new Request('https://medvent.test/api/movies'))
@@ -65,7 +65,7 @@ describe('/api/movies', () => {
     expect(removeFromList).not.toHaveBeenCalled()
   })
 
-  it('merkt nichts, wenn TMDB den Film nicht kennt oder gestört ist', async () => {
+  it('speichert nichts, wenn TMDB den Film nicht kennt oder gestört ist', async () => {
     vi.mocked(getMovie).mockResolvedValue(null)
     expect((await put(input)).status).toBe(404)
     vi.mocked(getMovie).mockRejectedValue(new SourceError('tmdb', 404, 'HTTP 404'))

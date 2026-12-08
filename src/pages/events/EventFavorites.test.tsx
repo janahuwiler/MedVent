@@ -17,7 +17,7 @@ const event = (id: string, title: string): TmEvent => ({
 const BASTILLE = event('e1', 'Bastille')
 const MUSE = event('e2', 'Muse')
 
-/** Antwortet wie die Functions: gemerkte Events aus der Datenbank, Suchtreffer von Ticketmaster */
+/** Antwortet wie die Functions: gespeicherte Events aus der Datenbank, Suchtreffer von Ticketmaster */
 function stubApi(favorites: TmEvent[], found: TmEvent[], { saveStatus = 200, loadStatus = 200 } = {}) {
   const fetchMock = vi.fn(async (path: string, init?: RequestInit) => {
     if (!path.startsWith('/api/event-favorites')) return Response.json({ results: found })
@@ -33,7 +33,7 @@ function stubApi(favorites: TmEvent[], found: TmEvent[], { saveStatus = 200, loa
   return fetchMock
 }
 
-const heartNow = (title: string) => screen.getByRole<HTMLButtonElement>('button', { name: `${title} merken` })
+const heartNow = (title: string) => screen.getByRole<HTMLButtonElement>('button', { name: `${title} als Favorit speichern` })
 const pressed = (title: string) => heartNow(title).getAttribute('aria-pressed')
 
 /** Herz, sobald die Favoriten geladen sind */
@@ -51,7 +51,7 @@ describe('Event-Favoriten', () => {
   })
 
   describe('in der Suche', () => {
-    it('zeigt, welche Events gemerkt sind', async () => {
+    it('zeigt, welche Events gespeichert sind', async () => {
       stubApi([BASTILLE], [BASTILLE, MUSE])
       renderApp('/events')
       await heart('Bastille')
@@ -78,7 +78,7 @@ describe('Event-Favoriten', () => {
       expect(pressed('Bastille')).toBe('true')
     })
 
-    it('merkt mehrere Events kurz nacheinander und schickt dabei nur die IDs', async () => {
+    it('speichert mehrere Events kurz nacheinander und schickt dabei nur die IDs', async () => {
       const fetchMock = stubApi([], [BASTILLE, MUSE])
       renderApp('/events')
       fireEvent.click(await heart('Bastille'))
@@ -89,7 +89,7 @@ describe('Event-Favoriten', () => {
       expect(bodies).toEqual(['{"tmEventId":"e1"}', '{"tmEventId":"e2"}'])
     })
 
-    it('entfernt ein gemerktes Event', async () => {
+    it('entfernt ein gespeichertes Event', async () => {
       const fetchMock = stubApi([BASTILLE], [BASTILLE])
       renderApp('/events')
       fireEvent.click(await heart('Bastille'))
@@ -113,7 +113,7 @@ describe('Event-Favoriten', () => {
       renderApp('/events')
       expect(await screen.findByRole('heading', { name: 'Bastille' })).toBeDefined()
       expect((await screen.findByRole('alert')).textContent).toContain('Datenbank nicht erreichbar')
-      expect(screen.queryByRole('button', { name: /merken/ })).toBeNull()
+      expect(screen.queryByRole('button', { name: /als Favorit speichern/ })).toBeNull()
     })
   })
 
@@ -136,7 +136,7 @@ describe('Event-Favoriten', () => {
   describe('Zähler am Register', () => {
     const tab = (name: string) => screen.findByRole('link', { name })
 
-    it('zeigt die Anzahl und zählt beim Merken und Entfernen mit', async () => {
+    it('zeigt die Anzahl und zählt beim Speichern und Entfernen mit', async () => {
       stubApi([MUSE], [BASTILLE, MUSE])
       renderApp('/events')
       expect(await tab('Favoriten 1')).toBeDefined()
@@ -155,7 +155,7 @@ describe('Event-Favoriten', () => {
   })
 
   describe('im Register Favoriten', () => {
-    it('zeigt die gemerkten Events aus der Datenbank, ohne Ticketmaster abzufragen', async () => {
+    it('zeigt die gespeicherten Events aus der Datenbank, ohne Ticketmaster abzufragen', async () => {
       const fetchMock = stubApi([BASTILLE, MUSE], [])
       renderApp('/events/favoriten')
       expect(await screen.findByRole('heading', { name: 'Bastille' })).toBeDefined()
@@ -176,7 +176,7 @@ describe('Event-Favoriten', () => {
     it('entfernt die Karte, ohne neu zu laden', async () => {
       const fetchMock = stubApi([BASTILLE, MUSE], [])
       renderApp('/events/favoriten')
-      fireEvent.click(await screen.findByRole('button', { name: 'Bastille merken' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Bastille als Favorit speichern' }))
       expect(await screen.findByText('1 gespeichert')).toBeDefined()
       expect(screen.queryByRole('heading', { name: 'Bastille' })).toBeNull()
       expect(fetchMock.mock.calls.filter(([, init]) => !init?.method)).toHaveLength(1)

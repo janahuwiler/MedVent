@@ -5,13 +5,13 @@ import { getEvent } from '../events/ticketmaster.js'
 import { badRequest, errorResponse, ok } from '../http.js'
 import { eventSchema, validate } from '../validation.js'
 
-// Gemerkte Events des gewählten Profils
+// Gespeicherte Events des gewählten Profils
 //
 //   GET    /api/event-favorites                             → { results: TmEvent[] }, nach Datum
-//   POST   /api/event-favorites   { "tmEventId": "<id>" }   merken → TmEvent
-//   DELETE /api/event-favorites?tmEventId=<id>              nicht mehr merken → { tmEventId }
+//   POST   /api/event-favorites   { "tmEventId": "<id>" }   als Favorit speichern → TmEvent
+//   DELETE /api/event-favorites?tmEventId=<id>              als Favorit entfernen → { tmEventId }
 //
-// Beim Merken holt der Server das Event selbst bei Ticketmaster und speichert eine Kopie.
+// Beim Favorit setzen holt der Server das Event selbst bei Ticketmaster und speichert eine Kopie.
 // So gelangen keine ungeprüften Daten aus dem Browser in die Datenbank.
 
 export async function GET(request: Request): Promise<Response> {
@@ -33,7 +33,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!memberId) return profileRequired()
     const event = await getEvent(data.tmEventId)
     await addFavorite(memberId, event)
-    await logActivity(memberId, 'event_favorite', `hat ${event.title} gemerkt`)
+    await logActivity(memberId, 'event_favorite', `hat ${event.title} als Favorit gespeichert`)
     return ok(event)
   } catch (err) {
     return errorResponse(err)

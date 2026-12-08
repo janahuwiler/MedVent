@@ -8,7 +8,6 @@ import type {
   EventFavoriteDoc,
   MemberDoc,
   MovieDoc,
-  SettingsDoc,
 } from './models.js'
 
 // Testdaten – keine echten Personendaten.
@@ -19,7 +18,6 @@ import type {
 export const SEED_PIN = '1234'
 
 export type SeedData = {
-  settings: SettingsDoc[]
   members: MemberDoc[]
   movies: MovieDoc[]
   appointments: AppointmentDoc[]
@@ -57,14 +55,6 @@ export function buildSeed(now = new Date()): SeedData {
   }
 
   return {
-    settings: [
-      {
-        _id: 'app',
-        profile: { displayName: 'Anna Test', email: 'anna@example.com', region: 'Schweiz' },
-        notifications: { tour: true, kino: true, newData: false },
-        updatedAt: now,
-      },
-    ],
     members: [anna, ben, clara].map((member) => ({
       ...member,
       pinHash: hashPin(SEED_PIN),
@@ -123,7 +113,7 @@ export function buildSeed(now = new Date()): SeedData {
     activities: [
       { type: 'movie_watchlist', memberId: anna.id, text: `hat ${dune.title} auf die Watchlist gesetzt`, createdAt: now },
       { type: 'movie_vote', memberId: ben.id, text: `hat für ${dune.title} gestimmt`, createdAt: now },
-      { type: 'event_favorite', memberId: anna.id, text: `hat ${concert.title} gemerkt`, createdAt: now },
+      { type: 'event_favorite', memberId: anna.id, text: `hat ${concert.title} als Favorit gespeichert`, createdAt: now },
     ],
   }
 }

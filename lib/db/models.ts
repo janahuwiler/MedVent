@@ -6,7 +6,6 @@ import { ACTIVITY_TYPES, type ActivityType, type Movie, type SpotifyArtist, type
 // Datenbank: MONGODB_DB (siehe db.ts). Validierung in der DB: schema.ts. Eingabeprüfung: ../validation.ts.
 
 export const COLLECTIONS = {
-  settings: 'settings',
   members: 'members',
   movies: 'movies',
   appointments: 'appointments',
@@ -24,14 +23,6 @@ export const MEMBER_ID_PATTERN = '^[A-Za-z0-9_-]{1,64}$'
 
 export type { Vote }
 
-/** settings – genau ein Dokument mit _id "app": Profil und Benachrichtigungen */
-export type SettingsDoc = {
-  _id: 'app'
-  profile: { displayName: string; email: string; region: string }
-  notifications: { tour: boolean; kino: boolean; newData: boolean }
-  updatedAt: Date
-}
-
 /** members – Familienmitglieder mit persönlichem PIN (Profilauswahl nach dem Gruppen-Passwort) */
 export type MemberDoc = Member & {
   _id?: ObjectId
@@ -47,8 +38,8 @@ export type MovieDoc = {
   _id?: ObjectId
   tmdbId: number
   type: Movie['type']
-  movie: Movie // Kopie vom Zeitpunkt des Merkens
-  favoriteOf: string[] // Member.id aller, die den Titel als Favorit gemerkt haben
+  movie: Movie // Kopie vom Zeitpunkt des Speicherns
+  favoriteOf: string[] // Member.id aller, die den Titel als Favorit gespeichert haben
   isWatchlist: boolean // gemeinsam für alle
   votes: Record<string, Vote | null> // Schlüssel = Member.id
   updatedAt: Date
@@ -65,16 +56,16 @@ export type AppointmentDoc = {
   memberIds: string[] // Member.id der Teilnehmenden
 }
 
-/** eventFavorites – gemerkte Ticketmaster-Events, pro Mitglied */
+/** eventFavorites – gespeicherte Ticketmaster-Events, pro Mitglied */
 export type EventFavoriteDoc = {
   _id?: ObjectId
   memberId: string // Member.id
   tmEventId: string // pro Mitglied eindeutig (Index memberId_tmEventId_unique)
-  event: TmEvent // Kopie vom Zeitpunkt des Merkens
+  event: TmEvent // Kopie vom Zeitpunkt des Speicherns
   addedAt: Date
 }
 
-/** artistFavorites – gemerkte Spotify-Künstler pro Mitglied, Grundlage für den Tour-Radar */
+/** artistFavorites – gespeicherte Spotify-Künstler pro Mitglied, Grundlage für den Tour-Radar */
 export type ArtistFavoriteDoc = {
   _id?: ObjectId
   memberId: string // Member.id

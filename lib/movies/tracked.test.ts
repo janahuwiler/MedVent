@@ -35,7 +35,7 @@ describe('Favoriten und Watchlist', () => {
     expect(cursor.sort).toHaveBeenCalledWith({ updatedAt: -1 })
   })
 
-  it('merkt einen Favoriten nur für das eigene Profil', async () => {
+  it('speichert einen Favoriten nur für das eigene Profil', async () => {
     await addToList(movie, 'favorite', 'm-anna')
     expect(collection.updateOne).toHaveBeenCalledWith(
       { tmdbId: 10, type: 'film' },

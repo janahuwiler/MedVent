@@ -29,7 +29,7 @@ describe('/api/event-favorites', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
-  it('liefert die gemerkten Events ohne Ticketmaster und speichert die Antwort nicht im CDN', async () => {
+  it('liefert die gespeicherten Events ohne Ticketmaster und speichert die Antwort nicht im CDN', async () => {
     const res = await GET(new Request(URL_BASE))
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ results: [event] })
@@ -37,7 +37,7 @@ describe('/api/event-favorites', () => {
     expect(getEvent).not.toHaveBeenCalled()
   })
 
-  it('merkt ein Event mit den Daten von Ticketmaster, nicht mit jenen aus dem Browser', async () => {
+  it('speichert ein Event mit den Daten von Ticketmaster, nicht mit jenen aus dem Browser', async () => {
     const res = await post('{"tmEventId":"e1","title":"Gefälscht","url":"javascript:alert(1)"}')
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual(event)
@@ -52,7 +52,7 @@ describe('/api/event-favorites', () => {
   })
 
   it.each(['kein json', 'null', '{}', '{"tmEventId":{"$ne":""}}', '{"tmEventId":"../x"}'])(
-    'lehnt ungültige Eingaben beim Merken ab (%s)',
+    'lehnt ungültige Eingaben beim Speichern ab (%s)',
     async (body) => {
       expect((await post(body)).status).toBe(400)
       expect(getEvent).not.toHaveBeenCalled()
@@ -65,7 +65,7 @@ describe('/api/event-favorites', () => {
     expect(removeFavorite).not.toHaveBeenCalled()
   })
 
-  it('merkt nichts, wenn Ticketmaster das Event nicht kennt oder gestört ist', async () => {
+  it('speichert nichts, wenn Ticketmaster das Event nicht kennt oder gestört ist', async () => {
     vi.mocked(getEvent).mockRejectedValue(new SourceError('ticketmaster', 404, 'HTTP 404'))
     expect((await post('{"tmEventId":"e1"}')).status).toBe(404)
     vi.mocked(getEvent).mockRejectedValue(new SourceError('ticketmaster', 500, 'HTTP 500'))

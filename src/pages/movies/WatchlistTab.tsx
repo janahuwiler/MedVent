@@ -14,7 +14,7 @@ import { useTrackedMovies } from '../../hooks/useTrackedMovies.ts'
 // «Alle dafür!» erscheint, sobald jedes Mitglied dafür gestimmt hat.
 
 const VOTE_STYLE: Record<Vote, { icon: typeof ThumbsUp; label: string; active: string }> = {
-  up: { icon: ThumbsUp, label: 'dafür', active: 'bg-emerald-500/20 text-emerald-400' },
+  up: { icon: ThumbsUp, label: 'dafür', active: 'bg-success/20 text-success' },
   down: { icon: ThumbsDown, label: 'dagegen', active: 'bg-red-500/20 text-red-400' },
 }
 
@@ -46,7 +46,7 @@ function WatchlistItem({ movie, members }: { movie: Movie; members: Member[] }) 
   const details = [movie.genre, movie.type === 'serie' ? 'Serie' : 'Film', movie.year !== '–' && movie.year].filter(Boolean)
 
   return (
-    <article className={`overflow-hidden rounded-xl border bg-card ${allUp ? 'border-emerald-500/40' : 'border-border'}`}>
+    <article className={`overflow-hidden rounded-xl border bg-card ${allUp ? 'border-success/40' : 'border-border'}`}>
       <div className="flex items-center gap-3 px-4 py-3">
         <CoverImage
           src={movie.posterPath ? TMDB_POSTER_BASE + movie.posterPath : null}
@@ -59,7 +59,7 @@ function WatchlistItem({ movie, members }: { movie: Movie; members: Member[] }) 
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h2 className="text-sm font-semibold">{movie.title}</h2>
             {allUp && (
-              <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-400">
+              <span className="flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-xs font-medium text-success">
                 <CheckCheck size={10} aria-hidden="true" /> Alle dafür!
               </span>
             )}
@@ -67,7 +67,7 @@ function WatchlistItem({ movie, members }: { movie: Movie; members: Member[] }) 
           <p className="text-xs text-muted-foreground">{details.join(' · ')}</p>
         </div>
         <div className="flex shrink-0 items-center gap-3 text-xs">
-          <span className="flex items-center gap-1 text-emerald-400">
+          <span className="flex items-center gap-1 text-success">
             {ups} <ThumbsUp size={12} aria-hidden="true" />
             <span className="sr-only">dafür</span>
           </span>

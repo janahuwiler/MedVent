@@ -53,23 +53,23 @@ describe('Film-Favoriten und Watchlist', () => {
     vi.unstubAllGlobals()
   })
 
-  it('zeigt in der Suche, was gemerkt ist, und unterscheidet Film und Serie mit gleicher ID', async () => {
+  it('zeigt in der Suche, was gespeichert ist, und unterscheidet Film und Serie mit gleicher ID', async () => {
     stubApi([favorite(DUNE)], [DUNE, SHOGUN])
     renderApp('/filme')
-    await button('Dune als Favorit merken')
-    expect(pressed('Dune als Favorit merken')).toBe('true')
+    await button('Dune als Favorit speichern')
+    expect(pressed('Dune als Favorit speichern')).toBe('true')
     expect(pressed('Dune auf die Watchlist')).toBe('false')
-    expect(pressed('Shōgun als Favorit merken')).toBe('false')
+    expect(pressed('Shōgun als Favorit speichern')).toBe('false')
   })
 
-  it('merkt einen Film auf beiden Listen und zählt an den Registern mit', async () => {
+  it('speichert einen Film auf beiden Listen und zählt an den Registern mit', async () => {
     const fetchMock = stubApi([], [DUNE])
     renderApp('/filme')
-    fireEvent.click(await button('Dune als Favorit merken'))
+    fireEvent.click(await button('Dune als Favorit speichern'))
     expect(await tab('Favoriten 1')).toBeDefined()
     fireEvent.click(buttonNow('Dune auf die Watchlist'))
     expect(await tab('Watchlist 1')).toBeDefined()
-    expect(pressed('Dune als Favorit merken')).toBe('true')
+    expect(pressed('Dune als Favorit speichern')).toBe('true')
     expect(saves(fetchMock)).toEqual([
       { tmdbId: 10, type: 'film', list: 'favorite', active: true },
       { tmdbId: 10, type: 'film', list: 'watchlist', active: true },
@@ -79,8 +79,8 @@ describe('Film-Favoriten und Watchlist', () => {
   it('nimmt einen Film von einer Liste und lässt ihn auf der anderen', async () => {
     const fetchMock = stubApi([{ movie: DUNE, isFavorite: true, isWatchlist: true, votes: {} }], [DUNE])
     renderApp('/filme')
-    fireEvent.click(await button('Dune als Favorit merken'))
-    await waitFor(() => expect(pressed('Dune als Favorit merken')).toBe('false'))
+    fireEvent.click(await button('Dune als Favorit speichern'))
+    await waitFor(() => expect(pressed('Dune als Favorit speichern')).toBe('false'))
     expect(pressed('Dune auf die Watchlist')).toBe('true')
     expect(saves(fetchMock)).toEqual([{ tmdbId: 10, type: 'film', list: 'favorite', active: false }])
   })
@@ -88,10 +88,10 @@ describe('Film-Favoriten und Watchlist', () => {
   it('lädt die Listen einmal und zeigt sie beim Registerwechsel sofort', async () => {
     const fetchMock = stubApi([favorite(ALIEN)], [DUNE])
     renderApp('/filme')
-    fireEvent.click(await button('Dune als Favorit merken'))
+    fireEvent.click(await button('Dune als Favorit speichern'))
     fireEvent.click(await tab('Favoriten 2'))
 
-    // ohne Warten: nichts wird nachgeladen; zuletzt gemerkte zuerst
+    // ohne Warten: nichts wird nachgeladen; zuletzt gespeicherte zuerst
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Deine Film-Favoriten',
       'Dune',
@@ -104,7 +104,7 @@ describe('Film-Favoriten und Watchlist', () => {
     stubApi([favorite(DUNE), favorite(ALIEN)], [])
     renderApp('/filme/favoriten')
     expect(await screen.findByText('2 gespeichert')).toBeDefined()
-    fireEvent.click(buttonNow('Dune als Favorit merken'))
+    fireEvent.click(buttonNow('Dune als Favorit speichern'))
     expect(await screen.findByText('1 gespeichert')).toBeDefined()
     expect(screen.queryByRole('heading', { name: 'Dune' })).toBeNull()
   })
@@ -128,9 +128,9 @@ describe('Film-Favoriten und Watchlist', () => {
   it('lässt alles unverändert, wenn das Speichern fehlschlägt', async () => {
     stubApi([], [DUNE], { saveStatus: 503 })
     renderApp('/filme')
-    fireEvent.click(await button('Dune als Favorit merken'))
+    fireEvent.click(await button('Dune als Favorit speichern'))
     expect((await screen.findByRole('alert')).textContent).toContain('nicht gespeichert')
-    expect(pressed('Dune als Favorit merken')).toBe('false')
+    expect(pressed('Dune als Favorit speichern')).toBe('false')
   })
 
   it('zeigt die Suche auch ohne Datenbank, dann ohne Herz und Lesezeichen', async () => {

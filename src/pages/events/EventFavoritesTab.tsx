@@ -4,7 +4,7 @@ import { ListHeader } from '../../components/ListHeader.tsx'
 import { EmptyState, ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
 import { useEventFavorites } from '../../hooks/useEventFavorites.ts'
 
-// Register «Favoriten» im Bereich Events: gemerkte Events aus der Datenbank, nach Datum sortiert
+// Register «Favoriten» im Bereich Events: als Favorit gespeicherte Events aus der Datenbank, nach Datum sortiert
 
 export function EventFavoritesTab() {
   const { events, error, toggle } = useEventFavorites()
@@ -27,7 +27,7 @@ export function EventFavoritesTab() {
       )}
       {!events && !error && <LoadingLine>Lade Favoriten…</LoadingLine>}
       {events?.length === 0 && (
-        <EmptyState>Noch keine Favoriten. Merke dir Events im Register «Veranstaltungen» mit dem Herz.</EmptyState>
+        <EmptyState>Noch keine Favoriten. Speichere Events im Register «Veranstaltungen» mit dem Herz als Favorit.</EmptyState>
       )}
 
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
