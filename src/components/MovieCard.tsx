@@ -52,7 +52,7 @@ export function MovieCard({ movie }: { movie: Movie }) {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="line-clamp-2 text-sm leading-snug font-semibold" title={movie.title}>
+          <h2 className="line-clamp-2 text-sm leading-snug font-semibold">
             {movie.title}
           </h2>
           <MovieActions movie={movie} />

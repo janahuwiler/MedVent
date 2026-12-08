@@ -34,7 +34,7 @@ function DateRow({ date }: { date: TourDate }) {
       </span>
       <span className="flex min-w-0 flex-1 items-center gap-1.5">
         <MapPin size={12} aria-hidden="true" className="shrink-0" />
-        <span className="truncate" title={place}>
+        <span className="truncate">
           {place}
         </span>
       </span>

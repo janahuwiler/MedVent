@@ -10,7 +10,7 @@ import { FavoriteButton } from './FavoriteButton.tsx'
 /** Name als Link zu Spotify; ohne Adresse nur Text */
 function Title({ text, url }: { text: string; url: string }) {
   const title = (
-    <h3 className="truncate text-sm font-semibold" title={text}>
+    <h3 className="truncate text-sm font-semibold">
       {text}
     </h3>
   )
