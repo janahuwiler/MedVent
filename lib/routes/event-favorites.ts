@@ -1,5 +1,6 @@
 import { currentMemberId, profileRequired } from '../auth/currentMember.js'
 import { addFavorite, listFavorites, removeFavorite } from '../events/favorites.js'
+import { logActivity } from '../activities/activities.js'
 import { getEvent } from '../events/ticketmaster.js'
 import { badRequest, errorResponse, ok } from '../http.js'
 import { eventSchema, validate } from '../validation.js'
@@ -32,6 +33,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!memberId) return profileRequired()
     const event = await getEvent(data.tmEventId)
     await addFavorite(memberId, event)
+    await logActivity(memberId, 'event_favorite', `hat ${event.title} gemerkt`)
     return ok(event)
   } catch (err) {
     return errorResponse(err)

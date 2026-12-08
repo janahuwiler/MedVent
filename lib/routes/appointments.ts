@@ -1,3 +1,5 @@
+import { logActivity } from '../activities/activities.js'
+import { currentMemberId, profileRequired } from '../auth/currentMember.js'
 import { listMembers } from '../auth/members.js'
 import { badRequest, errorResponse, notFound, ok } from '../http.js'
 import { createAppointment, listUpcoming, removeAppointment, todayInSwitzerland } from '../movies/appointments.js'
@@ -29,12 +31,17 @@ export async function POST(request: Request): Promise<Response> {
   if (date < todayInSwitzerland()) return badRequest('Das Datum liegt in der Vergangenheit')
 
   try {
+    const memberId = await currentMemberId(request)
+    if (!memberId) return profileRequired()
     const known = new Set((await listMembers()).map((m) => m.id))
     if (!memberIds.every((id) => known.has(id))) return badRequest('Unbekanntes Mitglied')
 
     const movie = await getMovie('film', tmdbId)
     if (!movie) return notFound()
-    return ok(await createAppointment({ movieId: movie.id, movieTitle: movie.title, cinema, date, time, memberIds }))
+    const appointment = await createAppointment({ movieId: movie.id, movieTitle: movie.title, cinema, date, time, memberIds })
+    const day = date.split('-').reverse().join('.')
+    await logActivity(memberId, 'appointment_created', `hat ${movie.title} im ${cinema} am ${day} geplant`)
+    return ok(appointment)
   } catch (err) {
     return errorResponse(err)
   }

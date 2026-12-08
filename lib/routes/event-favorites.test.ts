@@ -7,6 +7,7 @@ import { SourceError } from '../http.js'
 import type { TmEvent } from '../../shared/media.js'
 import { DELETE, GET, POST } from './event-favorites.js'
 
+vi.mock('../activities/activities.js', () => ({ logActivity: vi.fn() }))
 vi.mock('../auth/currentMember.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../auth/currentMember.js')>()),
   currentMemberId: vi.fn(),

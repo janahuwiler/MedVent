@@ -7,6 +7,7 @@ import { addToList, listTracked, removeFromList } from '../movies/tracked.js'
 import type { Movie } from '../../shared/media.js'
 import { GET, PUT } from './movies.js'
 
+vi.mock('../activities/activities.js', () => ({ logActivity: vi.fn() }))
 vi.mock('../auth/currentMember.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../auth/currentMember.js')>()),
   currentMemberId: vi.fn(),

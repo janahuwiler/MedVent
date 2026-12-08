@@ -1,6 +1,7 @@
 import { currentMemberId, profileRequired } from '../auth/currentMember.js'
 import { badRequest, errorResponse, ok } from '../http.js'
 import { addFavorite, listFavorites, removeFavorite } from '../music/favorites.js'
+import { logActivity } from '../activities/activities.js'
 import { getArtist } from '../music/spotify.js'
 import { artistSchema, validate } from '../validation.js'
 
@@ -31,6 +32,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!memberId) return profileRequired()
     const artist = await getArtist(data.spotifyArtistId)
     await addFavorite(memberId, artist)
+    await logActivity(memberId, 'artist_favorite', `hat ${artist.name} zu den Lieblingskünstlern hinzugefügt`)
     return ok(artist)
   } catch (err) {
     return errorResponse(err)

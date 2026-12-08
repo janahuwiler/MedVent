@@ -7,6 +7,7 @@ import { getArtist } from '../music/spotify.js'
 import type { SpotifyArtist } from '../../shared/media.js'
 import { DELETE, GET, POST } from './artist-favorites.js'
 
+vi.mock('../activities/activities.js', () => ({ logActivity: vi.fn() }))
 vi.mock('../auth/currentMember.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../auth/currentMember.js')>()),
   currentMemberId: vi.fn(),

@@ -1,5 +1,6 @@
 import { currentMemberId, profileRequired } from '../auth/currentMember.js'
 import { badRequest, errorResponse, notFound, ok } from '../http.js'
+import { logActivity } from '../activities/activities.js'
 import { getMovie } from '../movies/tmdb.js'
 import { addToList, listTracked, removeFromList } from '../movies/tracked.js'
 import { movieListSchema, validate } from '../validation.js'
@@ -37,6 +38,8 @@ export async function PUT(request: Request): Promise<Response> {
     const movie = await getMovie(type, tmdbId)
     if (!movie) return notFound()
     await addToList(movie, list, memberId)
+    if (list === 'favorite') await logActivity(memberId, 'movie_favorite', `hat ${movie.title} zu den Favoriten hinzugefügt`)
+    else await logActivity(memberId, 'movie_watchlist', `hat ${movie.title} auf die Watchlist gesetzt`)
     return ok({ movie })
   } catch (err) {
     return errorResponse(err)
