@@ -67,8 +67,8 @@ type PanelProps = {
   title: string
   icon: LucideIcon
   tone: Tone
-  /** Ziel von «Alle →» */
-  to: string
+  /** Ziel von «Alle →»; ohne Angabe kein Link */
+  to?: string
   children: ReactNode
 }
 
@@ -81,10 +81,12 @@ export function Panel({ title, icon: Icon, tone, to, children }: PanelProps) {
         <h2 className={`flex items-center gap-2 text-sm font-semibold ${text}`}>
           <Icon size={14} aria-hidden="true" /> {title}
         </h2>
-        <Link to={to} className="text-xs text-muted-foreground transition-colors hover:text-foreground">
-          Alle <span aria-hidden="true">→</span>
-          <span className="sr-only"> {title}</span>
-        </Link>
+        {to && (
+          <Link to={to} className="text-xs text-muted-foreground transition-colors hover:text-foreground">
+            Alle <span aria-hidden="true">→</span>
+            <span className="sr-only"> {title}</span>
+          </Link>
+        )}
       </div>
       {children}
     </section>
