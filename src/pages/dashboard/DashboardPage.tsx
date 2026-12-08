@@ -197,21 +197,14 @@ export function DashboardPage() {
       </div>
 
       <div className="flex flex-col gap-6">
-        <section aria-label="Kennzahlen" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          <StatCard
-            label="Top-Künstler"
-            value={topArtists?.length ?? null}
-            sub={topArtists?.[0] ? `${topArtists[0].name} führt aktuell` : topArtists ? 'Noch keine Daten' : spotifyHint}
-            icon={MicVocal}
-            tone="music"
-            to="/events/tour-radar"
-          />
+        <section aria-label="Kennzahlen" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          
           <StatCard
             label="Tour-Radar"
             value={tours ? onTour.length : null}
             sub={topArtists ? 'Top-Künstler mit Konzerten' : spotifyHint}
             icon={Sparkles}
-            tone="dashboard"
+            tone="events"
             to="/events/tour-radar"
           />
           <StatCard
@@ -225,7 +218,7 @@ export function DashboardPage() {
                   : 'Keine Events gemerkt'
             }
             icon={Heart}
-            tone="events"
+            tone="favorite"
             to="/events/favoriten"
           />
           <StatCard
@@ -241,22 +234,22 @@ export function DashboardPage() {
             value={appointments?.length ?? null}
             sub={nextVisit ? `${nextVisit.movieTitle} · ${formatEventDate(nextVisit.date, null)}` : 'Keine geplant'}
             icon={Ticket}
-            tone="favorite"
+            tone="movies"
             to="/filme/kino"
           />
         </section>
 
         <div className="grid gap-4 lg:grid-cols-2">
-          <FeatureCard label="Watchlist-Favorit" icon={ThumbsUp} tone="movies" to="/filme/watchlist">
+          <FeatureCard label="Watchlist-Favorit" icon={ThumbsUp} tone="favorite" to="/filme/watchlist">
             <WatchlistTop top={top} memberCount={members.length} />
           </FeatureCard>
-          <FeatureCard label="Nächster Kinobesuch" icon={Ticket} tone="events" to="/filme/kino">
+          <FeatureCard label="Nächster Kinobesuch" icon={Ticket} tone="movies" to="/filme/kino">
             <NextVisit appointment={nextVisit} members={members} />
           </FeatureCard>
         </div>
 
         <div className="grid gap-4 lg:grid-cols-3">
-          <Panel title="Tour-Radar" icon={Sparkles} tone="dashboard" to="/events/tour-radar">
+          <Panel title="Tour-Radar" icon={Sparkles} tone="events" to="/events/tour-radar">
             {topArtists === null ? (
               <PanelNote>{spotifyHint}</PanelNote>
             ) : (
