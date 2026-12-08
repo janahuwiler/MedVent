@@ -32,6 +32,7 @@ import { type ApiState, useApi } from '../../hooks/useApi.ts'
 import { useMembers } from '../../hooks/useMembers.ts'
 import { useSession } from '../../hooks/useSession.ts'
 import { formatEventDate } from '../../utils/format.ts'
+import { ActivityFeed } from './ActivityFeed.tsx'
 import { FeatureCard, Panel, PanelNote, Row, StatCard } from './DashboardParts.tsx'
 
 // Startseite: Stand aller Bereiche auf einen Blick
@@ -40,6 +41,7 @@ import { FeatureCard, Panel, PanelNote, Row, StatCard } from './DashboardParts.t
 //   Grosse Karten      beliebtester Titel der Watchlist · nächster Kinobesuch
 //   Listen             Tour-Radar · Top-Künstler · nächste Events
 //                      Filme im Trend · neue Releases
+//   Letzte Aktivitäten gemeinsame Aktionen aller und die eigenen Favoriten
 //
 // Das Dashboard liest nur; jede Liste lädt für sich und zeigt bei einer Störung einen Hinweis,
 // ohne die übrigen zu blockieren.
@@ -121,7 +123,7 @@ function WatchlistTop({ top, memberCount }: { top: Ranked | null | undefined; me
   )
 }
 
-const RANK_COLORS = ['text-area-music', 'text-primary', 'text-area-events', 'text-amber-400', 'text-favorite']
+const RANK_COLORS = ['text-area-music', 'text-primary', 'text-area-events', 'text-amber-400', 'text-danger']
 
 export function DashboardPage() {
   const { member } = useSession()
@@ -354,6 +356,8 @@ export function DashboardPage() {
             </ListBody>
           </Panel>
         </div>
+
+        <ActivityFeed members={members} />
       </div>
     </>
   )

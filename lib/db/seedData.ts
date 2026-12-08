@@ -121,9 +121,9 @@ export function buildSeed(now = new Date()): SeedData {
       },
     ],
     activities: [
-      { type: 'movie_watchlist', text: `${dune.title} zur gemeinsamen Watchlist hinzugefügt`, createdAt: now },
-      { type: 'movie_vote', text: `${ben.name} hat für ${dune.title} zugestimmt`, createdAt: now },
-      { type: 'event_favorite', text: `${concert.title} zu Event-Favoriten hinzugefügt`, createdAt: now },
+      { type: 'movie_watchlist', memberId: anna.id, text: `hat ${dune.title} auf die Watchlist gesetzt`, createdAt: now },
+      { type: 'movie_vote', memberId: ben.id, text: `hat für ${dune.title} gestimmt`, createdAt: now },
+      { type: 'event_favorite', memberId: anna.id, text: `hat ${concert.title} gemerkt`, createdAt: now },
     ],
   }
 }

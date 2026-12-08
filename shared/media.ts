@@ -56,6 +56,28 @@ export type Appointment = {
   memberIds: string[]
 }
 
+/** Arten von Aktivitäten im Verlauf des Dashboards */
+export const ACTIVITY_TYPES = [
+  'movie_favorite',
+  'movie_watchlist',
+  'movie_vote',
+  'appointment_created',
+  'event_favorite',
+  'artist_favorite',
+] as const
+export type ActivityType = (typeof ACTIVITY_TYPES)[number]
+
+/** Eintrag im Verlauf; der Text beginnt nach dem Namen, z. B. "hat für Dune gestimmt" */
+export type Activity = {
+  id: string
+  type: ActivityType
+  /** Member.id, wer es getan hat; null bei älteren Einträgen ohne Profil */
+  memberId: string | null
+  text: string
+  /** ISO-Zeitpunkt */
+  createdAt: string
+}
+
 /** Event aus Ticketmaster */
 export type TmEvent = {
   id: string
