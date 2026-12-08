@@ -1,5 +1,6 @@
 import { currentMemberId, profileRequired } from '../auth/currentMember.js'
 import { badRequest, errorResponse, notFound, ok } from '../http.js'
+import { logActivity } from '../activities/activities.js'
 import { setVote } from '../movies/tracked.js'
 import { movieVoteSchema, validate } from '../validation.js'
 
@@ -17,7 +18,10 @@ export async function PUT(request: Request): Promise<Response> {
   try {
     const memberId = await currentMemberId(request)
     if (!memberId) return profileRequired()
-    if (!(await setVote(tmdbId, type, memberId, vote))) return notFound('Der Titel steht nicht auf der Watchlist')
+    const title = await setVote(tmdbId, type, memberId, vote)
+    if (title === null) return notFound('Der Titel steht nicht auf der Watchlist')
+    // eine zurückgenommene Stimme erscheint nicht im Verlauf
+    if (vote) await logActivity(memberId, 'movie_vote', `hat ${vote === 'up' ? 'für' : 'gegen'} ${title} gestimmt`)
     return ok({ vote })
   } catch (err) {
     return errorResponse(err)

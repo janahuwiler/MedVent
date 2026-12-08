@@ -1,4 +1,5 @@
 import { routeName } from './routeName.js'
+import * as activities from './routes/activities.js'
 import * as appointments from './routes/appointments.js'
 import * as artistFavorites from './routes/artist-favorites.js'
 import * as eventFavorites from './routes/event-favorites.js'
@@ -26,6 +27,7 @@ type Handler = (request: Request) => Promise<Response>
 type Route = Partial<Record<Method, Handler>>
 
 export const ROUTES: Record<string, Route> = {
+  activities,
   appointments,
   'artist-favorites': artistFavorites,
   'event-favorites': eventFavorites,

@@ -107,8 +107,9 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     },
     addedAt: date,
   }),
-  activities: schema(['type', 'text', 'createdAt'], {
+  activities: schema(['type', 'memberId', 'text', 'createdAt'], {
     type: { enum: [...ACTIVITY_TYPES] },
+    memberId,
     text: nonEmpty,
     createdAt: date,
   }),

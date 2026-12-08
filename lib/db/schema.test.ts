@@ -71,7 +71,7 @@ const examples: Record<CollectionName, Record<string, unknown>> = {
     artist: { id: '4gzpq5DPGxSnKTe4SA8HAU', name: 'Coldplay', imageUrl: null, url: '' },
     addedAt: now,
   },
-  activities: { type: 'movie_vote', text: 'Anna hat zugestimmt', createdAt: now },
+  activities: { type: 'movie_vote', memberId: 'm-anna', text: 'hat für Dune gestimmt', createdAt: now },
 }
 
 describe('Schema-Validierung', () => {

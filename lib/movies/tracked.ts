@@ -60,13 +60,15 @@ export async function removeFromList(tmdbId: number, type: Movie['type'], list: 
  * Stimme eines Mitglieds für einen Titel auf der Watchlist setzen; null nimmt sie zurück.
  * Liefert false, wenn der Titel nicht auf der Watchlist steht.
  */
-export async function setVote(tmdbId: number, type: Movie['type'], memberId: string, vote: Vote | null): Promise<boolean> {
+/** Stimme setzen; liefert den Titel oder null, wenn er nicht auf der Watchlist steht */
+export async function setVote(tmdbId: number, type: Movie['type'], memberId: string, vote: Vote | null): Promise<string | null> {
   // memberId wird Teil des Feldnamens (votes.<id>): Punkt oder $ dürfen nie vorkommen
   if (!new RegExp(MEMBER_ID_PATTERN).test(memberId)) throw new Error('Ungültige Mitglieds-ID')
   // updatedAt bleibt: eine Stimme soll die Reihenfolge der Watchlist nicht ändern
-  const { matchedCount } = await (await collection()).updateOne(
+  const doc = await (await collection()).findOneAndUpdate(
     { tmdbId, type, isWatchlist: true },
     { $set: { [`votes.${memberId}`]: vote } },
+    { projection: { 'movie.title': 1 } },
   )
-  return matchedCount > 0
+  return doc?.movie.title ?? null
 }

@@ -7,7 +7,6 @@ import {
   Flame,
   Heart,
   LayoutDashboard,
-  MicVocal,
   Sparkles,
   ThumbsUp,
   Ticket,
@@ -32,6 +31,7 @@ import { type ApiState, useApi } from '../../hooks/useApi.ts'
 import { useMembers } from '../../hooks/useMembers.ts'
 import { useSession } from '../../hooks/useSession.ts'
 import { formatEventDate } from '../../utils/format.ts'
+import { ActivityFeed } from './ActivityFeed.tsx'
 import { FeatureCard, Panel, PanelNote, Row, StatCard } from './DashboardParts.tsx'
 
 // Startseite: Stand aller Bereiche auf einen Blick
@@ -40,6 +40,7 @@ import { FeatureCard, Panel, PanelNote, Row, StatCard } from './DashboardParts.t
 //   Grosse Karten      beliebtester Titel der Watchlist · nächster Kinobesuch
 //   Listen             Tour-Radar · Top-Künstler · nächste Events
 //                      Filme im Trend · neue Releases
+//   Letzte Aktivitäten gemeinsame Aktionen aller und die eigenen Favoriten
 //
 // Das Dashboard liest nur; jede Liste lädt für sich und zeigt bei einer Störung einen Hinweis,
 // ohne die übrigen zu blockieren.
@@ -121,7 +122,7 @@ function WatchlistTop({ top, memberCount }: { top: Ranked | null | undefined; me
   )
 }
 
-const RANK_COLORS = ['text-area-music', 'text-primary', 'text-area-events', 'text-amber-400', 'text-favorite']
+const RANK_COLORS = ['text-area-music', 'text-primary', 'text-area-events', 'text-amber-400', 'text-danger']
 
 export function DashboardPage() {
   const { member } = useSession()
@@ -195,21 +196,14 @@ export function DashboardPage() {
       </div>
 
       <div className="flex flex-col gap-6">
-        <section aria-label="Kennzahlen" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          <StatCard
-            label="Top-Künstler"
-            value={topArtists?.length ?? null}
-            sub={topArtists?.[0] ? `${topArtists[0].name} führt aktuell` : topArtists ? 'Noch keine Daten' : spotifyHint}
-            icon={MicVocal}
-            tone="music"
-            to="/events/tour-radar"
-          />
+        <section aria-label="Kennzahlen" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          
           <StatCard
             label="Tour-Radar"
             value={tours ? onTour.length : null}
             sub={topArtists ? 'Top-Künstler mit Konzerten' : spotifyHint}
             icon={Sparkles}
-            tone="dashboard"
+            tone="events"
             to="/events/tour-radar"
           />
           <StatCard
@@ -223,7 +217,7 @@ export function DashboardPage() {
                   : 'Keine Events gemerkt'
             }
             icon={Heart}
-            tone="events"
+            tone="favorite"
             to="/events/favoriten"
           />
           <StatCard
@@ -239,22 +233,22 @@ export function DashboardPage() {
             value={appointments?.length ?? null}
             sub={nextVisit ? `${nextVisit.movieTitle} · ${formatEventDate(nextVisit.date, null)}` : 'Keine geplant'}
             icon={Ticket}
-            tone="favorite"
+            tone="movies"
             to="/filme/kino"
           />
         </section>
 
         <div className="grid gap-4 lg:grid-cols-2">
-          <FeatureCard label="Watchlist-Favorit" icon={ThumbsUp} tone="movies" to="/filme/watchlist">
+          <FeatureCard label="Watchlist-Favorit" icon={ThumbsUp} tone="favorite" to="/filme/watchlist">
             <WatchlistTop top={top} memberCount={members.length} />
           </FeatureCard>
-          <FeatureCard label="Nächster Kinobesuch" icon={Ticket} tone="events" to="/filme/kino">
+          <FeatureCard label="Nächster Kinobesuch" icon={Ticket} tone="movies" to="/filme/kino">
             <NextVisit appointment={nextVisit} members={members} />
           </FeatureCard>
         </div>
 
         <div className="grid gap-4 lg:grid-cols-3">
-          <Panel title="Tour-Radar" icon={Sparkles} tone="dashboard" to="/events/tour-radar">
+          <Panel title="Tour-Radar" icon={Sparkles} tone="events" to="/events/tour-radar">
             {topArtists === null ? (
               <PanelNote>{spotifyHint}</PanelNote>
             ) : (
@@ -354,6 +348,8 @@ export function DashboardPage() {
             </ListBody>
           </Panel>
         </div>
+
+        <ActivityFeed members={members} />
       </div>
     </>
   )
