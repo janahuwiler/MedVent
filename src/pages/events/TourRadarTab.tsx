@@ -1,28 +1,18 @@
 import { Calendar, ExternalLink, Heart, Info, MapPin, MicVocal, Sparkles } from 'lucide-react'
 import { type ReactNode, useId } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import type { ArtistTour, SpotifyArtist, TourDate } from '../../../shared/media.ts'
+import type { TourDate } from '../../../shared/media.ts'
 import { CoverImage } from '../../components/CoverImage.tsx'
 import { ListHeader } from '../../components/ListHeader.tsx'
 import { ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
-import { queryString } from '../../api/apiGet.ts'
-import { useApi } from '../../hooks/useApi.ts'
 import { formatEventDate } from '../../utils/format.ts'
-import { datesOf, type RadarArtist, radarArtists } from './radarArtists.ts'
+import { datesOf, type RadarArtist } from './radarArtists.ts'
+import { MAX_ARTISTS, type RadarColumnData, useTourRadar } from './useTourRadar.ts'
 
 // Register «Tour-Radar» im Bereich Events
 // Links die automatisch erkannten Künstler (Spotify-Hörverhalten), rechts die übrigen Lieblingskünstler
-// aus dem Bereich Musik – jeweils mit ihren kommenden Konzerten
-
-type SpotifyMe = { connected: boolean; artists?: SpotifyArtist[]; error?: string }
-
-/** Höchstens so viele Künstler fragt eine Spalte ab (Grenze des Endpunkts) */
-const MAX_ARTISTS = 20
-
-function tourPath(artists: RadarArtist[]): string | null {
-  if (artists.length === 0) return null
-  return `/api/tour-radar?${queryString(artists.map(({ artist }) => ['artist', artist.name]))}`
-}
+// aus dem Bereich Musik – jeweils mit ihren kommenden Konzerten.
+// Die Daten lädt die Events-Seite (useTourRadar.ts), damit der Zähler am Register immer stimmt.
 
 function DateRow({ date }: { date: TourDate }) {
   const place = [date.country ? `${date.city}, ${date.country}` : date.city, date.venue].filter(Boolean).join(' · ')
@@ -100,16 +90,14 @@ function ArtistTourCard({ entry, dates }: CardProps) {
 
 type ColumnProps = {
   title: string
-  artists: RadarArtist[]
+  column: RadarColumnData
   /** Hinweis, wenn die Spalte leer ist */
   empty: ReactNode
 }
 
-/** Eine Spalte des Radars; lädt die Konzerte ihrer Künstler mit einer Anfrage */
-function RadarColumn({ title, artists, empty }: ColumnProps) {
+/** Eine Spalte des Radars mit den Konzerten ihrer Künstler */
+function RadarColumn({ title, column: { artists, shown, tours }, empty }: ColumnProps) {
   const headingId = useId()
-  const shown = artists.slice(0, MAX_ARTISTS)
-  const tours = useApi<{ results: ArtistTour[] }>(tourPath(shown))
   const datesFor = (name: string) => {
     if (tours.status === 'success') return datesOf(tours.data.results, name)
     return tours.status === 'error' ? null : undefined
@@ -149,15 +137,7 @@ function RadarColumn({ title, artists, empty }: ColumnProps) {
 
 export function TourRadarTab() {
   const [params] = useSearchParams()
-  const favoritesState = useApi<{ results: SpotifyArtist[] }>('/api/artist-favorites')
-  const me = useApi<SpotifyMe>('/api/spotify-me')
-
-  const ready = favoritesState.status !== 'loading' && me.status !== 'loading'
-  const connected = me.status === 'success' && me.data.connected
-  const { detected, favorites } = radarArtists(
-    connected ? (me.data.artists ?? []) : [],
-    favoritesState.status === 'success' ? favoritesState.data.results : [],
-  )
+  const { me, favoritesState, ready, connected, detected, favorites } = useTourRadar()
 
   const errors = [
     params.get('spotify') === 'fehler' && 'Die Verbindung mit Spotify hat nicht geklappt. Bitte nochmals versuchen.',
@@ -174,7 +154,7 @@ export function TourRadarTab() {
         icon={Sparkles}
         colorClass="text-area-music"
         boxClass="border-area-music/20 bg-area-music/10"
-        count={ready ? detected.length + favorites.length : undefined}
+        count={ready ? detected.artists.length + favorites.artists.length : undefined}
         countLabel="Künstler erkannt"
       />
 
@@ -212,14 +192,14 @@ export function TourRadarTab() {
         <div className="grid items-start gap-6 lg:grid-cols-2">
           <RadarColumn
             title="Automatisch erkannt"
-            artists={detected}
+            column={detected}
             empty={connected ? 'Spotify liefert noch keine Top-Künstler.' : 'Verbinde Spotify, um deine meistgehörten Künstler zu sehen.'}
           />
           <RadarColumn
             title="Deine Lieblingskünstler"
-            artists={favorites}
+            column={favorites}
             empty={
-              detected.some((d) => d.favorite) ? (
+              detected.artists.some((d) => d.favorite) ? (
                 'Alle Lieblingskünstler stehen bereits links.'
               ) : (
                 <>

@@ -16,11 +16,13 @@ const BASTILLE: TmEvent = {
 }
 const SOLD_OUT: TmEvent = { ...BASTILLE, id: 'Z2', title: 'Ausverkauftes Konzert', ticketsAvailable: false }
 
-/** Antwort von Ticketmaster; Favoriten gibt es in diesen Tests keine */
+/** Antwort von Ticketmaster; Favoriten, Spotify und Lieblingskünstler gibt es in diesen Tests keine */
 function stubFetch(status: number, body: unknown) {
-  const fetchMock = vi.fn(async (path: string) =>
-    path === '/api/event-favorites' ? Response.json({ results: [] }) : Response.json(body, { status }),
-  )
+  const fetchMock = vi.fn(async (path: string) => {
+    if (path === '/api/spotify-me') return Response.json({ connected: false })
+    if (path === '/api/event-favorites' || path === '/api/artist-favorites') return Response.json({ results: [] })
+    return Response.json(body, { status })
+  })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
@@ -112,7 +114,8 @@ describe('Bereich Events', () => {
       const fetchMock = stubFetch(200, { results: [] })
       renderApp('/events?zeitraum=eigener&von=2026-12-24&bis=2026-12-01')
       expect(screen.getByRole('alert').textContent).toContain('«von» muss vor')
-      expect(fetchMock.mock.calls.map(([path]) => path)).toEqual(['/api/event-favorites'])
+      // nur das Laden der Seite, keine Suche bei Ticketmaster
+      expect(fetchMock.mock.calls.map(([path]) => path).filter((path) => path.startsWith('/api/ticketmaster'))).toEqual([])
     })
 
     it('klappt die Filter auf dem Smartphone per Button auf', () => {
