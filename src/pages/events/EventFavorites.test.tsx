@@ -20,6 +20,9 @@ const MUSE = event('e2', 'Muse')
 /** Antwortet wie die Functions: gespeicherte Events aus der Datenbank, Suchtreffer von Ticketmaster */
 function stubApi(favorites: TmEvent[], found: TmEvent[], { saveStatus = 200, loadStatus = 200 } = {}) {
   const fetchMock = vi.fn(async (path: string, init?: RequestInit) => {
+    // Tour-Radar (lädt die Events-Seite für den Zähler am Register): ohne Spotify und Lieblingskünstler
+    if (path === '/api/spotify-me') return Response.json({ connected: false })
+    if (path === '/api/artist-favorites') return Response.json({ results: [] })
     if (!path.startsWith('/api/event-favorites')) return Response.json({ results: found })
     const status = init?.method ? saveStatus : loadStatus
     if (status !== 200) return Response.json({ error: 'Datenbank nicht erreichbar' }, { status })
@@ -32,6 +35,11 @@ function stubApi(favorites: TmEvent[], found: TmEvent[], { saveStatus = 200, loa
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
+
+/** Anfragen zu Events (Favoriten, Ticketmaster) – ohne die Abfragen des Tour-Radars */
+const isEventPath = (path: string) => path.startsWith('/api/event-favorites') || path.startsWith('/api/ticketmaster')
+const eventCalls = (fetchMock: ReturnType<typeof stubApi>) =>
+  fetchMock.mock.calls.map(([path]) => path).filter(isEventPath)
 
 const heartNow = (title: string) => screen.getByRole<HTMLButtonElement>('button', { name: `${title} als Favorit speichern` })
 const pressed = (title: string) => heartNow(title).getAttribute('aria-pressed')
@@ -65,6 +73,8 @@ describe('Event-Favoriten', () => {
       vi.stubGlobal(
         'fetch',
         vi.fn(async (path: string) => {
+          if (path === '/api/spotify-me') return Response.json({ connected: false })
+          if (path === '/api/artist-favorites') return Response.json({ results: [] })
           if (path === '/api/event-favorites') await loaded
           return Response.json({ results: [BASTILLE] })
         }),
@@ -162,7 +172,7 @@ describe('Event-Favoriten', () => {
       expect(screen.getByRole('heading', { name: 'Muse' })).toBeDefined()
       expect(screen.getByText('2 gespeichert')).toBeDefined()
       expect(screen.getByText('Manuell über Suche gespeichert')).toBeDefined()
-      expect(fetchMock.mock.calls.map(([path]) => path)).toEqual(['/api/event-favorites'])
+      expect(eventCalls(fetchMock)).toEqual(['/api/event-favorites'])
     })
 
     it('verlinkt auf Ticketmaster, ohne den gespeicherten Ticketstatus zu zeigen', async () => {
@@ -179,7 +189,7 @@ describe('Event-Favoriten', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Bastille als Favorit speichern' }))
       expect(await screen.findByText('1 gespeichert')).toBeDefined()
       expect(screen.queryByRole('heading', { name: 'Bastille' })).toBeNull()
-      expect(fetchMock.mock.calls.filter(([, init]) => !init?.method)).toHaveLength(1)
+      expect(fetchMock.mock.calls.filter(([path, init]) => isEventPath(path) && !init?.method)).toHaveLength(1)
     })
 
     it('zeigt ohne Favoriten einen Hinweis', async () => {
