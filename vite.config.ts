@@ -15,12 +15,12 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}', 'shared/**/*.ts', 'lib/**/*.ts', 'api/**/*.ts', 'middleware.ts'],
       exclude: ['src/main.tsx', '**/*.test.{ts,tsx}', 'lib/testing/**', 'src/testing/**'],
-      // NFA-10: mindestens 50 % Testabdeckung
+      // NFA-10: mindestens 70 % Testabdeckung
       thresholds: {
-        lines: 50,
-        functions: 50,
-        branches: 50,
-        statements: 50,
+        lines: 70,
+        functions: 70,
+        branches: 70,
+        statements: 70,
       },
     },
   },
