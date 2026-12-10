@@ -156,7 +156,7 @@ Auf Preview-Deployments funktioniert die Anmeldung nicht, weil sich deren Adress
 
 ```bash
 npm test           # Unit-Tests
-npm run coverage   # Tests mit Coverage (Schwelle 50 %)
+npm run coverage   # Tests mit Coverage (Schwelle 70 %)
 npm run lint       # oxlint
 npm run build      # Typprüfung und Produktions-Build nach dist/
 ```

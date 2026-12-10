@@ -47,7 +47,7 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Unit-Tests mit Coverage (Schwelle 50 %, NFA-10)
+      - name: Unit-Tests mit Coverage (Schwelle 70 %, NFA-10)
         run: npm run coverage
 
       - name: Build (inkl. Typprüfung)
