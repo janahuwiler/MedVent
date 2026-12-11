@@ -4,6 +4,7 @@ import type { Member } from '../../../shared/auth.ts'
 import { type Appointment, type Movie, TMDB_POSTER_BASE } from '../../../shared/media.ts'
 import { CoverImage } from '../../components/CoverImage.tsx'
 import { FormField } from '../../components/FormField.tsx'
+import { SearchField } from '../../components/SearchField.tsx'
 import { EmptyState, ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
 import { useApi } from '../../hooks/useApi.ts'
 import { useAppointments } from '../../hooks/useAppointments.ts'
@@ -13,7 +14,8 @@ import { useSession } from '../../hooks/useSession.ts'
 // Register «Kino-Planer» im Bereich Filme
 //
 //   Geplante Kinobesuche   gemeinsam für alle, ab heute, der nächste zuerst
-//   Jetzt im Kino          aktuelle Filme in der Schweiz (TMDB); pro Film einen Besuch planen
+//   Jetzt im Kino          aktuelle Filme in der Schweiz (TMDB), nach Titel durchsuchbar;
+//                          pro Film einen Besuch planen
 //
 // Kino und Uhrzeit sind frei, weil es keine kostenlose API für Spielzeiten pro Kino gibt.
 
@@ -178,6 +180,12 @@ export function CinemaTab() {
   const members = useMembers()
   // nur ein Formular auf einmal offen
   const [openId, setOpenId] = useState<number | null>(null)
+  const [query, setQuery] = useState('')
+
+  // die ganze Liste ist geladen: die Suche filtert sie ohne weitere Anfrage
+  const movies = state.status === 'success' ? state.data.results : []
+  const term = query.trim().toLowerCase()
+  const matches = movies.filter((movie) => movie.title.toLowerCase().includes(term))
 
   return (
     <>
@@ -195,19 +203,31 @@ export function CinemaTab() {
       <section>
         <h2 className={SECTION_TITLE}>Jetzt im Kino</h2>
         <p className="mb-4 text-xs text-muted-foreground">
-          Kino und Uhrzeit sind frei, weil es keine kostenlose öffentliche API für Spielzeiten pro Kino gibt – bitte
-          selbst eintragen.
+          Kino und Uhrzeit sind frei, weil es keine kostenlose öffentliche API für Spielzeiten pro Kino gibt
         </p>
 
         {state.status === 'loading' && <LoadingLine>Lade aktuelle Kinofilme von TMDB…</LoadingLine>}
         {state.status === 'error' && <ErrorBanner>{state.error}</ErrorBanner>}
-        {state.status === 'success' && state.data.results.length === 0 && (
+        {state.status === 'success' && movies.length === 0 && (
           <EmptyState>Keine aktuellen Kinofilme gefunden.</EmptyState>
         )}
 
-        {state.status === 'success' && (
+        {movies.length > 0 && (
+          <SearchField
+            label="Kinofilm suchen"
+            placeholder="Kinofilm suchen…"
+            value={query}
+            onChange={setQuery}
+            className="mb-4"
+          />
+        )}
+        {movies.length > 0 && matches.length === 0 && (
+          <EmptyState>Kein aktueller Kinofilm zu «{query.trim()}» gefunden.</EmptyState>
+        )}
+
+        {matches.length > 0 && (
           <ul className="flex flex-col gap-3">
-            {state.data.results.map((movie) => (
+            {matches.map((movie) => (
               <NowPlaying
                 key={movie.id}
                 movie={movie}

@@ -76,7 +76,10 @@ const BASE_URL = 'https://api.themoviedb.org/3'
 const LANGUAGE = 'de-DE'
 const REGION = 'CH'
 
-type Page = { results: TmdbRawItem[] }
+/** Höchstens so viele Seiten «Jetzt im Kino» (je 20 Filme); für die Schweiz sind es meist 2 bis 3 */
+const MAX_CINEMA_PAGES = 10
+
+type Page = { results: TmdbRawItem[]; total_pages?: number }
 
 /** Der API-Key wird nur serverseitig angehängt und erscheint nie in einer Antwort oder im Log. */
 function tmdb<T>(path: string, params: Record<string, string> = {}): Promise<T> {
@@ -126,11 +129,17 @@ export async function trending(): Promise<Movie[]> {
   return toMovies(page.results)
 }
 
-/** Aktuell im Kino in der Schweiz */
+/** Aktuell im Kino in der Schweiz: alle Seiten, die erste nennt ihre Anzahl */
 export async function nowPlaying(): Promise<Movie[]> {
-  const page = await tmdb<Page>('/movie/now_playing', { region: REGION })
+  const load = (page: number) => tmdb<Page>('/movie/now_playing', { region: REGION, page: String(page) })
+  const first = await load(1)
+  const pageCount = Math.min(first.total_pages ?? 1, MAX_CINEMA_PAGES)
+  const others = await Promise.all(Array.from({ length: pageCount - 1 }, (_, i) => load(i + 2)))
+
+  // Verschiebt sich die Liste zwischen zwei Abfragen, kann ein Film auf zwei Seiten stehen
+  const unique = new Map([first, ...others].flatMap((page) => page.results).map((item) => [item.id, item]))
   // Diese Liste enthält nur Filme und darum kein media_type
-  return toMovies(page.results.map((item) => ({ ...item, media_type: 'movie' as const })))
+  return toMovies([...unique.values()].map((item) => ({ ...item, media_type: 'movie' as const })))
 }
 
 /** Einzelner Film oder Serie, z. B. zum Speichern als Favorit – null, wenn TMDB keinen Titel liefert. */
