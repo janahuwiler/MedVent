@@ -29,7 +29,7 @@ describe('Grundlayout und Navigation', () => {
   it('enthält alle Bereiche in der Desktop- und der Smartphone-Navigation', () => {
     renderAt('/')
     const mobileNav = screen.getByRole('navigation', { name: 'Hauptnavigation mobil' })
-    for (const name of ['Dashboard', 'Filme', 'Musik', 'Events', 'Einstellungen']) {
+    for (const name of ['Dashboard', 'Filme & Serien', 'Musik', 'Events', 'Einstellungen']) {
       expect(within(desktopNav()).getByRole('link', { name })).toBeDefined()
       expect(within(mobileNav).getByRole('link', { name })).toBeDefined()
     }
@@ -37,9 +37,9 @@ describe('Grundlayout und Navigation', () => {
 
   it('wechselt per Klick die Seite', () => {
     renderAt('/')
-    fireEvent.click(within(desktopNav()).getByRole('link', { name: 'Filme' }))
+    fireEvent.click(within(desktopNav()).getByRole('link', { name: 'Filme & Serien' }))
     expect(heading().textContent).toBe('Filme & Serien')
-    expect(within(desktopNav()).getByRole('link', { name: 'Filme' }).getAttribute('aria-current')).toBe('page')
+    expect(within(desktopNav()).getByRole('link', { name: 'Filme & Serien' }).getAttribute('aria-current')).toBe('page')
     expect(within(desktopNav()).getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBeNull()
   })
 
