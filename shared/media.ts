@@ -114,6 +114,19 @@ export type TourDate = {
   url: string
 }
 
+/** Länder, nach denen der Tour-Radar filtern kann (Ländercode von Ticketmaster) */
+export const TOUR_COUNTRIES = [
+  { value: 'CH', label: 'Schweiz' },
+  { value: 'DE', label: 'Deutschland' },
+  { value: 'AT', label: 'Österreich' },
+  { value: 'FR', label: 'Frankreich' },
+  { value: 'IT', label: 'Italien' },
+  { value: 'GB', label: 'Grossbritannien' },
+  { value: 'ES', label: 'Spanien' },
+  { value: 'PT', label: 'Portugal' },
+] as const
+export type TourCountry = (typeof TOUR_COUNTRIES)[number]['value']
+
 /** Kommende Konzerte eines Künstlers; null = Ticketmaster hat für ihn nicht geantwortet */
 export type ArtistTour = { artist: string; dates: TourDate[] | null }
 

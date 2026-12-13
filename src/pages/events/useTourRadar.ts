@@ -1,5 +1,5 @@
-import { createContext, useContext } from 'react'
-import type { ArtistTour, SpotifyArtist } from '../../../shared/media.ts'
+import { createContext, useContext, useState } from 'react'
+import type { ArtistTour, SpotifyArtist, TourCountry } from '../../../shared/media.ts'
 import { queryString } from '../../api/apiGet.ts'
 import type { SpotifyMe } from '../../components/SpotifyConnection.tsx'
 import { type ApiState, useApi } from '../../hooks/useApi.ts'
@@ -28,8 +28,11 @@ type TourRadar = {
   connected: boolean
   detected: RadarColumnData
   favorites: RadarColumnData
-  /** Künstler mit mindestens einem kommenden Konzert */
+  /** Künstler mit mindestens einem kommenden Konzert (im gewählten Land) */
   onTour: number | undefined
+  /** gewähltes Land, "" = weltweit; bleibt beim Wechsel der Register erhalten */
+  country: TourCountry | ''
+  setCountry: (country: TourCountry | '') => void
 }
 
 export const TourRadarContext = createContext<TourRadar | null>(null)
@@ -40,15 +43,17 @@ export function useTourRadar(): TourRadar {
   return value
 }
 
-function tourPath(artists: RadarArtist[]): string | null {
+function tourPath(artists: RadarArtist[], country: TourCountry | ''): string | null {
   if (artists.length === 0) return null
-  return `/api/tour-radar?${queryString(artists.map(({ artist }) => ['artist', artist.name]))}`
+  const params = artists.map(({ artist }): [string, string] => ['artist', artist.name])
+  if (country) params.push(['country', country])
+  return `/api/tour-radar?${queryString(params)}`
 }
 
 /** Konzerte erst abfragen, wenn feststeht, welcher Künstler in welche Spalte gehört */
-function useColumn(artists: RadarArtist[], ready: boolean): RadarColumnData {
+function useColumn(artists: RadarArtist[], ready: boolean, country: TourCountry | ''): RadarColumnData {
   const shown = artists.slice(0, MAX_ARTISTS)
-  const tours = useApi<{ results: ArtistTour[] }>(ready ? tourPath(shown) : null)
+  const tours = useApi<{ results: ArtistTour[] }>(ready ? tourPath(shown, country) : null)
   return { artists, shown, tours }
 }
 
@@ -62,6 +67,7 @@ function countOnTour({ shown, tours }: RadarColumnData): number | undefined {
 export function useLoadTourRadar(): TourRadar {
   const favoritesState = useApi<{ results: SpotifyArtist[] }>('/api/artist-favorites')
   const me = useApi<SpotifyMe>('/api/spotify-me')
+  const [country, setCountry] = useState<TourCountry | ''>('')
 
   const ready = favoritesState.status !== 'loading' && me.status !== 'loading'
   const connected = me.status === 'success' && me.data.connected
@@ -70,12 +76,12 @@ export function useLoadTourRadar(): TourRadar {
     connected ? (me.data.artists ?? []) : [],
     favoritesState.status === 'success' ? favoritesState.data.results : [],
   )
-  const detected = useColumn(columns.detected, ready)
-  const favorites = useColumn(columns.favorites, ready)
+  const detected = useColumn(columns.detected, ready, country)
+  const favorites = useColumn(columns.favorites, ready, country)
 
   const fromSpotify = countOnTour(detected)
   const fromFavorites = countOnTour(favorites)
   const onTour = ready && fromSpotify !== undefined && fromFavorites !== undefined ? fromSpotify + fromFavorites : undefined
 
-  return { me, favoritesState, ready, connected, detected, favorites, onTour }
+  return { me, favoritesState, ready, connected, detected, favorites, onTour, country, setCountry }
 }

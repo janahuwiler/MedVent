@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { PIN_PATTERN } from '../shared/auth.js'
-import { MOVIE_LISTS, VOTES } from '../shared/media.js'
+import { MOVIE_LISTS, TOUR_COUNTRIES, VOTES } from '../shared/media.js'
 import { MEMBER_ID_PATTERN } from './db/models.js'
 
 // Eingabeprüfung für Anfragen an die API mit Zod
@@ -77,6 +77,8 @@ export const tourRadarSchema = z.object({
     )
     .min(1, 'Mindestens ein Künstler erwartet')
     .max(20, 'Höchstens 20 Künstler erlaubt'),
+  /** ohne Angabe: weltweit */
+  country: z.enum(TOUR_COUNTRIES.map((c) => c.value), 'Unbekanntes Land').optional(),
 })
 
 // ---------------------------------------------------------------------------

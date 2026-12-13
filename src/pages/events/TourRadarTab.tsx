@@ -1,12 +1,13 @@
 import { Calendar, ExternalLink, Heart, MapPin, MicVocal, MonitorPlay, Sparkles } from 'lucide-react'
 import { type ReactNode, useId } from 'react'
 import { Link } from 'react-router'
-import type { TourDate } from '../../../shared/media.ts'
+import { TOUR_COUNTRIES, type TourCountry, type TourDate } from '../../../shared/media.ts'
 import { CoverImage } from '../../components/CoverImage.tsx'
 import { ListHeader } from '../../components/ListHeader.tsx'
 import { SpotifyConnection } from '../../components/SpotifyConnection.tsx'
 import { ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
 import { formatEventDate, formatTourPlace } from '../../utils/format.ts'
+import { FilterSelect } from './EventFilterBar.tsx'
 import { datesOf, type RadarArtist } from './radarArtists.ts'
 import { MAX_ARTISTS, type RadarColumnData, useTourRadar } from './useTourRadar.ts'
 
@@ -48,9 +49,11 @@ type CardProps = {
   entry: RadarArtist
   /** undefined = wird geladen, null = nicht verfügbar */
   dates: TourDate[] | null | undefined
+  /** Hinweis ohne Konzerte, je nach gewähltem Land */
+  noDates: string
 }
 
-function ArtistTourCard({ entry, dates }: CardProps) {
+function ArtistTourCard({ entry, dates, noDates }: CardProps) {
   const { artist, rank, favorite } = entry
   const note = (text: string) => (
     <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground italic">{text}</p>
@@ -77,7 +80,7 @@ function ArtistTourCard({ entry, dates }: CardProps) {
 
       {dates === undefined && note('Lade Tourdaten…')}
       {dates === null && note('Tourdaten zurzeit nicht verfügbar.')}
-      {dates?.length === 0 && note('Aktuell keine Tourdaten bekannt.')}
+      {dates?.length === 0 && note(noDates)}
       {dates && dates.length > 0 && (
         <ul>
           {dates.map((date) => (
@@ -99,6 +102,9 @@ type ColumnProps = {
 /** Eine Spalte des Radars mit den Konzerten ihrer Künstler */
 function RadarColumn({ title, column: { artists, shown, tours }, empty }: ColumnProps) {
   const headingId = useId()
+  const { country } = useTourRadar()
+  const countryName = TOUR_COUNTRIES.find((c) => c.value === country)?.label
+  const noDates = countryName ? `Keine Konzerte in ${countryName} bekannt.` : 'Aktuell keine Tourdaten bekannt.'
   const datesFor = (name: string) => {
     if (tours.status === 'success') return datesOf(tours.data.results, name)
     return tours.status === 'error' ? null : undefined
@@ -122,7 +128,7 @@ function RadarColumn({ title, column: { artists, shown, tours }, empty }: Column
         <ul className="space-y-4">
           {shown.map((entry) => (
             <li key={entry.artist.id}>
-              <ArtistTourCard entry={entry} dates={datesFor(entry.artist.name)} />
+              <ArtistTourCard entry={entry} dates={datesFor(entry.artist.name)} noDates={noDates} />
             </li>
           ))}
         </ul>
@@ -139,7 +145,7 @@ function RadarColumn({ title, column: { artists, shown, tours }, empty }: Column
 const CONCERTS_ONLY = 'Gezeigt werden nur Konzerte der Künstler selbst, keine Tribute-Bands.'
 
 export function TourRadarTab() {
-  const { me, favoritesState, ready, connected, detected, favorites } = useTourRadar()
+  const { me, favoritesState, ready, connected, detected, favorites, country, setCountry } = useTourRadar()
 
   return (
     <>
@@ -165,6 +171,16 @@ export function TourRadarTab() {
           <ErrorBanner>Lieblingskünstler konnten nicht geladen werden: {favoritesState.error}</ErrorBanner>
         </div>
       )}
+
+      <div className="mb-4">
+        <FilterSelect
+          label="Konzerte in welchem Land"
+          allLabel="Alle Länder"
+          value={country}
+          options={TOUR_COUNTRIES}
+          onChange={(value) => setCountry(value as TourCountry | '')}
+        />
+      </div>
 
       {!ready && <LoadingLine>Lade Künstler…</LoadingLine>}
 
