@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { ArtistTour, SpotifyArtist } from '../../../shared/media.ts'
 import { queryString } from '../../api/apiGet.ts'
+import type { SpotifyMe } from '../../components/SpotifyConnection.tsx'
 import { type ApiState, useApi } from '../../hooks/useApi.ts'
 import { datesOf, type RadarArtist, radarArtists } from './radarArtists.ts'
 
@@ -8,8 +9,6 @@ import { datesOf, type RadarArtist, radarArtists } from './radarArtists.ts'
 //
 // Die Events-Seite lädt sie einmal (useLoadTourRadar), damit der Zähler am Register auf jedem
 // Register stimmt, und stellt sie über den Context dem Register «Tour-Radar» bereit (useTourRadar).
-
-export type SpotifyMe = { connected: boolean; artists?: SpotifyArtist[]; error?: string }
 
 /** Höchstens so viele Künstler fragt eine Spalte ab (Grenze des Endpunkts) */
 export const MAX_ARTISTS = 20
