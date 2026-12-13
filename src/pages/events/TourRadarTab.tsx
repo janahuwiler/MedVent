@@ -1,11 +1,11 @@
-import { Calendar, ExternalLink, Heart, Info, MapPin, MicVocal, Sparkles } from 'lucide-react'
+import { Calendar, ExternalLink, Heart, Info, MapPin, MicVocal, MonitorPlay, Sparkles } from 'lucide-react'
 import { type ReactNode, useId } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { TourDate } from '../../../shared/media.ts'
 import { CoverImage } from '../../components/CoverImage.tsx'
 import { ListHeader } from '../../components/ListHeader.tsx'
 import { ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
-import { formatEventDate } from '../../utils/format.ts'
+import { formatEventDate, formatTourPlace } from '../../utils/format.ts'
 import { datesOf, type RadarArtist } from './radarArtists.ts'
 import { MAX_ARTISTS, type RadarColumnData, useTourRadar } from './useTourRadar.ts'
 
@@ -15,7 +15,7 @@ import { MAX_ARTISTS, type RadarColumnData, useTourRadar } from './useTourRadar.
 // Die Daten lädt die Events-Seite (useTourRadar.ts), damit der Zähler am Register immer stimmt.
 
 function DateRow({ date }: { date: TourDate }) {
-  const place = [date.country ? `${date.city}, ${date.country}` : date.city, date.venue].filter(Boolean).join(' · ')
+  const PlaceIcon = date.online ? MonitorPlay : MapPin
   return (
     <li className="flex flex-col gap-2 border-t border-border px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:gap-4">
       <span className="flex shrink-0 items-center gap-1.5 sm:w-44">
@@ -23,9 +23,9 @@ function DateRow({ date }: { date: TourDate }) {
         {formatEventDate(date.date, date.time)}
       </span>
       <span className="flex min-w-0 flex-1 items-center gap-1.5">
-        <MapPin size={12} aria-hidden="true" className="shrink-0" />
+        <PlaceIcon size={12} aria-hidden="true" className="shrink-0" />
         <span className="truncate">
-          {place}
+          {formatTourPlace(date)}
         </span>
       </span>
       {date.url && (
@@ -36,7 +36,7 @@ function DateRow({ date }: { date: TourDate }) {
           className="flex shrink-0 items-center gap-1 self-start rounded-md bg-primary/15 px-3 py-1.5 font-medium text-primary hover:bg-primary/25 sm:self-auto"
         >
           Tickets <ExternalLink size={11} aria-hidden="true" />
-          <span className="sr-only">(öffnet Ticketmaster in neuem Tab)</span>
+          <span className="sr-only">(öffnet in neuem Tab)</span>
         </a>
       )}
     </li>

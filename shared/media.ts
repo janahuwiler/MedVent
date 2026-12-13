@@ -108,6 +108,8 @@ export type TourDate = {
   /** Ländercode, z. B. CH, "" wenn unbekannt */
   country: string
   venue: string
+  /** Online-Stream statt Konzert vor Ort (bei Ticketmaster als «Virtual» eingetragen) */
+  online: boolean
   ticketsAvailable: boolean
   url: string
 }

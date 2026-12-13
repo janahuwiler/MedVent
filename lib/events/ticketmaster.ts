@@ -24,7 +24,7 @@ export type TmRawEvent = {
     start?: { localDate?: string; localTime?: string }
     status?: { code?: string }
   }
-  classifications?: { genre?: { name?: string } }[]
+  classifications?: { genre?: { name?: string }; subType?: { name?: string } }[]
   _embedded?: { venues?: TmRawVenue[]; attractions?: { name?: string }[] }
 }
 

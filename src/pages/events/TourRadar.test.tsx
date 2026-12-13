@@ -16,6 +16,7 @@ const date = (id: string, city: string, country: string): TourDate => ({
   city,
   country,
   venue: 'Hallenstadion',
+  online: false,
   ticketsAvailable: true,
   url: `https://tickets/${id}`,
 })
