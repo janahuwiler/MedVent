@@ -3,16 +3,16 @@ import { readSession } from '../auth/token.js'
 import { badRequest, errorResponse, notFound, ok } from '../http.js'
 import { changePinSchema, newMemberSchema, validate } from '../validation.js'
 
-// Familienmitglieder verwalten
+// Mitglieder verwalten
 //
 //   GET    /api/members                                          → { results: Member[] }  für «Wer bist du?»
 //   POST   /api/members  { "name": "…", "pin": "1234" }          Mitglied hinzufügen → Member
 //   PUT    /api/members  { "currentPin": "…", "newPin": "…" }    eigenen PIN ändern → { ok: true }
 //   DELETE /api/members?id=<id>                                  Mitglied entfernen → { id }
 //
-// Die Middleware verlangt hier nur das Gruppen-Passwort, damit die Profilauswahl die Mitglieder
+// Die Middleware verlangt hier nur das gemeinsame Passwort, damit die Profilauswahl die Mitglieder
 // anzeigen kann. Ändern darf nur, wer ein Profil gewählt hat – mit einer Ausnahme: Gibt es noch
-// kein einziges Mitglied, darf das erste Profil direkt nach dem Gruppen-Passwort angelegt werden.
+// kein einziges Mitglied, darf das erste Profil direkt nach dem Passwort angelegt werden
 
 const forbidden = (message = 'Bitte zuerst ein Profil wählen') => Response.json({ error: message }, { status: 403 })
 

@@ -37,7 +37,7 @@ describe('Sitzungs-Token', () => {
     expect(await readToken(token, issued + 181 * DAY_MS)).toBeNull()
   })
 
-  it('wird ungültig, wenn das Gruppen-Passwort geändert wird', async () => {
+  it('wird ungültig, wenn das gemeinsame Passwort geändert wird', async () => {
     const token = await createToken('m-anna')
     vi.stubEnv('APP_PASSWORD', 'neues-passwort')
     expect(await readToken(token)).toBeNull()

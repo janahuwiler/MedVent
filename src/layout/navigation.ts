@@ -12,7 +12,7 @@ export type NavItem = {
 
 export const NAV_ITEMS: NavItem[] = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard, colorClass: 'text-area-dashboard' },
-  { path: '/filme', label: 'Filme', icon: Film, colorClass: 'text-area-movies' },
+  { path: '/filme', label: 'Filme & Serien', icon: Film, colorClass: 'text-area-movies' },
   { path: '/musik', label: 'Musik', icon: Music, colorClass: 'text-area-music' },
   { path: '/events', label: 'Events', icon: CalendarDays, colorClass: 'text-area-events' },
 ]

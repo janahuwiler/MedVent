@@ -4,10 +4,10 @@ import { cookieHeader, readCookie } from '../cookies.js'
 //
 // Inhalt: gewähltes Profil und Ausstellungszeit. Die Signatur (HMAC-SHA256) verhindert,
 // dass jemand das Cookie verändert, z. B. ein anderes Profil einträgt.
-// Der Schlüssel enthält das Gruppen-Passwort: Wird es geändert, sind alle Sitzungen ungültig.
+// Der Schlüssel enthält das gemeinsame Passwort: Wird es geändert, sind alle Sitzungen ungültig.
 
 export const SESSION_COOKIE = 'medvent_session'
-/** Sitzung gilt 180 Tage, danach ist das Gruppen-Passwort erneut nötig */
+/** Sitzung gilt 180 Tage, danach ist das gemeinsame Passwort erneut nötig */
 export const SESSION_MAX_AGE = 180 * 24 * 60 * 60
 
 export type Session = {

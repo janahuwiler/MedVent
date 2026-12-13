@@ -3,7 +3,7 @@ import { connectDb } from '../db/db.js'
 import { COLLECTIONS, type MemberDoc } from '../db/models.js'
 import { hashPin, verifyPin } from './secrets.js'
 
-// Familienmitglieder in der Datenbank: auflisten, anlegen, entfernen, PIN prüfen und ändern
+// Mitglieder (Familie und Freunde) in der Datenbank: auflisten, anlegen, entfernen, PIN prüfen und ändern
 // Nach aussen gehen nur id und name – PIN-Hash und Sperrdaten verlassen den Server nie.
 
 /** Nach so vielen falschen PINs hintereinander wird das Profil gesperrt … */

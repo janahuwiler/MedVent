@@ -8,7 +8,7 @@ import { ErrorBanner, LoadingLine } from '../components/StatusMessage.tsx'
 import { useApi } from '../hooks/useApi.ts'
 import { useSession } from '../hooks/useSession.ts'
 
-// Einstellungen: eigenes Profil (PIN ändern, abmelden) und Mitglieder der Familie verwalten
+// Einstellungen: eigenes Profil (PIN ändern, abmelden) und Mitglieder verwalten
 
 const byName = (a: Member, b: Member) => a.name.localeCompare(b.name, 'de')
 
@@ -157,7 +157,6 @@ function Members() {
           Hinzufügen
         </button>
       </form>
-      <p className="mt-2 text-xs text-muted-foreground">Den PIN teilst du dem neuen Mitglied mit; es kann ihn danach selbst ändern.</p>
       <div className="mt-3">{feedback}</div>
     </Section>
   )
@@ -166,7 +165,7 @@ function Members() {
 export function SettingsPage() {
   return (
     <>
-      <PageHeader title="Einstellungen">Dein Profil und die Mitglieder der Familie.</PageHeader>
+      <PageHeader title="Einstellungen">Dein Profil und alle Mitglieder</PageHeader>
       <div className="max-w-3xl">
         <OwnProfile />
         <Members />

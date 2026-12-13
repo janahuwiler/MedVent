@@ -60,7 +60,7 @@ describe('/api/session', () => {
     })
   })
 
-  describe('POST (Gruppen-Passwort)', () => {
+  describe('POST (gemeinsames Passwort)', () => {
     it('gibt mit dem richtigen Passwort Zugang, noch ohne Profil', async () => {
       const res = await POST(await request('POST', { body: { password: 'familie' } }))
       expect(res.status).toBe(200)
@@ -95,7 +95,7 @@ describe('/api/session', () => {
       expect(checkPin).toHaveBeenCalledWith('m-anna', '1234')
     })
 
-    it('verlangt zuerst das Gruppen-Passwort', async () => {
+    it('verlangt zuerst das gemeinsame Passwort', async () => {
       const res = await select(undefined)
       expect(res.status).toBe(401)
       expect(checkPin).not.toHaveBeenCalled()

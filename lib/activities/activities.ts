@@ -10,7 +10,7 @@ import { type ActivityDoc, COLLECTIONS } from '../db/models.js'
 const SHARED_TYPES: ActivityType[] = ['movie_watchlist', 'movie_vote', 'appointment_created']
 
 /** so viele Einträge zeigt das Dashboard */
-const RECENT_LIMIT = 8
+const RECENT_LIMIT = 5
 
 async function collection() {
   return (await connectDb()).collection<ActivityDoc>(COLLECTIONS.activities)

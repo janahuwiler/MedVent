@@ -15,7 +15,7 @@ export function MoviesPage() {
       <AppointmentsContext value={appointments}>
         <AreaLayout
           title="Filme & Serien"
-          subtitle="TMDB · Familien-Planer"
+          subtitle="TMDB · Planer für Familie & Freunde"
           icon={Clapperboard}
           colorClass="text-area-movies"
           borderClass="border-area-movies"

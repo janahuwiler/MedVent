@@ -2,13 +2,13 @@ import { createContext, useContext } from 'react'
 import type { Member } from '../../shared/auth.ts'
 
 // Angemeldetes Profil für die ganze App
-// Bereitgestellt von SessionGate, sobald Gruppen-Passwort und PIN stimmen.
+// Bereitgestellt von SessionGate, sobald gemeinsames Passwort und PIN stimmen.
 
 export type SessionValue = {
   member: Member
   /** zurück zu «Wer bist du?», der Zugang bleibt */
   switchProfile: () => Promise<void>
-  /** ganz abmelden, beim nächsten Öffnen ist das Gruppen-Passwort wieder nötig */
+  /** ganz abmelden, beim nächsten Öffnen ist das gemeinsame Passwort wieder nötig */
   logout: () => Promise<void>
 }
 
