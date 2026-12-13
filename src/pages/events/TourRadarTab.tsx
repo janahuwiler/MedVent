@@ -1,9 +1,10 @@
-import { Calendar, ExternalLink, Heart, Info, MapPin, MicVocal, MonitorPlay, Sparkles } from 'lucide-react'
+import { Calendar, ExternalLink, Heart, MapPin, MicVocal, MonitorPlay, Sparkles } from 'lucide-react'
 import { type ReactNode, useId } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import type { TourDate } from '../../../shared/media.ts'
 import { CoverImage } from '../../components/CoverImage.tsx'
 import { ListHeader } from '../../components/ListHeader.tsx'
+import { SpotifyConnection } from '../../components/SpotifyConnection.tsx'
 import { ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
 import { formatEventDate, formatTourPlace } from '../../utils/format.ts'
 import { datesOf, type RadarArtist } from './radarArtists.ts'
@@ -135,16 +136,10 @@ function RadarColumn({ title, column: { artists, shown, tours }, empty }: Column
   )
 }
 
-export function TourRadarTab() {
-  const [params] = useSearchParams()
-  const { me, favoritesState, ready, connected, detected, favorites } = useTourRadar()
+const CONCERTS_ONLY = 'Gezeigt werden nur Konzerte der Künstler selbst, keine Tribute-Bands.'
 
-  const errors = [
-    params.get('spotify') === 'fehler' && 'Die Verbindung mit Spotify hat nicht geklappt. Bitte nochmals versuchen.',
-    me.status === 'success' && me.data.error,
-    me.status === 'error' && `Spotify-Künstler konnten nicht geladen werden: ${me.error}`,
-    favoritesState.status === 'error' && `Lieblingskünstler konnten nicht geladen werden: ${favoritesState.error}`,
-  ].filter((message): message is string => Boolean(message))
+export function TourRadarTab() {
+  const { me, favoritesState, ready, connected, detected, favorites } = useTourRadar()
 
   return (
     <>
@@ -158,33 +153,18 @@ export function TourRadarTab() {
         countLabel="Künstler erkannt"
       />
 
-      <div className="mb-4 flex flex-col gap-3 rounded-xl border border-area-music/20 bg-area-music/5 px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center">
-        <Info size={14} aria-hidden="true" className="hidden shrink-0 sm:block" />
-        <p className="flex-1">
-          {connected
-            ? 'Mit Spotify verbunden: Deine Top-10-Künstler der letzten Wochen und Monate werden automatisch erkannt.'
-            : 'Verbinde Spotify, damit auch die Künstler erkannt werden, die du am meisten hörst.'}{' '}
-          Gezeigt werden nur Konzerte der Künstler selbst, keine Tribute-Bands.
-        </p>
-        {me.status !== 'loading' && (
-          <a
-            href={`/api/spotify-auth?action=${connected ? 'logout' : 'login'}`}
-            className={`shrink-0 self-start rounded-md px-3 py-1.5 font-medium sm:self-auto ${
-              connected
-                ? 'text-muted-foreground hover:text-foreground hover:underline'
-                : 'bg-area-music/20 text-area-music hover:bg-area-music/30'
-            }`}
-          >
-            {connected ? 'Spotify trennen' : 'Mit Spotify verbinden'}
-          </a>
-        )}
-      </div>
+      <SpotifyConnection
+        me={me}
+        from="tour-radar"
+        connectedText={`Mit Spotify verbunden: Deine Top-10-Künstler werden automatisch erkannt. ${CONCERTS_ONLY}`}
+        disconnectedText={`Verbinde Spotify, damit auch die Künstler erkannt werden, die du am meisten hörst. ${CONCERTS_ONLY}`}
+      />
 
-      {errors.map((message) => (
-        <div key={message} className="mb-4">
-          <ErrorBanner>{message}</ErrorBanner>
+      {favoritesState.status === 'error' && (
+        <div className="mb-4">
+          <ErrorBanner>Lieblingskünstler konnten nicht geladen werden: {favoritesState.error}</ErrorBanner>
         </div>
-      ))}
+      )}
 
       {!ready && <LoadingLine>Lade Künstler…</LoadingLine>}
 

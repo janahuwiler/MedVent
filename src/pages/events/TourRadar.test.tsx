@@ -109,7 +109,7 @@ describe('Tour-Radar', () => {
     expect(within(right).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Zaz'])
     expect(within(right).getByLabelText('Lieblingskünstler')).toBeDefined()
     expect(screen.getByText('3 Künstler erkannt')).toBeDefined()
-    expect(screen.getByRole('link', { name: 'Spotify trennen' }).getAttribute('href')).toBe('/api/spotify-auth?action=logout')
+    expect(screen.getByRole('link', { name: 'Spotify trennen' }).getAttribute('href')).toBe('/api/spotify-auth?action=logout&from=tour-radar')
     expect(tourCalls(fetchMock).sort()).toEqual(['/api/tour-radar?artist=Muse&artist=Adele', '/api/tour-radar?artist=Zaz'])
   })
 

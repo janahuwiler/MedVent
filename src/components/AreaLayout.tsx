@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { ErrorBanner } from './StatusMessage.tsx'
 
@@ -29,9 +30,11 @@ type AreaLayoutProps = {
   tabs: AreaTab[]
   /** Fehler, der alle Register betrifft, z. B. beim Speichern von Favoriten */
   error?: string | null
+  /** Hinweis über allen Registern, z. B. die Spotify-Verbindung im Bereich Musik */
+  notice?: ReactNode
 }
 
-export function AreaLayout({ title, subtitle, icon: Icon, colorClass, borderClass, tabs, error }: AreaLayoutProps) {
+export function AreaLayout({ title, subtitle, icon: Icon, colorClass, borderClass, tabs, error, notice }: AreaLayoutProps) {
   return (
     <>
       <div className="mb-5 border-b border-border">
@@ -65,6 +68,7 @@ export function AreaLayout({ title, subtitle, icon: Icon, colorClass, borderClas
         </nav>
       </div>
 
+      {notice}
       {error && (
         <div className="mb-4">
           <ErrorBanner>{error}</ErrorBanner>
