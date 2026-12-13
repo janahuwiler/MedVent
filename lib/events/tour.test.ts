@@ -64,6 +64,9 @@ describe('Abruf', () => {
       'fetch',
       vi.fn(async (url: URL) => {
         calls.push(url)
+        if (url.pathname.endsWith('/attractions.json')) {
+          return Response.json({ _embedded: { attractions: [{ id: 'K1', name: 'Muse' }, { id: 'K2', name: 'Muse Tribute' }] } })
+        }
         const events = [raw('e1', 'Muse'), raw('e2', 'Tribute to Muse'), ...['a', 'b', 'c', 'd', 'e', 'f'].map((d, i) => raw(d, 'Muse', `2027-01-0${i + 1}`))]
         return Response.json({ _embedded: { events } })
       }),
@@ -74,10 +77,11 @@ describe('Abruf', () => {
     vi.unstubAllEnvs()
   })
 
-  it('sucht weltweit nach Musik des Künstlers und liefert höchstens fünf Konzerte', async () => {
+  it('sucht den Künstler mit genau diesem Namen und liefert höchstens fünf seiner Konzerte weltweit', async () => {
     const dates = await tourDates('Muse')
     expect(dates.map((d) => d.id)).toEqual(['e1', 'a', 'b', 'c', 'd'])
-    expect(Object.fromEntries(calls[0].searchParams)).toMatchObject({ keyword: 'Muse', segmentId: 'KZFzniwnSyZfZ7v7nJ' })
-    expect(calls[0].searchParams.has('countryCode')).toBe(false)
+    expect(calls[0].searchParams.get('keyword')).toBe('Muse')
+    expect(calls[1].searchParams.get('attractionId')).toBe('K1')
+    expect(calls[1].searchParams.has('countryCode')).toBe(false)
   })
 })
