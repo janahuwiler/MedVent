@@ -1,4 +1,12 @@
+import type { TourDate } from '../../shared/media.ts'
+
 // Anzeigeformate für die Oberfläche (Schweizer Schreibweise)
+
+/** Ort eines Tour-Termins: «Zürich, CH · Hallenstadion» bzw. «Online-Stream» */
+export function formatTourPlace({ online, city, country, venue }: TourDate): string {
+  if (online) return 'Online-Stream'
+  return [country ? `${city}, ${country}` : city, venue].filter(Boolean).join(' · ')
+}
 
 /** "2026-12-13" + "20:00:00" → "So., 13. Dez. 2026 · 20:00"; ohne Datum "Datum offen" */
 export function formatEventDate(date: string, time: string | null): string {

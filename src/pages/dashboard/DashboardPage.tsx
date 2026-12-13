@@ -30,7 +30,7 @@ import { CoverImage } from '../../components/CoverImage.tsx'
 import { type ApiState, useApi } from '../../hooks/useApi.ts'
 import { useMembers } from '../../hooks/useMembers.ts'
 import { useSession } from '../../hooks/useSession.ts'
-import { formatEventDate } from '../../utils/format.ts'
+import { formatEventDate, formatTourPlace } from '../../utils/format.ts'
 import { ActivityFeed } from './ActivityFeed.tsx'
 import { FeatureCard, Panel, PanelNote, Row, StatCard } from './DashboardParts.tsx'
 
@@ -261,7 +261,7 @@ export function DashboardPage() {
                   <Row
                     key={date.id}
                     title={artist}
-                    sub={[date.country ? `${date.city}, ${date.country}` : date.city, date.venue].filter(Boolean).join(' · ')}
+                    sub={formatTourPlace(date)}
                     aside={formatEventDate(date.date, null)}
                   />
                 )}

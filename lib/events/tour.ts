@@ -10,8 +10,7 @@ import { type TmRawEvent, ticketmaster } from './ticketmaster.js'
 // ---------------------------------------------------------------------------
 
 /**
- * Nur Events, bei denen der Künstler selbst als Act eingetragen ist. Die Stichwortsuche
- * liefert sonst auch Tribute-Bands, z. B. «Miss Americana – A Tribute to Taylor Swift».
+ * Nur Events, bei denen der Künstler selbst als Act eingetragen ist
  */
 export function isByArtist(raw: TmRawEvent, artist: string): boolean {
   const name = artist.trim().toLowerCase()
@@ -27,14 +26,16 @@ export function normalizeTourDate(raw: TmRawEvent): TourDate {
     city: venue?.city?.name ?? '',
     country: venue?.country?.countryCode ?? '',
     venue: venue?.name ?? 'Unbekannter Ort',
+    // z. B. Online Streams bleiben sichtbar, aber explizit gekennzeichnet
+    online: (raw.classifications ?? []).some((c) => c.subType?.name === 'Virtual'),
     ticketsAvailable: raw.dates?.status?.code === 'onsale',
     url: raw.url ?? '',
   }
 }
 
 /**
- * Ticketmaster führt dasselbe Konzert teils mehrfach, z. B. Premium-Pakete unter einem eigenen Ort
- * («Ziggo Dome Club» neben «Ziggo Dome»): nur das erste Konzert pro Tag und Stadt
+ * Ticketmaster führt dasselbe Konzert teils mehrfach
+ * Nur das erste Konzert pro Tag und Stadt
  */
 export function uniqueDates(dates: TourDate[]): TourDate[] {
   const seen = new Set<string>()

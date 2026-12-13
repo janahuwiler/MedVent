@@ -29,6 +29,7 @@ describe('Mapping', () => {
       city: 'Zürich',
       country: 'CH',
       venue: 'Hallenstadion',
+      online: false,
       ticketsAvailable: true,
       url: 'https://tickets/e1',
     })
