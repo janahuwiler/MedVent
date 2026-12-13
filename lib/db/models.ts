@@ -23,7 +23,7 @@ export const MEMBER_ID_PATTERN = '^[A-Za-z0-9_-]{1,64}$'
 
 export type { Vote }
 
-/** members – Mitglieder (Familie und Freunde) mit persönlichem PIN (Profilauswahl nach dem Gruppen-Passwort) */
+/** members – Mitglieder (Familie und Freunde) mit persönlichem PIN (Profilauswahl nach dem gemeinsamen Passwort) */
 export type MemberDoc = Member & {
   _id?: ObjectId
   pinHash: string // scrypt, nie der PIN selbst (siehe lib/auth/secrets.ts)

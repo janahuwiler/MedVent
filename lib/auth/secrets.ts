@@ -1,11 +1,11 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 
-// Gruppen-Passwort prüfen und PINs sicher speichern
+// Gemeinsames Passwort prüfen und PINs sicher speichern
 //
 // PINs werden nie im Klartext gespeichert, sondern mit scrypt gehasht
 const KEY_LENGTH = 32
 
-/** Vergleicht das eingegebene mit dem Gruppen-Passwort aus APP_PASSWORD */
+/** Vergleicht das eingegebene mit dem gemeinsamen Passwort aus APP_PASSWORD */
 export function isAppPassword(input: string): boolean {
   const password = process.env.APP_PASSWORD
   if (!password) throw new Error('APP_PASSWORD fehlt (siehe .env.example).')

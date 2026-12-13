@@ -8,7 +8,7 @@ import { passwordSchema, profileSchema, validate } from '../validation.js'
 // Anmeldung
 //
 //   GET    /api/session                                  → { access, member }  Stand der Anmeldung
-//   POST   /api/session  { "password": "…" }             Gruppen-Passwort → Zugang
+//   POST   /api/session  { "password": "…" }             gemeinsames Passwort → Zugang
 //   PUT    /api/session  { "memberId": "…", "pin": "…" }  Profil wählen (Zugang nötig)
 //   DELETE /api/session                                  Profil verlassen, Zugang bleibt («Profil wechseln»)
 //   DELETE /api/session?scope=all                        ganz abmelden

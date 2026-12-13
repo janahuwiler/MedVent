@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createToken } from './lib/auth/token.js'
 import middleware from './middleware.js'
 
-/** Anfrage an path; memberId undefined = ohne Cookie, null = nur Gruppen-Passwort */
+/** Anfrage an path; memberId undefined = ohne Cookie, null = nur gemeinsames Passwort */
 async function call(path: string, memberId?: string | null) {
   const headers = new Headers()
   if (memberId !== undefined) headers.set('cookie', `medvent_session=${await createToken(memberId)}`)
@@ -34,7 +34,7 @@ describe('Middleware', () => {
     expect(res.headers.get('Cache-Control')).toBe('no-store')
   })
 
-  it('zeigt die Mitglieder schon nach dem Gruppen-Passwort, die übrigen Daten erst mit Profil', async () => {
+  it('zeigt die Mitglieder schon nach dem gemeinsamen Passwort, die übrigen Daten erst mit Profil', async () => {
     expect(passed(await call('/api/members', null))).toBe(true)
     const res = await call('/api/movies', null)
     expect(res.status).toBe(401)

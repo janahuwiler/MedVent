@@ -7,7 +7,7 @@ import { PasswordScreen } from './PasswordScreen.tsx'
 import { ProfileScreen } from './ProfileScreen.tsx'
 
 // Zeigt die App erst nach der Anmeldung:
-//   kein Zugang     → Gruppen-Passwort
+//   kein Zugang     → gemeinsames Passwort
 //   kein Profil     → «Wer bist du?» und PIN
 //   beides vorhanden → die App, mit dem Profil im SessionContext
 

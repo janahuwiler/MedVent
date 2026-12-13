@@ -85,7 +85,7 @@ export const tourRadarSchema = z.object({
 
 const pin = (missing: string) => z.string(missing).regex(PIN_PATTERN, 'Der PIN besteht aus 4 Ziffern')
 
-/** Gruppen-Passwort (Länge begrenzt, damit niemand riesige Eingaben hashen lässt) */
+/** Gemeinsames Passwort (Länge begrenzt, damit niemand riesige Eingaben hashen lässt) */
 export const passwordSchema = z.object(
   { password: z.string('Passwort fehlt').min(1, 'Passwort fehlt').max(200, 'Passwort zu lang') },
   'Passwort fehlt',

@@ -27,7 +27,7 @@ export function PasswordScreen({ onSuccess }: { onSuccess: (session: SessionInfo
   return (
     <AuthScreen title="Willkommen">
       <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">Bitte das gemeinsame Gruppen-Passwort eingeben.</p>
+        <p className="text-sm text-muted-foreground">Bitte das gemeinsame Passwort eingeben.</p>
         <FormField
           label="Passwort"
           type="password"

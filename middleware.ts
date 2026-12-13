@@ -5,8 +5,8 @@ import { routeName } from './lib/routeName.js'
 // Vercel Routing Middleware: prüft jede Anfrage an /api, bevor sie eine Function oder den CDN-Cache erreicht
 //
 //   /api/health, /api/session   frei (Healthcheck, Anmeldung selbst)
-//   /api/members                Gruppen-Passwort nötig (Profilauswahl zeigt die Mitglieder)
-//   alle übrigen                Gruppen-Passwort und gewähltes Profil nötig
+//   /api/members                gemeinsames Passwort nötig (Profilauswahl zeigt die Mitglieder)
+//   alle übrigen                gemeinsames Passwort und gewähltes Profil nötig
 //
 // Weil die Middleware vor dem Cache läuft, sind auch zwischengespeicherte Antworten geschützt.
 // Den Endpunkt bestimmt sie gleich wie der Router (lib/routeName.ts).

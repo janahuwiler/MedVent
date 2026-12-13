@@ -17,7 +17,7 @@ const URL_BASE = 'https://medvent.test/api/members'
 const ANNA = { id: 'm-anna', name: 'Anna' }
 const BEN = { id: 'm-ben', name: 'Ben' }
 
-/** Anfrage mit Sitzung: memberId = gewähltes Profil, null = nur Gruppen-Passwort */
+/** Anfrage mit Sitzung: memberId = gewähltes Profil, null = nur gemeinsames Passwort */
 async function request(method: string, memberId: string | null, { body, query = '' }: { body?: unknown; query?: string } = {}) {
   return new Request(URL_BASE + query, {
     method,
@@ -52,7 +52,7 @@ describe('/api/members', () => {
       expect(createMember).toHaveBeenCalledWith('Ben', '4321')
     })
 
-    it('erlaubt das erste Profil direkt nach dem Gruppen-Passwort', async () => {
+    it('erlaubt das erste Profil direkt nach dem gemeinsamen Passwort', async () => {
       vi.mocked(countMembers).mockResolvedValue(0)
       expect((await POST(await request('POST', null, { body: { name: 'Anna', pin: '1234' } }))).status).toBe(200)
     })
