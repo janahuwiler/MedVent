@@ -3,7 +3,7 @@ import { type TmRawEvent, ticketmaster } from './ticketmaster.js'
 
 // Tour-Radar: kommende Konzerte eines Künstlers bei Ticketmaster
 //  1. Mapping: Rohformat → TourDate, nur Konzerte des Künstlers selbst
-//  2. Abruf: weltweit oder in einem Land
+//  2. Abruf: Künstler bei Ticketmaster suchen, dann seine Konzerte (weltweit oder in einem Land)
 
 // ---------------------------------------------------------------------------
 // 1. Mapping
@@ -51,15 +51,28 @@ export function uniqueDates(dates: TourDate[]): TourDate[] {
 // 2. Abruf
 // ---------------------------------------------------------------------------
 
-const MUSIC_SEGMENT = 'KZFzniwnSyZfZ7v7nJ'
 /** Höchstens so viele Konzerte pro Künstler */
 const MAX_DATES = 5
 
-/** Kommende Konzerte eines Künstlers, nach Datum sortiert; ohne Land weltweit */
+type AttractionPage = { _embedded?: { attractions?: { id: string; name?: string }[] } }
+
+/** IDs der Künstler mit genau diesem Namen bei Ticketmaster */
+async function attractionIds(artist: string): Promise<string[]> {
+  const page = await ticketmaster<AttractionPage>('/attractions.json', { keyword: artist })
+  const name = artist.trim().toLowerCase()
+  return (page._embedded?.attractions ?? []).filter((a) => a.name?.trim().toLowerCase() === name).map((a) => a.id)
+}
+
+/**
+ * Kommende Konzerte eines Künstlers, nach Datum sortiert; ohne Land weltweit
+ *
+ * Gesucht wird über die Künstler-ID: So kommen alle Kategorien mit
+ */
 export async function tourDates(artist: string, country?: TourCountry): Promise<TourDate[]> {
+  const ids = await attractionIds(artist)
+  if (ids.length === 0) return []
   const page = await ticketmaster<{ _embedded?: { events?: TmRawEvent[] } }>('/events.json', {
-    keyword: artist,
-    segmentId: MUSIC_SEGMENT,
+    attractionId: ids.join(','),
     sort: 'date,asc',
     size: '50',
     ...(country && { countryCode: country }),
