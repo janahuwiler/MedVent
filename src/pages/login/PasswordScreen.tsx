@@ -5,7 +5,7 @@ import { FormField } from '../../components/FormField.tsx'
 import { ErrorBanner } from '../../components/StatusMessage.tsx'
 import { AuthScreen, SubmitButton } from './AuthScreen.tsx'
 
-// Schritt 1 der Anmeldung: gemeinsames Gruppen-Passwort der Familie
+// Schritt 1 der Anmeldung: gemeinsames Passwort
 
 export function PasswordScreen({ onSuccess }: { onSuccess: (session: SessionInfo) => void }) {
   const [password, setPassword] = useState('')
@@ -27,7 +27,7 @@ export function PasswordScreen({ onSuccess }: { onSuccess: (session: SessionInfo
   return (
     <AuthScreen title="Willkommen">
       <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">Bitte das Passwort der Familie eingeben.</p>
+        <p className="text-sm text-muted-foreground">Bitte das gemeinsame Gruppen-Passwort eingeben.</p>
         <FormField
           label="Passwort"
           type="password"

@@ -2,7 +2,7 @@
 //  1. Zugang: gemeinsames Gruppen-Passwort
 //  2. Profil: «Wer bist du?» und persönlicher PIN
 
-/** Familienmitglied, wie es die App anzeigt (ohne PIN) */
+/** Mitglied, wie es die App anzeigt (ohne PIN) */
 export type Member = {
   id: string
   name: string

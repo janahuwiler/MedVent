@@ -114,7 +114,7 @@ export function WatchlistTab() {
   return (
     <>
       <ListHeader
-        title="Familien-Watchlist"
+        title="Gemeinsame Watchlist"
         hint="Jedes Mitglied kann abstimmen – grün = alle sind dafür"
         icon={Users}
         colorClass="text-area-movies"

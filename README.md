@@ -65,7 +65,7 @@ Die Functions erhalten ihre Werte aus den Umgebungsvariablen in Vercel (Producti
 | `TMDB_API_KEY` | Zugang TMDB |
 | `TICKETMASTER_API_KEY` | Zugang Ticketmaster Discovery API |
 | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Zugang Spotify Web API |
-| `APP_PASSWORD` | Gemeinsames Gruppen-Passwort der Familie (erster Schritt der Anmeldung) |
+| `APP_PASSWORD` | Gemeinsames Gruppen-Passwort aller Mitglieder (erster Schritt der Anmeldung) |
 | `SESSION_SECRET` | Zufälliger, langer Schlüssel zum Signieren der Sitzungs-Cookies |
 
 Nach einer Änderung der Variablen in Vercel muss neu deployt werden.
