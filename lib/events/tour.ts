@@ -1,9 +1,9 @@
-import type { TourDate } from '../../shared/media.js'
+import type { TourCountry, TourDate } from '../../shared/media.js'
 import { type TmRawEvent, ticketmaster } from './ticketmaster.js'
 
 // Tour-Radar: kommende Konzerte eines Künstlers bei Ticketmaster
 //  1. Mapping: Rohformat → TourDate, nur Konzerte des Künstlers selbst
-//  2. Abruf: weltweit
+//  2. Abruf: weltweit oder in einem Land
 
 // ---------------------------------------------------------------------------
 // 1. Mapping
@@ -55,13 +55,14 @@ const MUSIC_SEGMENT = 'KZFzniwnSyZfZ7v7nJ'
 /** Höchstens so viele Konzerte pro Künstler */
 const MAX_DATES = 5
 
-/** Kommende Konzerte eines Künstlers weltweit, nach Datum sortiert */
-export async function tourDates(artist: string): Promise<TourDate[]> {
+/** Kommende Konzerte eines Künstlers, nach Datum sortiert; ohne Land weltweit */
+export async function tourDates(artist: string, country?: TourCountry): Promise<TourDate[]> {
   const page = await ticketmaster<{ _embedded?: { events?: TmRawEvent[] } }>('/events.json', {
     keyword: artist,
     segmentId: MUSIC_SEGMENT,
     sort: 'date,asc',
     size: '50',
+    ...(country && { countryCode: country }),
   })
   const events = (page._embedded?.events ?? []).filter((raw) => isByArtist(raw, artist))
   return uniqueDates(events.map(normalizeTourDate)).slice(0, MAX_DATES)

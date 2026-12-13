@@ -25,7 +25,7 @@ describe('GET /api/tour-radar', () => {
         { artist: 'Tyler, The Creator', dates: [date] },
       ],
     })
-    expect(tourDates).toHaveBeenCalledWith('Muse')
+    expect(tourDates).toHaveBeenCalledWith('Muse', undefined)
     expect(res.headers.get('Cache-Control')).toContain('s-maxage=86400')
   })
 

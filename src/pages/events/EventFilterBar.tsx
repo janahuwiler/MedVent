@@ -16,7 +16,7 @@ type SelectProps = {
   onChange: (value: string) => void
 }
 
-function FilterSelect({ label, allLabel, value, options, onChange }: SelectProps) {
+export function FilterSelect({ label, allLabel, value, options, onChange }: SelectProps) {
   return (
     <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={FIELD_CLASS}>
       <option value="">{allLabel}</option>
