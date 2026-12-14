@@ -30,6 +30,13 @@ export async function createAppointment(input: Omit<AppointmentDoc, '_id'>): Pro
   return toAppointment({ _id: insertedId, ...doc })
 }
 
+/** Mitglied zu einem Kinobesuch hinzufügen oder austragen */
+export async function setJoined(id: string, memberId: string, joined: boolean): Promise<Appointment | null> {
+  const update = joined ? { $addToSet: { memberIds: memberId } } : { $pull: { memberIds: memberId } }
+  const doc = await (await collection()).findOneAndUpdate({ _id: new ObjectId(id) }, update, { returnDocument: 'after' })
+  return doc ? toAppointment(doc) : null
+}
+
 /** Kinobesuch löschen */
 export async function removeAppointment(id: string): Promise<boolean> {
   const { deletedCount } = await (await collection()).deleteOne({ _id: new ObjectId(id) })
