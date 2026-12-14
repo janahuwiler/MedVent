@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Clapperboard, PlusCircle, Star, Ticket, X } from 'lucide-react'
+import { ChevronDown, ChevronUp, Clapperboard, PlusCircle, Star, Ticket, UserPlus, X } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import type { Member } from '../../../shared/auth.ts'
 import { type Appointment, type Movie, TMDB_POSTER_BASE } from '../../../shared/media.ts'
@@ -25,8 +25,17 @@ const SECTION_TITLE = 'mb-3 text-xs font-semibold tracking-widest text-muted-for
 const formatDate = (date: string) => date.split('-').reverse().join('.')
 
 function PlannedVisit({ appointment, members }: { appointment: Appointment; members: Member[] }) {
-  const { remove } = useAppointments()
+  const { member: me } = useSession()
+  const { remove, join } = useAppointments()
   const names = appointment.memberIds.flatMap((id) => members.find((m) => m.id === id)?.name ?? [])
+  const joined = appointment.memberIds.includes(me.id)
+  const [saving, setSaving] = useState(false)
+
+  async function toggleJoined() {
+    setSaving(true)
+    await join(appointment.id, !joined)
+    setSaving(false)
+  }
 
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-xl border border-success/20 bg-success/10 px-4 py-3">
@@ -44,6 +53,23 @@ function PlannedVisit({ appointment, members }: { appointment: Appointment; memb
           </li>
         ))}
       </ul>
+      <button
+        type="button"
+        aria-pressed={joined}
+        disabled={saving}
+        onClick={() => void toggleJoined()}
+        className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-40 ${
+          joined ? 'bg-muted text-muted-foreground hover:text-foreground' : 'bg-success text-background hover:opacity-90'
+        }`}
+      >
+        {joined ? (
+          'Doch nicht'
+        ) : (
+          <>
+            <UserPlus size={12} aria-hidden="true" /> Bin dabei
+          </>
+        )}
+      </button>
       <button
         type="button"
         aria-label={`Kinobesuch ${appointment.movieTitle} am ${formatDate(appointment.date)} löschen`}

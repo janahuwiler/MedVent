@@ -3,7 +3,7 @@ import type { Appointment } from '../../shared/media.ts'
 import { apiSend } from '../api/apiGet.ts'
 import { useApi } from './useApi.ts'
 
-// Geplante Kinobesuche laden, anlegen und löschen
+// Geplante Kinobesuche laden, anlegen, löschen und sich ein- oder austragen
 //
 // Die Filme-Seite lädt sie einmal (useLoadAppointments) für den Zähler am Register
 // und stellt sie über den Context dem Kino-Planer bereit (useAppointments).
@@ -20,6 +20,8 @@ type Appointments = {
   /** true, wenn gespeichert */
   add: (input: NewAppointment) => Promise<boolean>
   remove: (id: string) => Promise<void>
+  /** sich selbst ein- oder austragen */
+  join: (id: string, joined: boolean) => Promise<void>
 }
 
 export const AppointmentsContext = createContext<Appointments | null>(null)
@@ -63,5 +65,15 @@ export function useLoadAppointments(): Appointments {
     }
   }
 
-  return { appointments: changed ?? loaded, error: saveError ?? loadError, add, remove }
+  async function join(id: string, joined: boolean) {
+    setSaveError(null)
+    try {
+      const saved = await apiSend<Appointment>('PUT', PATH, { id, joined })
+      setChanged((current) => (current ?? loaded ?? []).map((a) => (a.id === id ? saved : a)))
+    } catch {
+      setSaveError(joined ? 'Eintragen hat nicht geklappt.' : 'Austragen hat nicht geklappt.')
+    }
+  }
+
+  return { appointments: changed ?? loaded, error: saveError ?? loadError, add, remove, join }
 }
