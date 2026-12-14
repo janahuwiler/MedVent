@@ -60,7 +60,9 @@ export type Appointment = {
 export const ACTIVITY_TYPES = [
   'movie_favorite',
   'movie_watchlist',
-  'movie_vote',
+  'movie_vote_up',
+  /** Stimme gegen einen Titel; eigene Art, damit der Verlauf sie anders darstellt */
+  'movie_vote_down',
   'appointment_created',
   'event_favorite',
   'artist_favorite',

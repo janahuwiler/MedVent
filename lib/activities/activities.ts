@@ -7,7 +7,7 @@ import { type ActivityDoc, COLLECTIONS } from '../db/models.js'
 // Gemeinsames (Watchlist, Stimmen, Kinobesuche) sehen alle, gespeicherte Favoriten nur die Person selbst.
 
 /** Aktivitäten, die alle Mitglieder sehen */
-const SHARED_TYPES: ActivityType[] = ['movie_watchlist', 'movie_vote', 'appointment_created']
+const SHARED_TYPES: ActivityType[] = ['movie_watchlist', 'movie_vote_up', 'movie_vote_down', 'appointment_created']
 
 /** so viele Einträge zeigt das Dashboard */
 const RECENT_LIMIT = 5
