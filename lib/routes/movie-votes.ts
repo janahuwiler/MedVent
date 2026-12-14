@@ -21,7 +21,8 @@ export async function PUT(request: Request): Promise<Response> {
     const title = await setVote(tmdbId, type, memberId, vote)
     if (title === null) return notFound('Der Titel steht nicht auf der Watchlist')
     // eine zurückgenommene Stimme erscheint nicht im Verlauf
-    if (vote) await logActivity(memberId, 'movie_vote', `hat ${vote === 'up' ? 'für' : 'gegen'} ${title} gestimmt`)
+    if (vote === 'up') await logActivity(memberId, 'movie_vote_up', `hat für ${title} gestimmt`)
+    if (vote === 'down') await logActivity(memberId, 'movie_vote_down', `hat gegen ${title} gestimmt`)
     return ok({ vote })
   } catch (err) {
     return errorResponse(err)
