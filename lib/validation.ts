@@ -46,6 +46,9 @@ export const appointmentSchema = z.object(
 /** ID eines Kinobesuchs (ObjectId von MongoDB) */
 export const appointmentIdSchema = z.object({ id: z.string('ID fehlt').regex(/^[a-f\d]{24}$/, 'Ungültige ID') })
 
+/** sich bei einem Kinobesuch eintragen (true) oder austragen (false) */
+export const appointmentJoinSchema = appointmentIdSchema.extend({ joined: z.boolean('joined muss true oder false sein') })
+
 /**
  * Event: nur der Verweis auf Ticketmaster. Das Muster verhindert, dass über die ID
  * ein anderer Pfad der Ticketmaster-API aufgerufen wird.
