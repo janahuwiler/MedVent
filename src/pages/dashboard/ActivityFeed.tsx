@@ -1,4 +1,4 @@
-import { BookmarkPlus, CalendarHeart, Heart, History, type LucideIcon, MicVocal, ThumbsDown, ThumbsUp, Ticket } from 'lucide-react'
+import { BookmarkPlus, CalendarCheck, CalendarHeart, Heart, History, type LucideIcon, MicVocal, ThumbsDown, ThumbsUp, Ticket } from 'lucide-react'
 import { useState } from 'react'
 import type { Member } from '../../../shared/auth.ts'
 import type { Activity, ActivityType } from '../../../shared/media.ts'
@@ -15,6 +15,7 @@ const STYLE: Record<ActivityType, { icon: LucideIcon; className: string }> = {
   movie_vote_up: { icon: ThumbsUp, className: 'bg-success/15 text-success' },
   movie_vote_down: { icon: ThumbsDown, className: 'bg-danger/15 text-danger' },
   appointment_created: { icon: Ticket, className: 'bg-success/15 text-success' },
+  concert_planned: { icon: CalendarCheck, className: 'bg-success/15 text-success' },
   event_favorite: { icon: CalendarHeart, className: 'bg-area-events/15 text-area-events' },
   artist_favorite: { icon: MicVocal, className: 'bg-area-music/15 text-area-music' },
 }
