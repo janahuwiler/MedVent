@@ -56,6 +56,13 @@ export type Appointment = {
   memberIds: string[]
 }
 
+/** Geplantes Konzert; pro Ticketmaster-Event höchstens eins */
+export type ConcertPlan = {
+  id: string
+  event: TmEvent
+  memberIds: string[]
+}
+
 /** Arten von Aktivitäten im Verlauf des Dashboards */
 export const ACTIVITY_TYPES = [
   'movie_favorite',
@@ -64,6 +71,7 @@ export const ACTIVITY_TYPES = [
   /** Stimme gegen einen Titel; eigene Art, damit der Verlauf sie anders darstellt */
   'movie_vote_down',
   'appointment_created',
+  'concert_planned',
   'event_favorite',
   'artist_favorite',
 ] as const
