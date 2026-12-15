@@ -6,6 +6,7 @@ import { SearchField } from '../../components/SearchField.tsx'
 import { EmptyState, ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
 import { useApi } from '../../hooks/useApi.ts'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.ts'
+import { useConcertPlans } from '../../hooks/useConcertPlans.ts'
 import { useEventFavorites } from '../../hooks/useEventFavorites.ts'
 import { EventFilterBar } from './EventFilterBar.tsx'
 import { dateRange, eventsApiPath, FILTER_PARAMS, type FilterParam, readFilters } from './eventFilters.ts'
@@ -60,6 +61,7 @@ export function EventSearchTab() {
   )
   const state = useApi<{ results: TmEvent[] }>(path)
   const favorites = useEventFavorites()
+  const plans = useConcertPlans()
 
   return (
     <>
@@ -103,6 +105,8 @@ export function EventSearchTab() {
                     onToggleFavorite={
                       favorites.events || !favorites.error ? () => void favorites.toggle(event.id) : undefined
                     }
+                    isPlanned={plans.isPlanned(event.id)}
+                    onPlan={plans.plans ? () => void plans.plan(event.id) : undefined}
                   />
                 </li>
               ))}

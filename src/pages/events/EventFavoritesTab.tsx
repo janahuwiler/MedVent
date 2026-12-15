@@ -2,12 +2,14 @@ import { Heart } from 'lucide-react'
 import { EventCard } from '../../components/EventCard.tsx'
 import { ListHeader } from '../../components/ListHeader.tsx'
 import { EmptyState, ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
+import { useConcertPlans } from '../../hooks/useConcertPlans.ts'
 import { useEventFavorites } from '../../hooks/useEventFavorites.ts'
 
 // Register «Favoriten» im Bereich Events: als Favorit gespeicherte Events aus der Datenbank, nach Datum sortiert
 
 export function EventFavoritesTab() {
   const { events, error, toggle } = useEventFavorites()
+  const plans = useConcertPlans()
 
   return (
     <>
@@ -33,7 +35,14 @@ export function EventFavoritesTab() {
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {events?.map((event) => (
           <li key={event.id}>
-            <EventCard event={event} isCopy isFavorite onToggleFavorite={() => void toggle(event.id)} />
+            <EventCard
+              event={event}
+              isCopy
+              isFavorite
+              onToggleFavorite={() => void toggle(event.id)}
+              isPlanned={plans.isPlanned(event.id)}
+              onPlan={plans.plans ? () => void plans.plan(event.id) : undefined}
+            />
           </li>
         ))}
       </ul>
