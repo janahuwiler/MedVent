@@ -1,9 +1,9 @@
-import { Calendar, MapPin } from 'lucide-react'
+import { Calendar, CalendarCheck, MapPin, UsersRound } from 'lucide-react'
 import type { TmEvent } from '../../shared/media.ts'
 import { formatEventDate } from '../utils/format.ts'
 import { FavoriteButton } from './FavoriteButton.tsx'
 
-// Karte für ein Event: Titel, Herz für Favoriten, Genre, Datum, Ort und Link zu den Tickets
+// Karte für ein Event: Titel, Herz für Favoriten, Genre, Datum, Ort, Event planen und Link zu den Tickets
 
 type EventCardProps = {
   event: TmEvent
@@ -14,6 +14,9 @@ type EventCardProps = {
   favoriteDisabled?: boolean
   /** ohne Angabe erscheint kein Herz, z. B. wenn die Datenbank nicht erreichbar ist */
   onToggleFavorite?: () => void
+  isPlanned?: boolean
+  /** ohne Angabe erscheint kein Knopf zum Planen */
+  onPlan?: () => void
 }
 
 export function EventCard({
@@ -22,6 +25,8 @@ export function EventCard({
   isFavorite = false,
   favoriteDisabled = false,
   onToggleFavorite,
+  isPlanned = false,
+  onPlan,
 }: EventCardProps) {
   const place = [event.city, event.venue].filter(Boolean).join(' · ')
 
@@ -57,6 +62,22 @@ export function EventCard({
           <MapPin size={11} aria-hidden="true" />
           {place || 'Ort offen'}
         </p>
+
+        {onPlan &&
+          (isPlanned ? (
+            <p className="mb-2 flex items-center justify-center gap-1 py-1.5 text-xs font-medium text-success">
+              <CalendarCheck size={12} aria-hidden="true" /> Im Event-Planer
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={onPlan}
+              className="mb-2 flex w-full items-center justify-center gap-1 rounded-md bg-success/15 py-1.5 text-xs font-medium text-success hover:bg-success/25"
+            >
+              <UsersRound size={12} aria-hidden="true" /> Event planen{' '}
+              <span className="sr-only">für {event.title}</span>
+            </button>
+          ))}
 
         {event.url && (isCopy || event.ticketsAvailable) ? (
           <a

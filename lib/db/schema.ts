@@ -16,6 +16,20 @@ const schema = (required: string[], properties: Document): Document => ({
   $jsonSchema: { bsonType: 'object', required, properties },
 })
 
+const tmEvent = {
+  bsonType: 'object',
+  required: ['id', 'title', 'date', 'city', 'venue', 'ticketsAvailable', 'url'],
+  properties: {
+    id: nonEmpty,
+    title: nonEmpty,
+    date: str,
+    city: str,
+    venue: str,
+    ticketsAvailable: bool,
+    url: str,
+  },
+}
+
 export const VALIDATORS: Record<CollectionName, Document> = {
   members: schema(['id', 'name', 'pinHash', 'email', 'failedPinAttempts', 'pinLockedUntil', 'createdAt'], {
     id: memberId,
@@ -63,23 +77,16 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     time: { bsonType: 'string', pattern: '^\\d{2}:\\d{2}$' },
     memberIds: { bsonType: 'array', items: memberId },
   }),
+  eventPlans: schema(['tmEventId', 'event', 'memberIds', 'createdAt'], {
+    tmEventId: nonEmpty,
+    event: tmEvent,
+    memberIds: { bsonType: 'array', items: memberId },
+    createdAt: date,
+  }),
   eventFavorites: schema(['memberId', 'tmEventId', 'event', 'addedAt'], {
     memberId,
     tmEventId: nonEmpty,
-    // Kopie des Events (TmEvent)
-    event: {
-      bsonType: 'object',
-      required: ['id', 'title', 'date', 'city', 'venue', 'ticketsAvailable', 'url'],
-      properties: {
-        id: nonEmpty,
-        title: nonEmpty,
-        date: str,
-        city: str,
-        venue: str,
-        ticketsAvailable: bool,
-        url: str,
-      },
-    },
+    event: tmEvent,
     addedAt: date,
   }),
   artistFavorites: schema(['memberId', 'spotifyArtistId', 'artist', 'addedAt'], {

@@ -1,4 +1,5 @@
 import {
+  CalendarCheck,
   CalendarDays,
   CheckCheck,
   Clapperboard,
@@ -17,6 +18,7 @@ import type { Member } from '../../../shared/auth.ts'
 import {
   type Appointment,
   type ArtistTour,
+  type EventPlan,
   type Movie,
   type SpotifyAlbum,
   type SpotifyArtist,
@@ -36,7 +38,7 @@ import { FeatureCard, Panel, PanelNote, Row, StatCard } from './DashboardParts.t
 
 // Startseite: Stand aller Bereiche auf einen Blick
 //
-//   Kennzahlen         Top-Künstler · Tour-Radar · meine Events · Watchlist · Kinotermine (je ein Schnellzugriff)
+//   Kennzahlen         Top-Künstler · geplante Events · meine Events · Watchlist · Kinotermine (je ein Schnellzugriff)
 //   Grosse Karten      beliebtester Titel der Watchlist · nächster Kinobesuch
 //   Listen             Tour-Radar · Top-Künstler · nächste Events
 //                      Filme im Trend · neue Releases
@@ -145,6 +147,7 @@ export function DashboardPage() {
 
   // Events: eigene gespeicherte Events, nächste Events in der Schweiz und Konzerte der Top-Künstler
   const myEventsState = useApi<{ results: TmEvent[] }>('/api/event-favorites')
+  const plansState = useApi<{ results: EventPlan[] }>('/api/event-plans')
   const eventsState = useApi<{ results: TmEvent[] }>('/api/ticketmaster')
 
   const me = meState.status === 'success' ? meState.data : null
@@ -199,12 +202,12 @@ export function DashboardPage() {
         <section aria-label="Kennzahlen" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
           
           <StatCard
-            label="Tour-Radar"
-            value={tours ? onTour.length : null}
-            sub={topArtists ? 'Top-Künstler mit Konzerten' : spotifyHint}
-            icon={Sparkles}
+            label="Geplante Events"
+            value={results(plansState)?.length ?? null}
+            sub="Im Event-Planer"
+            icon={CalendarCheck}
             tone="events"
-            to="/events/tour-radar"
+            to="/events/planer"
           />
           <StatCard
             label="Meine Events"

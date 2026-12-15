@@ -5,6 +5,7 @@ import type {
   ActivityDoc,
   ArtistFavoriteDoc,
   AppointmentDoc,
+  EventPlanDoc,
   EventFavoriteDoc,
   MemberDoc,
   MovieDoc,
@@ -13,7 +14,6 @@ import type {
 // Testdaten – keine echten Personendaten.
 // Werden nur in eine Test-Datenbank geschrieben (Sperre in scripts/db-setup.ts).
 // Die TMDB-IDs sind echt, damit sich die Kopien bei TMDB aktualisieren lassen.
-// Alle Testprofile haben den PIN 1234.
 
 export const SEED_PIN = '1234'
 
@@ -21,6 +21,7 @@ export type SeedData = {
   members: MemberDoc[]
   movies: MovieDoc[]
   appointments: AppointmentDoc[]
+  eventPlans: EventPlanDoc[]
   eventFavorites: EventFavoriteDoc[]
   artistFavorites: ArtistFavoriteDoc[]
   activities: ActivityDoc[]
@@ -93,6 +94,7 @@ export function buildSeed(now = new Date()): SeedData {
         memberIds: [anna.id, ben.id],
       },
     ],
+    eventPlans: [{ tmEventId: concert.id, event: concert, memberIds: [anna.id, clara.id], createdAt: now }],
     eventFavorites: [
       { memberId: anna.id, tmEventId: concert.id, event: concert, addedAt: now },
       { memberId: ben.id, tmEventId: concert.id, event: concert, addedAt: now },

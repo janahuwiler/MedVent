@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router'
 import { AppLayout } from './layout/AppLayout.tsx'
 import { DashboardPage } from './pages/dashboard/DashboardPage.tsx'
+import { EventPlannerTab } from './pages/events/EventPlannerTab.tsx'
 import { EventFavoritesTab } from './pages/events/EventFavoritesTab.tsx'
 import { EventSearchTab } from './pages/events/EventSearchTab.tsx'
 import { EventsPage } from './pages/events/EventsPage.tsx'
@@ -38,6 +39,7 @@ export default function App() {
           <Route index element={<EventSearchTab />} />
           <Route path="favoriten" element={<EventFavoritesTab />} />
           <Route path="tour-radar" element={<TourRadarTab />} />
+          <Route path="planer" element={<EventPlannerTab />} />
         </Route>
         <Route path="einstellungen" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />

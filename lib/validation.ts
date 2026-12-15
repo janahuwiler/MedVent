@@ -60,6 +60,9 @@ export const eventSchema = z.object(
   'Event fehlt',
 )
 
+/** sich bei einem geplanten Event eintragen (true) oder austragen (false) */
+export const eventJoinSchema = eventSchema.extend({ joined: z.boolean('joined muss true oder false sein') })
+
 /** Künstler: nur der Verweis auf Spotify (22 Zeichen, Buchstaben und Ziffern) */
 export const artistSchema = z.object(
   {

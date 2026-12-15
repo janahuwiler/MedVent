@@ -9,6 +9,7 @@ export const COLLECTIONS = {
   members: 'members',
   movies: 'movies',
   appointments: 'appointments',
+  eventPlans: 'eventPlans',
   eventFavorites: 'eventFavorites',
   artistFavorites: 'artistFavorites',
   activities: 'activities',
@@ -54,6 +55,15 @@ export type AppointmentDoc = {
   date: string // YYYY-MM-DD (input type="date")
   time: string // HH:MM (input type="time")
   memberIds: string[] // Member.id der Teilnehmenden
+}
+
+/** eventPlans – geplante Events */
+export type EventPlanDoc = {
+  _id?: ObjectId
+  tmEventId: string // eindeutig (Index tmEventId_unique)
+  event: TmEvent // Kopie vom Zeitpunkt des Planens
+  memberIds: string[] // Member.id der Teilnehmenden
+  createdAt: Date
 }
 
 /** eventFavorites – gespeicherte Ticketmaster-Events, pro Mitglied */
