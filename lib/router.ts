@@ -2,7 +2,7 @@ import { routeName } from './routeName.js'
 import * as activities from './routes/activities.js'
 import * as appointments from './routes/appointments.js'
 import * as artistFavorites from './routes/artist-favorites.js'
-import * as concertPlans from './routes/concert-plans.js'
+import * as eventPlans from './routes/event-plans.js'
 import * as eventFavorites from './routes/event-favorites.js'
 import * as health from './routes/health.js'
 import * as members from './routes/members.js'
@@ -31,7 +31,7 @@ export const ROUTES: Record<string, Route> = {
   activities,
   appointments,
   'artist-favorites': artistFavorites,
-  'concert-plans': concertPlans,
+  'event-plans': eventPlans,
   'event-favorites': eventFavorites,
   health,
   members,

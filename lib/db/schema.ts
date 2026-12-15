@@ -77,7 +77,7 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     time: { bsonType: 'string', pattern: '^\\d{2}:\\d{2}$' },
     memberIds: { bsonType: 'array', items: memberId },
   }),
-  concertPlans: schema(['tmEventId', 'event', 'memberIds', 'createdAt'], {
+  eventPlans: schema(['tmEventId', 'event', 'memberIds', 'createdAt'], {
     tmEventId: nonEmpty,
     event: tmEvent,
     memberIds: { bsonType: 'array', items: memberId },

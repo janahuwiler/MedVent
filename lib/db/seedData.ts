@@ -5,7 +5,7 @@ import type {
   ActivityDoc,
   ArtistFavoriteDoc,
   AppointmentDoc,
-  ConcertPlanDoc,
+  EventPlanDoc,
   EventFavoriteDoc,
   MemberDoc,
   MovieDoc,
@@ -21,7 +21,7 @@ export type SeedData = {
   members: MemberDoc[]
   movies: MovieDoc[]
   appointments: AppointmentDoc[]
-  concertPlans: ConcertPlanDoc[]
+  eventPlans: EventPlanDoc[]
   eventFavorites: EventFavoriteDoc[]
   artistFavorites: ArtistFavoriteDoc[]
   activities: ActivityDoc[]
@@ -94,7 +94,7 @@ export function buildSeed(now = new Date()): SeedData {
         memberIds: [anna.id, ben.id],
       },
     ],
-    concertPlans: [{ tmEventId: concert.id, event: concert, memberIds: [anna.id, clara.id], createdAt: now }],
+    eventPlans: [{ tmEventId: concert.id, event: concert, memberIds: [anna.id, clara.id], createdAt: now }],
     eventFavorites: [
       { memberId: anna.id, tmEventId: concert.id, event: concert, addedAt: now },
       { memberId: ben.id, tmEventId: concert.id, event: concert, addedAt: now },

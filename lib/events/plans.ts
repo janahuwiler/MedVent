@@ -1,19 +1,19 @@
-import type { ConcertPlan, TmEvent } from '../../shared/media.js'
+import type { EventPlan, TmEvent } from '../../shared/media.js'
 import { connectDb } from '../db/db.js'
-import { COLLECTIONS, type ConcertPlanDoc } from '../db/models.js'
+import { COLLECTIONS, type EventPlanDoc } from '../db/models.js'
 
-// Geplante Konzerte in der Datenbank
+// Geplante Events in der Datenbank
 
 async function collection() {
-  return (await connectDb()).collection<ConcertPlanDoc>(COLLECTIONS.concertPlans)
+  return (await connectDb()).collection<EventPlanDoc>(COLLECTIONS.eventPlans)
 }
 
-function toPlan({ tmEventId, event, memberIds }: ConcertPlanDoc): ConcertPlan {
+function toPlan({ tmEventId, event, memberIds }: EventPlanDoc): EventPlan {
   return { id: tmEventId, event, memberIds }
 }
 
-/** Konzerte ab heute */
-export async function listPlans(today: string): Promise<ConcertPlan[]> {
+/** Events ab heute */
+export async function listPlans(today: string): Promise<EventPlan[]> {
   const docs = await (await collection())
     .find({ $or: [{ 'event.date': { $gte: today } }, { 'event.date': '' }] })
     .sort({ 'event.date': 1, 'event.time': 1 })
@@ -21,8 +21,8 @@ export async function listPlans(today: string): Promise<ConcertPlan[]> {
   return docs.map(toPlan)
 }
 
-/** Konzert planen oder bei einem geplanten mitkommen */
-export async function planConcert(memberId: string, event: TmEvent): Promise<{ plan: ConcertPlan; created: boolean }> {
+/** Event planen oder bei einem geplanten mitkommen */
+export async function planEvent(memberId: string, event: TmEvent): Promise<{ plan: EventPlan; created: boolean }> {
   const result = await (await collection()).findOneAndUpdate(
     { tmEventId: event.id },
     { $set: { event }, $addToSet: { memberIds: memberId }, $setOnInsert: { createdAt: new Date() } },
@@ -31,8 +31,8 @@ export async function planConcert(memberId: string, event: TmEvent): Promise<{ p
   return { plan: toPlan(result.value!), created: !result.lastErrorObject?.updatedExisting }
 }
 
-/** Mitglied zu einem geplanten Konzert hinzufügen oder austragen */
-export async function setJoined(tmEventId: string, memberId: string, joined: boolean): Promise<ConcertPlan | null> {
+/** Mitglied zu einem geplanten Event hinzufügen oder austragen */
+export async function setJoined(tmEventId: string, memberId: string, joined: boolean): Promise<EventPlan | null> {
   const update = joined ? { $addToSet: { memberIds: memberId } } : { $pull: { memberIds: memberId } }
   const doc = await (await collection()).findOneAndUpdate({ tmEventId }, update, { returnDocument: 'after' })
   return doc ? toPlan(doc) : null

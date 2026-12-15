@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ConcertPlan, TmEvent } from '../../../shared/media.ts'
+import type { EventPlan, TmEvent } from '../../../shared/media.ts'
 import { renderApp } from '../../testing/testHelpers.tsx'
 
 const event = (id: string, title: string): TmEvent => ({
@@ -18,11 +18,11 @@ const BASTILLE = event('e1', 'Bastille')
 const MUSE = event('e2', 'Muse')
 
 /** Antwortet wie die Functions; der Plan gehört Ben, Anna (angemeldet) ist noch nicht dabei */
-function stubApi(plans: ConcertPlan[], { saveStatus = 200 } = {}) {
+function stubApi(plans: EventPlan[], { saveStatus = 200 } = {}) {
   const fetchMock = vi.fn(async (path: string, init?: RequestInit) => {
     if (path === '/api/spotify-me') return Response.json({ connected: false })
     if (path === '/api/members') return Response.json({ results: [{ id: 'm-anna', name: 'Anna' }, { id: 'm-ben', name: 'Ben' }] })
-    if (!path.startsWith('/api/concert-plans')) return Response.json({ results: path.startsWith('/api/ticketmaster') ? [BASTILLE, MUSE] : [] })
+    if (!path.startsWith('/api/event-plans')) return Response.json({ results: path.startsWith('/api/ticketmaster') ? [BASTILLE, MUSE] : [] })
     if (init?.method && saveStatus !== 200) return Response.json({ error: 'Datenbank nicht erreichbar' }, { status: saveStatus })
     const body = init?.body ? (JSON.parse(String(init.body)) as { tmEventId: string; joined?: boolean }) : null
     if (init?.method === 'POST') return Response.json({ id: body!.tmEventId, event: MUSE, memberIds: ['m-anna'] })
@@ -37,17 +37,17 @@ function stubApi(plans: ConcertPlan[], { saveStatus = 200 } = {}) {
   return fetchMock
 }
 
-const planOfBen: ConcertPlan = { id: 'e1', event: BASTILLE, memberIds: ['m-ben'] }
+const planOfBen: EventPlan = { id: 'e1', event: BASTILLE, memberIds: ['m-ben'] }
 const participants = () => within(screen.getByRole('list', { name: 'Wer kommt mit' }))
 
-describe('Konzert-Planer', () => {
+describe('Event-Planer', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
 
-  it('zeigt geplante Konzerte mit den Teilnehmenden', async () => {
+  it('zeigt geplante Events mit den Teilnehmenden', async () => {
     stubApi([planOfBen])
     renderApp('/events/planer')
     expect(await screen.findByRole('heading', { name: 'Bastille' })).toBeTruthy()
@@ -60,29 +60,29 @@ describe('Konzert-Planer', () => {
     renderApp('/events/planer')
     fireEvent.click(await screen.findByRole('button', { name: 'Bin dabei' }))
     await waitFor(() => expect(participants().getByText('Anna')).toBeTruthy())
-    expect(fetchMock).toHaveBeenCalledWith('/api/concert-plans', expect.objectContaining({ method: 'PUT', body: '{"tmEventId":"e1","joined":true}' }))
+    expect(fetchMock).toHaveBeenCalledWith('/api/event-plans', expect.objectContaining({ method: 'PUT', body: '{"tmEventId":"e1","joined":true}' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Doch nicht' }))
     await waitFor(() => expect(participants().queryByText('Anna')).toBeNull())
   })
 
-  it('löscht ein geplantes Konzert nach Rückfrage', async () => {
+  it('löscht ein geplantes Event nach Rückfrage', async () => {
     stubApi([planOfBen])
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderApp('/events/planer')
-    fireEvent.click(await screen.findByRole('button', { name: 'Geplantes Konzert Bastille löschen' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Geplantes Event Bastille löschen' }))
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'Bastille' })).toBeNull())
     expect(screen.getByText(/Noch nichts geplant/)).toBeTruthy()
   })
 
-  it('plant ein Konzert aus der Suche; danach steht es im Konzert-Planer', async () => {
+  it('plant ein Event aus der Suche; danach steht es im Event-Planer', async () => {
     const fetchMock = stubApi([planOfBen])
     renderApp('/events')
     // Bastille ist schon geplant, Muse noch nicht
-    await waitFor(() => expect(screen.getAllByText('Im Konzert-Planer')).toHaveLength(1))
-    fireEvent.click(screen.getByRole('button', { name: /Konzert planen für Muse/ }))
-    await waitFor(() => expect(screen.getAllByText('Im Konzert-Planer')).toHaveLength(2))
-    expect(fetchMock).toHaveBeenCalledWith('/api/concert-plans', expect.objectContaining({ method: 'POST', body: '{"tmEventId":"e2"}' }))
+    await waitFor(() => expect(screen.getAllByText('Im Event-Planer')).toHaveLength(1))
+    fireEvent.click(screen.getByRole('button', { name: /Event planen für Muse/ }))
+    await waitFor(() => expect(screen.getAllByText('Im Event-Planer')).toHaveLength(2))
+    expect(fetchMock).toHaveBeenCalledWith('/api/event-plans', expect.objectContaining({ method: 'POST', body: '{"tmEventId":"e2"}' }))
   })
 
   it('meldet, wenn das Speichern nicht klappt', async () => {

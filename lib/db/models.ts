@@ -9,7 +9,7 @@ export const COLLECTIONS = {
   members: 'members',
   movies: 'movies',
   appointments: 'appointments',
-  concertPlans: 'concertPlans',
+  eventPlans: 'eventPlans',
   eventFavorites: 'eventFavorites',
   artistFavorites: 'artistFavorites',
   activities: 'activities',
@@ -57,8 +57,8 @@ export type AppointmentDoc = {
   memberIds: string[] // Member.id der Teilnehmenden
 }
 
-/** concertPlans – geplante Konzerte */
-export type ConcertPlanDoc = {
+/** eventPlans – geplante Events */
+export type EventPlanDoc = {
   _id?: ObjectId
   tmEventId: string // eindeutig (Index tmEventId_unique)
   event: TmEvent // Kopie vom Zeitpunkt des Planens

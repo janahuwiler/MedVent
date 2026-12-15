@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { Member } from '../../shared/auth.ts'
 import { useSession } from '../hooks/useSession.ts'
 
-// Geplanter Termin (Kinobesuch oder Konzert)
+// Geplanter Termin (Kinobesuch oder Event)
 
 type PlannedItemProps = {
   icon: LucideIcon

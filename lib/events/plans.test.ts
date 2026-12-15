@@ -3,34 +3,34 @@ import type { Db } from 'mongodb'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TmEvent } from '../../shared/media.js'
 import { connectDb } from '../db/db.js'
-import { listPlans, planConcert, removePlan, setJoined } from './plans.js'
+import { listPlans, planEvent, removePlan, setJoined } from './plans.js'
 
 vi.mock('../db/db.js', () => ({ connectDb: vi.fn() }))
 
 const cursor = { sort: vi.fn().mockReturnThis(), toArray: vi.fn() }
 const collection = { find: vi.fn(() => cursor), findOneAndUpdate: vi.fn(), deleteOne: vi.fn() }
 const db = { collection: vi.fn(() => collection) }
-const event = { id: 'e1', title: 'Konzert', date: '2026-12-20', time: '20:00:00' } as TmEvent
+const event = { id: 'e1', title: 'Event', date: '2026-12-20', time: '20:00:00' } as TmEvent
 const doc = { tmEventId: 'e1', event, memberIds: ['m-anna'], createdAt: new Date() }
 const plan = { id: 'e1', event, memberIds: ['m-anna'] }
 
-describe('Konzert-Planer', () => {
+describe('Event-Planer', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(connectDb).mockResolvedValue(db as unknown as Db)
   })
 
-  it('liefert Konzerte ab heute und ohne Datum, das nächste zuerst', async () => {
+  it('liefert Events ab heute und ohne Datum, das nächste zuerst', async () => {
     cursor.toArray.mockResolvedValue([doc])
     expect(await listPlans('2026-12-14')).toEqual([plan])
-    expect(db.collection).toHaveBeenCalledWith('concertPlans')
+    expect(db.collection).toHaveBeenCalledWith('eventPlans')
     expect(collection.find).toHaveBeenCalledWith({ $or: [{ 'event.date': { $gte: '2026-12-14' } }, { 'event.date': '' }] })
     expect(cursor.sort).toHaveBeenCalledWith({ 'event.date': 1, 'event.time': 1 })
   })
 
   it('legt einen neuen Plan an oder trägt beim bestehenden ein, ohne Doppelte', async () => {
     collection.findOneAndUpdate.mockResolvedValue({ value: doc, lastErrorObject: { updatedExisting: false } })
-    expect(await planConcert('m-anna', event)).toEqual({ plan, created: true })
+    expect(await planEvent('m-anna', event)).toEqual({ plan, created: true })
     expect(collection.findOneAndUpdate).toHaveBeenCalledWith(
       { tmEventId: 'e1' },
       { $set: { event }, $addToSet: { memberIds: 'm-anna' }, $setOnInsert: { createdAt: expect.any(Date) } },
@@ -38,7 +38,7 @@ describe('Konzert-Planer', () => {
     )
 
     collection.findOneAndUpdate.mockResolvedValue({ value: doc, lastErrorObject: { updatedExisting: true } })
-    expect((await planConcert('m-anna', event)).created).toBe(false)
+    expect((await planEvent('m-anna', event)).created).toBe(false)
   })
 
   it('trägt ein und aus', async () => {

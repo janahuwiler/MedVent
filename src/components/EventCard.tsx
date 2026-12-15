@@ -3,7 +3,7 @@ import type { TmEvent } from '../../shared/media.ts'
 import { formatEventDate } from '../utils/format.ts'
 import { FavoriteButton } from './FavoriteButton.tsx'
 
-// Karte für ein Event: Titel, Herz für Favoriten, Genre, Datum, Ort, Konzert planen und Link zu den Tickets
+// Karte für ein Event: Titel, Herz für Favoriten, Genre, Datum, Ort, Event planen und Link zu den Tickets
 
 type EventCardProps = {
   event: TmEvent
@@ -66,7 +66,7 @@ export function EventCard({
         {onPlan &&
           (isPlanned ? (
             <p className="mb-2 flex items-center justify-center gap-1 py-1.5 text-xs font-medium text-success">
-              <CalendarCheck size={12} aria-hidden="true" /> Im Konzert-Planer
+              <CalendarCheck size={12} aria-hidden="true" /> Im Event-Planer
             </p>
           ) : (
             <button
@@ -74,7 +74,7 @@ export function EventCard({
               onClick={onPlan}
               className="mb-2 flex w-full items-center justify-center gap-1 rounded-md bg-success/15 py-1.5 text-xs font-medium text-success hover:bg-success/25"
             >
-              <UsersRound size={12} aria-hidden="true" /> Konzert planen{' '}
+              <UsersRound size={12} aria-hidden="true" /> Event planen{' '}
               <span className="sr-only">für {event.title}</span>
             </button>
           ))}

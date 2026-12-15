@@ -18,7 +18,7 @@ export const INDEXES: Record<CollectionName, IndexDefinition[]> = {
   // Kinotermine chronologisch auflisten
   appointments: [{ key: { date: 1, time: 1 }, options: { name: 'date_time' } }],
   // ein Plan pro Event
-  concertPlans: [
+  eventPlans: [
     { key: { tmEventId: 1 }, options: { unique: true, name: 'tmEventId_unique' } },
     { key: { 'event.date': 1, 'event.time': 1 }, options: { name: 'event_date_time' } },
   ],
