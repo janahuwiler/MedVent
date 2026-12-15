@@ -1,9 +1,10 @@
-import { ChevronDown, ChevronUp, Clapperboard, PlusCircle, Star, Ticket, UserPlus, X } from 'lucide-react'
+import { ChevronDown, ChevronUp, Clapperboard, PlusCircle, Star, Ticket } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import type { Member } from '../../../shared/auth.ts'
 import { type Appointment, type Movie, TMDB_POSTER_BASE } from '../../../shared/media.ts'
 import { CoverImage } from '../../components/CoverImage.tsx'
 import { FormField } from '../../components/FormField.tsx'
+import { PlannedItem } from '../../components/PlannedItem.tsx'
 import { SearchField } from '../../components/SearchField.tsx'
 import { EmptyState, ErrorBanner, LoadingLine } from '../../components/StatusMessage.tsx'
 import { useApi } from '../../hooks/useApi.ts'
@@ -25,62 +26,19 @@ const SECTION_TITLE = 'mb-3 text-xs font-semibold tracking-widest text-muted-for
 const formatDate = (date: string) => date.split('-').reverse().join('.')
 
 function PlannedVisit({ appointment, members }: { appointment: Appointment; members: Member[] }) {
-  const { member: me } = useSession()
   const { remove, join } = useAppointments()
-  const names = appointment.memberIds.flatMap((id) => members.find((m) => m.id === id)?.name ?? [])
-  const joined = appointment.memberIds.includes(me.id)
-  const [saving, setSaving] = useState(false)
-
-  async function toggleJoined() {
-    setSaving(true)
-    await join(appointment.id, !joined)
-    setSaving(false)
-  }
-
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-xl border border-success/20 bg-success/10 px-4 py-3">
-      <Ticket size={16} aria-hidden="true" className="shrink-0 text-success" />
-      <div className="min-w-0 flex-1">
-        <h3 className="text-sm font-semibold">{appointment.movieTitle}</h3>
-        <p className="text-xs text-muted-foreground">
-          {appointment.cinema} · {formatDate(appointment.date)} · {appointment.time} Uhr
-        </p>
-      </div>
-      <ul aria-label="Wer kommt mit" className="flex flex-wrap justify-end gap-1">
-        {names.map((name) => (
-          <li key={name} className="rounded-full bg-success/15 px-2 py-0.5 text-xs text-success">
-            {name}
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        aria-pressed={joined}
-        disabled={saving}
-        onClick={() => void toggleJoined()}
-        className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-40 ${
-          joined ? 'bg-muted text-muted-foreground hover:text-foreground' : 'bg-success text-background hover:opacity-90'
-        }`}
-      >
-        {joined ? (
-          'Doch nicht'
-        ) : (
-          <>
-            <UserPlus size={12} aria-hidden="true" /> Bin dabei
-          </>
-        )}
-      </button>
-      <button
-        type="button"
-        aria-label={`Kinobesuch ${appointment.movieTitle} am ${formatDate(appointment.date)} löschen`}
-        onClick={() => {
-          if (window.confirm(`Kinobesuch «${appointment.movieTitle}» wirklich löschen?`)) void remove(appointment.id)
-        }}
-        className="-m-1 p-1 text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <X size={14} aria-hidden="true" />
-      </button>
-    </li>
+    <PlannedItem
+      icon={Ticket}
+      title={appointment.movieTitle}
+      details={`${appointment.cinema} · ${formatDate(appointment.date)} · ${appointment.time} Uhr`}
+      memberIds={appointment.memberIds}
+      members={members}
+      onJoin={(joined) => join(appointment.id, joined)}
+      removeLabel={`Kinobesuch ${appointment.movieTitle} am ${formatDate(appointment.date)} löschen`}
+      removeQuestion={`Kinobesuch «${appointment.movieTitle}» wirklich löschen?`}
+      onRemove={() => void remove(appointment.id)}
+    />
   )
 }
 
